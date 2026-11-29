@@ -1,0 +1,191 @@
+\begin{thebibliography}{10}
+\providecommand{\doi}[1]{\url{https://doi.org/#1}}
+\bibcommenthead
+
+\bibitem[\protect\citeauthoryear{Hollmann et~al.}{2025}]{hollmann2025}
+Hollmann N, M{\"u}ller S, Purucker L, Krishnakumar A, K{\"o}rfer M, Hoo SB,
+  et~al.
+\newblock Accurate predictions on small data with a tabular foundation model.
+\newblock Nature. 2025;637(8045):319--326.
+\newblock \doi{10.1038/s41586-024-08328-6}.
+
+\bibitem[\protect\citeauthoryear{Qu et~al.}{2025}]{tabicl2025}
+Qu J, Holzm{\"u}ller D, Varoquaux G, Le~Morvan M.
+\newblock {TabICL}: A Tabular Foundation Model for In-Context Learning on Large
+  Data.
+\newblock arXiv preprint arXiv:250205564. 2025;\doi{10.48550/arXiv.2502.05564}.
+
+\bibitem[\protect\citeauthoryear{Ma et~al.}{2024}]{tabdpt2024}
+Ma J, Thomas V, Hosseinzadeh R, Labach A, Kamkari H, Cresswell JC, et~al.
+\newblock {TabDPT}: Scaling Tabular Foundation Models on Real Data.
+\newblock arXiv preprint arXiv:241018164. 2024;\doi{10.48550/arXiv.2410.18164}.
+
+\bibitem[\protect\citeauthoryear{Ansari et~al.}{2025}]{chronos2025}
+Ansari AF, Shchur O, K{\"u}ken J, Auer A, Han B, Mercado P, et~al.
+\newblock {Chronos-2}: From Univariate to Universal Forecasting.
+\newblock arXiv preprint arXiv:251015821. 2025;\doi{10.48550/arXiv.2510.15821}.
+
+\bibitem[\protect\citeauthoryear{van Geloven et~al.}{2020}]{vangeloven2020}
+van Geloven N, Swanson SA, Ramspek CL, Luijken K, van Diepen M, Morris TP,
+  et~al.
+\newblock Prediction meets causal inference: the role of treatment in clinical
+  prediction models.
+\newblock European Journal of Epidemiology. 2020;35:619--630.
+\newblock \doi{10.1007/s10654-020-00636-1}.
+
+\bibitem[\protect\citeauthoryear{Dickerman and
+  Hern{\'a}n}{2020}]{dickerman2020}
+Dickerman BA, Hern{\'a}n MA.
+\newblock Counterfactual prediction is not only for causal inference.
+\newblock European Journal of Epidemiology. 2020;35:615--617.
+\newblock \doi{10.1007/s10654-020-00659-8}.
+
+\bibitem[\protect\citeauthoryear{Lin et~al.}{2021}]{lin2021}
+Lin L, Sperrin M, Jenkins DA, Martin GP, Peek N.
+\newblock A scoping review of causal methods enabling predictions under
+  hypothetical interventions.
+\newblock Diagnostic and Prognostic Research. 2021;5:3.
+\newblock \doi{10.1186/s41512-021-00092-9}.
+
+\bibitem[\protect\citeauthoryear{Friedman}{2001}]{friedman2001}
+Friedman JH.
+\newblock Greedy function approximation: a gradient boosting machine.
+\newblock Annals of Statistics. 2001;29(5):1189--1232.
+\newblock \doi{10.1214/aos/1013203451}.
+
+\bibitem[\protect\citeauthoryear{Zhao and Hastie}{2021}]{zhao2021}
+Zhao Q, Hastie T.
+\newblock Causal Interpretations of Black-Box Models.
+\newblock Journal of Business \& Economic Statistics. 2021;39(1):272--281.
+\newblock \doi{10.1080/07350015.2019.1624293}.
+
+\bibitem[\protect\citeauthoryear{Emerson et~al.}{2023}]{emerson2023}
+Emerson H, McConville R, Guy M.
+\newblock The Safety Challenges of Deep Learning in Real-World Type 1 Diabetes
+  Management.
+\newblock arXiv preprint arXiv:231014743. 2023;\doi{10.48550/arXiv.2310.14743}.
+
+\bibitem[\protect\citeauthoryear{Shakeri}{2025}]{driverblind2025}
+Shakeri H.
+\newblock The Driver-Blindness Phenomenon: Why Deep Sequence Models Default to
+  Autocorrelation in Blood Glucose Forecasting.
+\newblock arXiv preprint arXiv:251120601. 2025;\doi{10.48550/arXiv.2511.20601}.
+
+\bibitem[\protect\citeauthoryear{Namazi and Shakeri}{2026}]{namazi2026}
+Namazi A, Shakeri H.
+\newblock From Prediction to Practice: A Task-Aware Evaluation Framework for
+  Blood Glucose Forecasting.
+\newblock arXiv preprint arXiv:260500645. 2026;\doi{10.48550/arXiv.2605.00645}.
+
+\bibitem[\protect\citeauthoryear{Calzavara et~al.}{2026}]{phynet2026}
+Calzavara, et~al.
+\newblock {PhyNet} [TITLE AND AUTHORS TO VERIFY FROM FULL TEXT].
+\newblock IEEE Transactions on Biomedical Engineering. 2026;IEEE Xplore
+  document 11675927; only the abstract was read.
+
+\bibitem[\protect\citeauthoryear{Caruana et~al.}{2015}]{caruana2015}
+Caruana R, Lou Y, Gehrke J, Koch P, Sturm M, Elhadad N.
+\newblock Intelligible Models for HealthCare: Predicting Pneumonia Risk and
+  Hospital 30-day Readmission.
+\newblock In Proc 21st ACM SIGKDD International Conference on Knowledge
+  Discovery and Data Mining (ACM, New York, 2015). 2015;p. 1721--1730.
+\newblock \doi{10.1145/2783258.2788613}.
+
+\bibitem[\protect\citeauthoryear{Hong et~al.}{2026}]{hong2026}
+Hong J, Hwang M, Shankar V.
+\newblock From Forecasting to World Modeling: Can Temporal Foundation Models
+  Recover Causal Response?
+\newblock arXiv preprint arXiv:261115009. 2026;\doi{10.48550/arXiv.2611.15009}.
+
+\bibitem[\protect\citeauthoryear{Collins et~al.}{2024}]{collins2024}
+Collins GS, Moons KGM, Dhiman P, Riley RD, Beam AL, Van~Calster B, et~al.
+\newblock {TRIPOD+AI} statement: updated guidance for reporting clinical
+  prediction models that use regression or machine learning methods.
+\newblock BMJ. 2024;385:e078378.
+\newblock \doi{10.1136/bmj-2023-078378}.
+
+\bibitem[\protect\citeauthoryear{Marling and Bunescu}{2020}]{marling2020}
+Marling C, Bunescu R.
+\newblock The {OhioT1DM} Dataset for Blood Glucose Level Prediction: Update
+  2020.
+\newblock In Proc 5th International Workshop on Knowledge Discovery in
+  Healthcare Data, CEUR Workshop Proceedings vol 2675 (CEUR-WSorg, 2020).
+  2020;p. 71--74.
+
+\bibitem[\protect\citeauthoryear{Inker et~al.}{2021}]{inker2021}
+Inker LA, Eneanya ND, Coresh J, Tighiouart H, Wang D, Sang Y, et~al.
+\newblock New Creatinine- and Cystatin {C}-Based Equations to Estimate {GFR}
+  without Race.
+\newblock New England Journal of Medicine. 2021;385(19):1737--1749.
+\newblock \doi{10.1056/NEJMoa2102953}.
+
+\bibitem[\protect\citeauthoryear{Pollard et~al.}{2018}]{pollard2018}
+Pollard TJ, Johnson AEW, Raffa JD, Celi LA, Mark RG, Badawi O.
+\newblock The {eICU} Collaborative Research Database, a freely available
+  multi-center database for critical care research.
+\newblock Scientific Data. 2018;5:180178.
+\newblock \doi{10.1038/sdata.2018.178}.
+
+\bibitem[\protect\citeauthoryear{Lee et~al.}{2022}]{lee2022vitaldb}
+Lee HC, Park Y, Yoon SB, Yang SM, Park D, Jung CW.
+\newblock {VitalDB}, a high-fidelity multi-parameter vital signs database in
+  surgical patients.
+\newblock Scientific Data. 2022;9:279.
+\newblock \doi{10.1038/s41597-022-01411-5}.
+
+\bibitem[\protect\citeauthoryear{Cappon et~al.}{2023}]{cappon2023}
+Cappon G, Vettoretti M, Sparacino G, Del~Favero S, Facchinetti A.
+\newblock {ReplayBG}: A Digital Twin-Based Methodology to Identify a
+  Personalized Model From Type 1 Diabetes Data and Simulate Glucose
+  Concentrations to Assess Alternative Therapies.
+\newblock IEEE Transactions on Biomedical Engineering. 2023;70(11):3227--3238.
+\newblock \doi{10.1109/TBME.2023.3286856}.
+
+\bibitem[\protect\citeauthoryear{Prokhorenkova
+  et~al.}{2018}]{prokhorenkova2018}
+Prokhorenkova L, Gusev G, Vorobev A, Dorogush AV, Gulin A.
+\newblock {CatBoost}: unbiased boosting with categorical features.
+\newblock In Advances in Neural Information Processing Systems vol 31 (Curran
+  Associates, 2018). 2018;p. 6638--6648.
+
+\bibitem[\protect\citeauthoryear{Chen and Guestrin}{2016}]{chen2016}
+Chen T, Guestrin C.
+\newblock {XGBoost}: A Scalable Tree Boosting System.
+\newblock In Proc 22nd ACM SIGKDD International Conference on Knowledge
+  Discovery and Data Mining (ACM, New York, 2016). 2016;p. 785--794.
+\newblock \doi{10.1145/2939672.2939785}.
+
+\bibitem[\protect\citeauthoryear{Goldstein et~al.}{2015}]{goldstein2015}
+Goldstein A, Kapelner A, Bleich J, Pitkin E.
+\newblock Peeking Inside the Black Box: Visualizing Statistical Learning With
+  Plots of Individual Conditional Expectation.
+\newblock Journal of Computational and Graphical Statistics. 2015;24(1):44--65.
+\newblock \doi{10.1080/10618600.2014.907095}.
+
+\bibitem[\protect\citeauthoryear{Sahinovic et~al.}{2018}]{sahinovic2018}
+Sahinovic MM, Struys MMRF, Absalom AR.
+\newblock Clinical Pharmacokinetics and Pharmacodynamics of Propofol.
+\newblock Clinical Pharmacokinetics. 2018;57:1539--1558.
+\newblock \doi{10.1007/s40262-018-0672-3}.
+
+\bibitem[\protect\citeauthoryear{Eleveld et~al.}{2018}]{eleveld2018}
+Eleveld DJ, Colin P, Absalom AR, Struys MMRF.
+\newblock Pharmacokinetic--pharmacodynamic model for propofol for broad
+  application in anaesthesia and sedation.
+\newblock British Journal of Anaesthesia. 2018;120(5):942--959.
+\newblock \doi{10.1016/j.bja.2018.01.018}.
+
+\bibitem[\protect\citeauthoryear{Chernozhukov et~al.}{2018}]{chernozhukov2018}
+Chernozhukov V, Chetverikov D, Demirer M, Duflo E, Hansen C, Newey W, et~al.
+\newblock Double/debiased machine learning for treatment and structural
+  parameters.
+\newblock The Econometrics Journal. 2018;21(1):C1--C68.
+\newblock \doi{10.1111/ectj.12097}.
+
+\bibitem[\protect\citeauthoryear{Wolber}{2026}]{docas2026}
+Wolber JC.
+\newblock Insulin dose--response alignment for glucose forecasting in type 1
+  diabetes.
+\newblock Intelligence-Based Medicine. 2026;Under revision.
+
+\end{thebibliography}

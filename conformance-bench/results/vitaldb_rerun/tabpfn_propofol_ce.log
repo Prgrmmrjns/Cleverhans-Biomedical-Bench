@@ -1,0 +1,3 @@
+  vitaldb_propofol_ce_h5       tabpfn35_api  RMSE   7.32 | eff   -5.66 sign 0.93 monoviol 1.00 in-band 0
+  vitaldb_propofol_ce_h10      tabpfn35_api  RMSE   8.12 | eff   -7.09 sign 0.98 monoviol 1.00 in-band 0
+-> results/vitaldb_rerun/tabpfn_propofol_ce.json

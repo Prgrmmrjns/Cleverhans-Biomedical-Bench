@@ -1,0 +1,3 @@
+  vitaldb_phenylephrine_h5     tabpfn35_api  RMSE  12.61 | eff   +6.24 sign 0.98 flat 0.01 monoviol 0.26 extrap2x continues
+  vitaldb_phenylephrine_h2     tabpfn35_api  RMSE  10.60 | eff   +2.88 sign 0.98 flat 0.03 monoviol 0.27 extrap2x continues
+-> results/vitaldb_registered/tabpfn_phenylephrine.json

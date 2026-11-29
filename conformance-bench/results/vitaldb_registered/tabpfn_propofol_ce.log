@@ -1,0 +1,6 @@
+Exception occurred during _upload_single_chunk, retrying in 0.8504682091432705 seconds... attempt 1: Server disconnected without sending a response.
+Unexpected error while polling status of prediction 01a2241c-691c-7f83-afbd-87551b6d8d72, retrying up to 3 consecutive errors: Server disconnected without sending a response.
+Exception occurred during _upload_single_chunk, retrying in 0.9385530783976026 seconds... attempt 1: Server disconnected without sending a response.
+  vitaldb_propofol_ce_h5       tabpfn35_api  RMSE   7.34 | eff   -6.74 sign 0.97 flat 0.03 monoviol 0.99 extrap2x flat Ce2-4 -3.06
+  vitaldb_propofol_ce_h10      tabpfn35_api  RMSE   8.13 | eff   -7.71 sign 0.98 flat 0.01 monoviol 0.99 extrap2x flat Ce2-4 -4.37
+-> results/vitaldb_registered/tabpfn_propofol_ce.json

@@ -1,0 +1,19 @@
+  vitaldb_propofol_ce_h5       linear        RMSE   7.28 | eff   -4.53 sign 1.00 flat 0.00 monoviol 0.00 extrap2x continues Ce2-4 -2.59
+  vitaldb_propofol_ce_h5       catboost      RMSE   7.01 | eff   -6.63 sign 0.98 flat 0.03 monoviol 0.96 extrap2x flat Ce2-4 -2.70
+  vitaldb_propofol_ce_h5       xgboost       RMSE   7.15 | eff   -7.61 sign 0.95 flat 0.03 monoviol 0.99 extrap2x flat Ce2-4 -2.91
+  vitaldb_propofol_ce_h10      linear        RMSE   7.87 | eff   -3.75 sign 1.00 flat 0.00 monoviol 0.00 extrap2x continues Ce2-4 -2.14
+  vitaldb_propofol_ce_h10      catboost      RMSE   7.71 | eff   -7.23 sign 0.98 flat 0.04 monoviol 0.99 extrap2x flat Ce2-4 -3.38
+  vitaldb_propofol_ce_h10      xgboost       RMSE   7.97 | eff   -8.10 sign 0.96 flat 0.01 monoviol 1.00 extrap2x flat Ce2-4 -3.24
+  vitaldb_propofol_rate_h10    linear        RMSE   7.78 | eff   -4.42 sign 1.00 flat 0.00 monoviol 0.00 extrap2x continues
+  vitaldb_propofol_rate_h10    catboost      RMSE   7.55 | eff   -7.28 sign 0.98 flat 0.02 monoviol 0.95 extrap2x flat
+  vitaldb_propofol_rate_h10    xgboost       RMSE   7.69 | eff   -7.47 sign 0.96 flat 0.02 monoviol 0.97 extrap2x flat
+  vitaldb_propofol_rate_h5     linear        RMSE   7.19 | eff   -4.58 sign 1.00 flat 0.00 monoviol 0.00 extrap2x continues
+  vitaldb_propofol_rate_h5     catboost      RMSE   6.96 | eff   -7.27 sign 0.98 flat 0.01 monoviol 0.64 extrap2x flat
+  vitaldb_propofol_rate_h5     xgboost       RMSE   7.04 | eff   -7.11 sign 0.97 flat 0.03 monoviol 0.81 extrap2x flat
+  vitaldb_phenylephrine_h5     linear        RMSE  12.78 | eff   +5.67 sign 1.00 flat 0.00 monoviol 0.00 extrap2x continues
+  vitaldb_phenylephrine_h5     catboost      RMSE  13.62 | eff   +8.09 sign 0.92 flat 0.03 monoviol 0.77 extrap2x flat
+  vitaldb_phenylephrine_h5     xgboost       RMSE  15.40 | eff  +11.43 sign 0.93 flat 0.02 monoviol 0.89 extrap2x flat
+  vitaldb_phenylephrine_h2     linear        RMSE  11.04 | eff   +2.62 sign 1.00 flat 0.00 monoviol 0.00 extrap2x continues
+  vitaldb_phenylephrine_h2     catboost      RMSE  11.26 | eff   +5.21 sign 0.98 flat 0.03 monoviol 0.28 extrap2x flat
+  vitaldb_phenylephrine_h2     xgboost       RMSE  13.37 | eff   +5.30 sign 0.82 flat 0.04 monoviol 0.97 extrap2x flat
+-> results/vitaldb_registered/baselines.json

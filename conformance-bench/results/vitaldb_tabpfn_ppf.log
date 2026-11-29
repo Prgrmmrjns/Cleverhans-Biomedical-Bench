@@ -1,0 +1,7 @@
+  vitaldb_propofol_ce_h5       tabpfn35_api  RMSE   7.32 | eff   -5.66 sign 0.93 monoviol 1.00 in-band 0
+  vitaldb_propofol_ce_h10      tabpfn35_api  RMSE   8.12 | eff   -7.09 sign 0.98 monoviol 1.00 in-band 0
+-> results/vitaldb_tabpfn_ppf_ce.json
+  vitaldb_propofol_rate_h10    tabpfn35_api  RMSE   8.13 | eff   -4.37 sign 0.91 monoviol 0.99
+  vitaldb_propofol_rate_h5     tabpfn35_api  RMSE   7.28 | eff   -5.58 sign 0.95 monoviol 0.77
+-> results/vitaldb_tabpfn_ppf_rate.json
+Currently, you have used 9187716 of the allowed limit of 20000000 credits. The limit will reset at 2026-12-01 00:00:00 UTC.

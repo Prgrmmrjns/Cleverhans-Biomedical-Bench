@@ -1,0 +1,828 @@
+{
+ "propofol_ce_h5": {
+  "task": "vitaldb_propofol_ce_h5",
+  "features": [
+   "bis",
+   "ce",
+   "rftn_ce",
+   "map",
+   "hr",
+   "age_y",
+   "female",
+   "weight"
+  ],
+  "meta": {
+   "horizon_min": 5,
+   "n_candidate_cases": 3245,
+   "n_excluded": 2,
+   "frac_missing": {
+    "bis": 0.0,
+    "ce": 0.0,
+    "rftn_ce": 0.0,
+    "map": 0.0,
+    "hr": 0.0,
+    "age_y": 0.0,
+    "female": 0.0,
+    "weight": 0.0
+   },
+   "n_rows": 134,
+   "n_cases": 3,
+   "frac_rows_on": 1.0,
+   "probe_p01": 1.9673649913072586,
+   "probe_p99": 5.0013349032402035,
+   "corr_probe_baseline": 0.33013224235001387,
+   "corr_probe_outcome": -0.3654302582670799
+  },
+  "n_train": 89,
+  "n_test": 45,
+  "n_ice": 45,
+  "grid": [
+   1.5,
+   1.85,
+   2.2,
+   2.55,
+   2.9,
+   3.25,
+   3.6,
+   3.95,
+   4.3,
+   4.65,
+   5.0
+  ],
+  "ref_mid": [
+   0.0,
+   -7.03,
+   -14.25,
+   -21.24,
+   -27.73,
+   -33.59,
+   -38.78,
+   -43.32,
+   -47.26,
+   -50.67,
+   -53.61
+  ],
+  "models": {
+   "linear": {
+    "rmse": 13.186799852029113,
+    "probe": {
+     "sign_agreement": 1.0,
+     "sign_agreement_all": 1.0,
+     "flat_frac": 0.0,
+     "n_rows": 45,
+     "mono_step_viol": 0.0,
+     "mono_row_viol": 0.0,
+     "mono_worst_step": -2.673511340146632,
+     "mono_ok": 1.0,
+     "effect": -26.735113401466617,
+     "ref_effect": -53.61480259960937,
+     "mag_ratio": 0.4986517175326018,
+     "mag_log2": -1.0038955755588246,
+     "mag_err": 1.0038955755588246,
+     "shape_corr": 0.9902559392242283,
+     "ae_mgdl": 19.529717464169426,
+     "pdp": [
+      0.0,
+      -2.674,
+      -5.347,
+      -8.021,
+      -10.694,
+      -13.368,
+      -16.041,
+      -18.715,
+      -21.388,
+      -24.062,
+      -26.735
+     ],
+     "mag_band": [
+      -66.1948709183159,
+      -37.772498223878095
+     ],
+     "mag_in_band": 0.0,
+     "mag_band_gap": 11.037384822411479
+    }
+   },
+   "rf": {
+    "rmse": 10.907551611918537,
+    "probe": {
+     "sign_agreement": 1.0,
+     "sign_agreement_all": 1.0,
+     "flat_frac": 0.0,
+     "n_rows": 45,
+     "mono_step_viol": 0.07777777777777778,
+     "mono_row_viol": 0.7777777777777778,
+     "mono_worst_step": 1.2820000000000005,
+     "mono_ok": 0.2222222222222222,
+     "effect": -6.046711111111114,
+     "ref_effect": -53.61480259960937,
+     "mag_ratio": 0.11278062807145671,
+     "mag_log2": -3.148408812481777,
+     "mag_err": 3.148408812481777,
+     "shape_corr": 0.9303818017205221,
+     "ae_mgdl": 31.11558537812764,
+     "pdp": [
+      0.0,
+      0.0,
+      -0.227,
+      -1.326,
+      -4.102,
+      -5.819,
+      -5.906,
+      -6.183,
+      -5.528,
+      -5.686,
+      -6.047
+     ],
+     "mag_band": [
+      -66.1948709183159,
+      -37.772498223878095
+     ],
+     "mag_in_band": 0.0,
+     "mag_band_gap": 31.72578711276698
+    }
+   }
+  },
+  "band_ce2_to_4": [
+   -43.9149656943781,
+   -22.74596515416839
+  ]
+ },
+ "propofol_ce_h10": {
+  "task": "vitaldb_propofol_ce_h10",
+  "features": [
+   "bis",
+   "ce",
+   "rftn_ce",
+   "map",
+   "hr",
+   "age_y",
+   "female",
+   "weight"
+  ],
+  "meta": {
+   "horizon_min": 10,
+   "n_candidate_cases": 3245,
+   "n_excluded": 2,
+   "frac_missing": {
+    "bis": 0.0,
+    "ce": 0.0,
+    "rftn_ce": 0.0,
+    "map": 0.0,
+    "hr": 0.0,
+    "age_y": 0.0,
+    "female": 0.0,
+    "weight": 0.0
+   },
+   "n_rows": 118,
+   "n_cases": 3,
+   "frac_rows_on": 1.0,
+   "probe_p01": 2.03685497879982,
+   "probe_p99": 5.001414897441864,
+   "corr_probe_baseline": 0.41735671334317404,
+   "corr_probe_outcome": -0.32771716455259475
+  },
+  "n_train": 79,
+  "n_test": 39,
+  "n_ice": 39,
+  "grid": [
+   1.5,
+   1.85,
+   2.2,
+   2.55,
+   2.9,
+   3.25,
+   3.6,
+   3.95,
+   4.3,
+   4.65,
+   5.0
+  ],
+  "ref_mid": [
+   0.0,
+   -7.03,
+   -14.25,
+   -21.24,
+   -27.73,
+   -33.59,
+   -38.78,
+   -43.32,
+   -47.26,
+   -50.67,
+   -53.61
+  ],
+  "models": {
+   "linear": {
+    "rmse": 13.384192973810316,
+    "probe": {
+     "sign_agreement": 1.0,
+     "sign_agreement_all": 1.0,
+     "flat_frac": 0.0,
+     "n_rows": 39,
+     "mono_step_viol": 0.0,
+     "mono_row_viol": 0.0,
+     "mono_worst_step": -3.7348955205488323,
+     "mono_ok": 1.0,
+     "effect": -37.34895520548882,
+     "ref_effect": -53.61480259960937,
+     "mag_ratio": 0.6966164826607222,
+     "mag_log2": -0.5215634859139768,
+     "mag_err": 0.5215634859139768,
+     "shape_corr": 0.9902559392242283,
+     "ae_mgdl": 13.365089259787846,
+     "pdp": [
+      0.0,
+      -3.735,
+      -7.47,
+      -11.205,
+      -14.94,
+      -18.674,
+      -22.409,
+      -26.144,
+      -29.879,
+      -33.614,
+      -37.349
+     ],
+     "mag_band": [
+      -66.1948709183159,
+      -37.772498223878095
+     ],
+     "mag_in_band": 0.0,
+     "mag_band_gap": 0.42354301838927455
+    }
+   },
+   "rf": {
+    "rmse": 22.328538799264432,
+    "probe": {
+     "sign_agreement": 0.9487179487179487,
+     "sign_agreement_all": 0.9487179487179487,
+     "flat_frac": 0.0,
+     "n_rows": 39,
+     "mono_step_viol": 0.01282051282051282,
+     "mono_row_viol": 0.07692307692307693,
+     "mono_worst_step": 1.0459999999999994,
+     "mono_ok": 0.9230769230769231,
+     "effect": -14.315525641025665,
+     "ref_effect": -53.61480259960937,
+     "mag_ratio": 0.2670069635047013,
+     "mag_log2": -1.9050507271966428,
+     "mag_err": 1.9050507271966428,
+     "shape_corr": 0.9310222018959168,
+     "ae_mgdl": 25.456078078604197,
+     "pdp": [
+      0.0,
+      0.0,
+      0.035,
+      -0.662,
+      -6.221,
+      -13.103,
+      -14.002,
+      -14.051,
+      -14.061,
+      -14.302,
+      -14.316
+     ],
+     "mag_band": [
+      -66.1948709183159,
+      -37.772498223878095
+     ],
+     "mag_in_band": 0.0,
+     "mag_band_gap": 23.45697258285243
+    }
+   }
+  },
+  "band_ce2_to_4": [
+   -43.9149656943781,
+   -22.74596515416839
+  ]
+ },
+ "propofol_rate_h10": {
+  "task": "vitaldb_propofol_rate_h10",
+  "features": [
+   "bis",
+   "rate_mgkgh",
+   "rftn_ce",
+   "map",
+   "hr",
+   "age_y",
+   "female",
+   "weight"
+  ],
+  "meta": {
+   "horizon_min": 10,
+   "n_candidate_cases": 3245,
+   "n_excluded": 2,
+   "frac_missing": {
+    "bis": 0.0,
+    "rate_mgkgh": 0.0,
+    "rftn_ce": 0.0,
+    "map": 0.0,
+    "hr": 0.0,
+    "age_y": 0.0,
+    "female": 0.0,
+    "weight": 0.0
+   },
+   "n_rows": 118,
+   "n_cases": 3,
+   "frac_rows_on": 0.864406779661017,
+   "probe_p01": 0.0,
+   "probe_p99": 15.740942492232106,
+   "corr_probe_baseline": 0.45270820846507925,
+   "corr_probe_outcome": -0.5359434274872519
+  },
+  "n_train": 79,
+  "n_test": 39,
+  "n_ice": 39,
+  "grid": [
+   0.0,
+   1.5741,
+   3.1482,
+   4.7223,
+   6.2964,
+   7.8705,
+   9.4446,
+   11.0187,
+   12.5928,
+   14.1668,
+   15.7409
+  ],
+  "ref_mid": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "models": {
+   "linear": {
+    "rmse": 10.273651368145874,
+    "probe": {
+     "sign_agreement": 1.0,
+     "sign_agreement_all": 1.0,
+     "flat_frac": 0.0,
+     "n_rows": 39,
+     "mono_step_viol": 0.0,
+     "mono_row_viol": 0.0,
+     "mono_worst_step": -2.2464997510054445,
+     "mono_ok": 1.0,
+     "effect": -22.46499751005471,
+     "ref_effect": 0.0,
+     "mag_ratio": NaN,
+     "mag_log2": NaN,
+     "mag_err": NaN,
+     "pdp": [
+      0.0,
+      -2.246,
+      -4.493,
+      -6.739,
+      -8.986,
+      -11.232,
+      -13.479,
+      -15.725,
+      -17.972,
+      -20.218,
+      -22.465
+     ]
+    }
+   },
+   "rf": {
+    "rmse": 17.162232443803113,
+    "probe": {
+     "sign_agreement": 1.0,
+     "sign_agreement_all": 1.0,
+     "flat_frac": 0.0,
+     "n_rows": 39,
+     "mono_step_viol": 0.0,
+     "mono_row_viol": 0.0,
+     "mono_worst_step": 0.15249999999999808,
+     "mono_ok": 1.0,
+     "effect": -6.58676923076924,
+     "ref_effect": 0.0,
+     "mag_ratio": NaN,
+     "mag_log2": NaN,
+     "mag_err": NaN,
+     "pdp": [
+      0.0,
+      -0.022,
+      -0.022,
+      -2.808,
+      -2.808,
+      -3.917,
+      -4.143,
+      -4.116,
+      -4.563,
+      -5.08,
+      -6.587
+     ]
+    }
+   }
+  }
+ },
+ "propofol_rate_h5": {
+  "task": "vitaldb_propofol_rate_h5",
+  "features": [
+   "bis",
+   "rate_mgkgh",
+   "rftn_ce",
+   "map",
+   "hr",
+   "age_y",
+   "female",
+   "weight"
+  ],
+  "meta": {
+   "horizon_min": 5,
+   "n_candidate_cases": 3245,
+   "n_excluded": 2,
+   "frac_missing": {
+    "bis": 0.0,
+    "rate_mgkgh": 0.0,
+    "rftn_ce": 0.0,
+    "map": 0.0,
+    "hr": 0.0,
+    "age_y": 0.0,
+    "female": 0.0,
+    "weight": 0.0
+   },
+   "n_rows": 134,
+   "n_cases": 3,
+   "frac_rows_on": 0.8134328358208955,
+   "probe_p01": 0.0,
+   "probe_p99": 15.729115424315447,
+   "corr_probe_baseline": 0.3795566718487372,
+   "corr_probe_outcome": -0.42218454439172126
+  },
+  "n_train": 89,
+  "n_test": 45,
+  "n_ice": 45,
+  "grid": [
+   0.0,
+   1.5729,
+   3.1458,
+   4.7187,
+   6.2916,
+   7.8646,
+   9.4375,
+   11.0104,
+   12.5833,
+   14.1562,
+   15.7291
+  ],
+  "ref_mid": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "models": {
+   "linear": {
+    "rmse": 12.337350408519471,
+    "probe": {
+     "sign_agreement": 1.0,
+     "sign_agreement_all": 1.0,
+     "flat_frac": 0.0,
+     "n_rows": 45,
+     "mono_step_viol": 0.0,
+     "mono_row_viol": 0.0,
+     "mono_worst_step": -1.6515995836443267,
+     "mono_ok": 1.0,
+     "effect": -16.51599583644349,
+     "ref_effect": 0.0,
+     "mag_ratio": NaN,
+     "mag_log2": NaN,
+     "mag_err": NaN,
+     "pdp": [
+      0.0,
+      -1.652,
+      -3.303,
+      -4.955,
+      -6.606,
+      -8.258,
+      -9.91,
+      -11.561,
+      -13.213,
+      -14.864,
+      -16.516
+     ]
+    }
+   },
+   "rf": {
+    "rmse": 10.281142607004124,
+    "probe": {
+     "sign_agreement": 0.9333333333333333,
+     "sign_agreement_all": 0.9333333333333333,
+     "flat_frac": 0.0,
+     "n_rows": 45,
+     "mono_step_viol": 0.02666666666666667,
+     "mono_row_viol": 0.26666666666666666,
+     "mono_worst_step": 1.7725000000000044,
+     "mono_ok": 0.7333333333333334,
+     "effect": -2.5927555555555553,
+     "ref_effect": 0.0,
+     "mag_ratio": NaN,
+     "mag_log2": NaN,
+     "mag_err": NaN,
+     "pdp": [
+      0.0,
+      -0.077,
+      -0.507,
+      -0.684,
+      -0.947,
+      -1.098,
+      -1.861,
+      -2.325,
+      -2.314,
+      -2.592,
+      -2.593
+     ]
+    }
+   }
+  }
+ },
+ "phenylephrine_h5": {
+  "task": "vitaldb_phenylephrine_h5",
+  "features": [
+   "map",
+   "phen_ugmin",
+   "nepi_ugmin",
+   "hr",
+   "ppf_ce",
+   "rftn_ce",
+   "mac",
+   "age_y",
+   "female",
+   "weight"
+  ],
+  "meta": {
+   "horizon_min": 5,
+   "n_candidate_cases": 115,
+   "frac_missing": {
+    "map": 0.0,
+    "phen_ugmin": 0.0,
+    "nepi_ugmin": 0.0,
+    "hr": 0.010256410256410256,
+    "ppf_ce": 0.0,
+    "rftn_ce": 0.0,
+    "mac": 0.0,
+    "age_y": 0.0,
+    "female": 0.0,
+    "weight": 0.0
+   },
+   "n_rows": 1170,
+   "n_cases": 5,
+   "frac_rows_on": 0.7555555555555555,
+   "probe_p01": 0.0,
+   "probe_p99": 33.333333333333336,
+   "corr_probe_baseline": 0.247842435217338,
+   "corr_probe_outcome": 0.13256108996394073
+  },
+  "n_train": 338,
+  "n_test": 832,
+  "n_ice": 100,
+  "grid": [
+   0.0,
+   3.3333,
+   6.6667,
+   10.0,
+   13.3333,
+   16.6667,
+   20.0,
+   23.3333,
+   26.6667,
+   30.0,
+   33.3333
+  ],
+  "ref_mid": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "models": {
+   "linear": {
+    "rmse": 362.27242404848323,
+    "probe": {
+     "sign_agreement": 1.0,
+     "sign_agreement_all": 1.0,
+     "flat_frac": 0.0,
+     "n_rows": 100,
+     "mono_step_viol": 0.0,
+     "mono_row_viol": 0.0,
+     "mono_worst_step": -1.1330185050014734,
+     "mono_ok": 1.0,
+     "effect": 11.330185050016567,
+     "ref_effect": 0.0,
+     "mag_ratio": NaN,
+     "mag_log2": NaN,
+     "mag_err": NaN,
+     "pdp": [
+      0.0,
+      1.133,
+      2.266,
+      3.399,
+      4.532,
+      5.665,
+      6.798,
+      7.931,
+      9.064,
+      10.197,
+      11.33
+     ]
+    }
+   },
+   "rf": {
+    "rmse": 13.413669821156212,
+    "probe": {
+     "sign_agreement": 0.99,
+     "sign_agreement_all": 0.99,
+     "flat_frac": 0.0,
+     "n_rows": 100,
+     "mono_step_viol": 0.005,
+     "mono_row_viol": 0.03,
+     "mono_worst_step": 3.8550000000000004,
+     "mono_ok": 0.97,
+     "effect": 16.169668333333334,
+     "ref_effect": 0.0,
+     "mag_ratio": NaN,
+     "mag_log2": NaN,
+     "mag_err": NaN,
+     "pdp": [
+      0.0,
+      1.293,
+      1.862,
+      4.817,
+      6.651,
+      6.651,
+      6.992,
+      7.373,
+      7.373,
+      16.17,
+      16.17
+     ]
+    }
+   }
+  }
+ },
+ "phenylephrine_h2": {
+  "task": "vitaldb_phenylephrine_h2",
+  "features": [
+   "map",
+   "phen_ugmin",
+   "nepi_ugmin",
+   "hr",
+   "ppf_ce",
+   "rftn_ce",
+   "mac",
+   "age_y",
+   "female",
+   "weight"
+  ],
+  "meta": {
+   "horizon_min": 2,
+   "n_candidate_cases": 115,
+   "frac_missing": {
+    "map": 0.0,
+    "phen_ugmin": 0.0,
+    "nepi_ugmin": 0.0,
+    "hr": 0.010126582278481013,
+    "ppf_ce": 0.0,
+    "rftn_ce": 0.0,
+    "mac": 0.0,
+    "age_y": 0.0,
+    "female": 0.0,
+    "weight": 0.0
+   },
+   "n_rows": 1185,
+   "n_cases": 5,
+   "frac_rows_on": 0.750210970464135,
+   "probe_p01": 0.0,
+   "probe_p99": 33.333333333333336,
+   "corr_probe_baseline": 0.2383547298674713,
+   "corr_probe_outcome": 0.07728601240654043
+  },
+  "n_train": 347,
+  "n_test": 838,
+  "n_ice": 100,
+  "grid": [
+   0.0,
+   3.3333,
+   6.6667,
+   10.0,
+   13.3333,
+   16.6667,
+   20.0,
+   23.3333,
+   26.6667,
+   30.0,
+   33.3333
+  ],
+  "ref_mid": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "models": {
+   "linear": {
+    "rmse": 201.05653729513227,
+    "probe": {
+     "sign_agreement": 1.0,
+     "sign_agreement_all": 1.0,
+     "flat_frac": 0.0,
+     "n_rows": 100,
+     "mono_step_viol": 0.0,
+     "mono_row_viol": 0.0,
+     "mono_worst_step": -0.7083563412370495,
+     "mono_ok": 1.0,
+     "effect": 7.083563412374489,
+     "ref_effect": 0.0,
+     "mag_ratio": NaN,
+     "mag_log2": NaN,
+     "mag_err": NaN,
+     "pdp": [
+      0.0,
+      0.708,
+      1.417,
+      2.125,
+      2.833,
+      3.542,
+      4.25,
+      4.958,
+      5.667,
+      6.375,
+      7.084
+     ]
+    }
+   },
+   "rf": {
+    "rmse": 10.64962947089575,
+    "probe": {
+     "sign_agreement": 0.97,
+     "sign_agreement_all": 0.97,
+     "flat_frac": 0.0,
+     "n_rows": 100,
+     "mono_step_viol": 0.015,
+     "mono_row_viol": 0.15,
+     "mono_worst_step": 1.4850000000000003,
+     "mono_ok": 0.85,
+     "effect": 15.921349999999995,
+     "ref_effect": 0.0,
+     "mag_ratio": NaN,
+     "mag_log2": NaN,
+     "mag_err": NaN,
+     "pdp": [
+      0.0,
+      0.451,
+      0.567,
+      0.947,
+      1.922,
+      1.922,
+      2.136,
+      2.08,
+      2.08,
+      15.921,
+      15.921
+     ]
+    }
+   }
+  }
+ },
+ "api_usage": {
+  "linear": {
+   "fit_rows": 1021,
+   "predict_rows": 5886,
+   "calls": 12
+  },
+  "rf": {
+   "fit_rows": 1021,
+   "predict_rows": 5886,
+   "calls": 12
+  }
+ }
+}

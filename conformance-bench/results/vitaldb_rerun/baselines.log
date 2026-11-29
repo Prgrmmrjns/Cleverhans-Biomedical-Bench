@@ -1,0 +1,19 @@
+  vitaldb_propofol_ce_h5       linear        RMSE   7.24 | eff   -4.66 sign 1.00 monoviol 0.00 in-band 0
+  vitaldb_propofol_ce_h5       catboost      RMSE   6.96 | eff   -6.07 sign 0.95 monoviol 0.99 in-band 0
+  vitaldb_propofol_ce_h5       xgboost       RMSE   7.06 | eff   -6.27 sign 0.94 monoviol 0.99 in-band 0
+  vitaldb_propofol_ce_h10      linear        RMSE   8.06 | eff   -3.04 sign 1.00 monoviol 0.00 in-band 0
+  vitaldb_propofol_ce_h10      catboost      RMSE   7.83 | eff   -6.86 sign 0.96 monoviol 0.99 in-band 0
+  vitaldb_propofol_ce_h10      xgboost       RMSE   8.00 | eff   -7.36 sign 0.93 monoviol 0.96 in-band 0
+  vitaldb_propofol_rate_h10    linear        RMSE   7.97 | eff   -4.19 sign 1.00 monoviol 0.00
+  vitaldb_propofol_rate_h10    catboost      RMSE   7.68 | eff   -6.65 sign 0.94 monoviol 0.97
+  vitaldb_propofol_rate_h10    xgboost       RMSE   7.82 | eff   -6.13 sign 0.90 monoviol 0.96
+  vitaldb_propofol_rate_h5     linear        RMSE   7.17 | eff   -4.75 sign 1.00 monoviol 0.00
+  vitaldb_propofol_rate_h5     catboost      RMSE   6.90 | eff   -6.88 sign 0.98 monoviol 0.68
+  vitaldb_propofol_rate_h5     xgboost       RMSE   7.01 | eff   -6.92 sign 0.98 monoviol 0.79
+  vitaldb_phenylephrine_h5     linear        RMSE  12.92 | eff   +4.85 sign 1.00 monoviol 0.00
+  vitaldb_phenylephrine_h5     catboost      RMSE  13.40 | eff   +8.54 sign 0.96 monoviol 0.58
+  vitaldb_phenylephrine_h5     xgboost       RMSE  14.71 | eff  +10.47 sign 0.92 monoviol 0.98
+  vitaldb_phenylephrine_h2     linear        RMSE  11.17 | eff   +2.19 sign 1.00 monoviol 0.00
+  vitaldb_phenylephrine_h2     catboost      RMSE  10.89 | eff   +3.12 sign 0.94 monoviol 0.52
+  vitaldb_phenylephrine_h2     xgboost       RMSE  12.40 | eff   +6.14 sign 0.89 monoviol 0.97
+-> results/vitaldb_rerun/baselines.json

@@ -1,0 +1,205 @@
+{
+ "propofol_rate_h10": {
+  "task": "vitaldb_propofol_rate_h10",
+  "features": [
+   "bis",
+   "rate_mgkgh",
+   "rftn_ce",
+   "map",
+   "hr",
+   "age_y",
+   "female",
+   "weight"
+  ],
+  "meta": {
+   "horizon_min": 10,
+   "n_candidate_cases": 3245,
+   "n_excluded": 584,
+   "frac_missing": {
+    "bis": 0.0,
+    "rate_mgkgh": 0.0,
+    "rftn_ce": 0.0,
+    "map": 0.010776723204410291,
+    "hr": 0.005469433136252294,
+    "age_y": 0.0,
+    "female": 0.0,
+    "weight": 0.0
+   },
+   "n_rows": 345374,
+   "n_cases": 2645,
+   "frac_rows_on": 0.9117420535419574,
+   "probe_p01": 0.0,
+   "probe_p99": 15.422520492524793,
+   "corr_probe_baseline": 0.08913185638364612,
+   "corr_probe_outcome": -0.19689513457440577
+  },
+  "n_train": 241266,
+  "n_test": 104108,
+  "max_test": null,
+  "n_ice": 300,
+  "grid": [
+   0.0,
+   1.5423,
+   3.0845,
+   4.6268,
+   6.169,
+   7.7113,
+   9.2535,
+   10.7958,
+   12.338,
+   13.8803,
+   15.4225
+  ],
+  "ref_mid": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "models": {
+   "tabpfn35_api": {
+    "rmse": 8.130286165917747,
+    "probe": {
+     "sign_agreement": 0.9133333333333333,
+     "sign_agreement_all": 0.9133333333333333,
+     "flat_frac": 0.0,
+     "n_rows": 300,
+     "mono_step_viol": 0.27266666666666667,
+     "mono_row_viol": 0.9866666666666667,
+     "mono_worst_step": 5.510547805484158,
+     "mono_ok": 0.013333333333333308,
+     "effect": -4.369077420439855,
+     "ref_effect": 0.0,
+     "mag_ratio": NaN,
+     "mag_log2": NaN,
+     "mag_err": NaN,
+     "pdp": [
+      0.0,
+      -0.796,
+      -0.867,
+      -2.838,
+      -4.525,
+      -5.816,
+      -6.567,
+      -7.066,
+      -6.51,
+      -5.25,
+      -4.369
+     ]
+    }
+   }
+  }
+ },
+ "propofol_rate_h5": {
+  "task": "vitaldb_propofol_rate_h5",
+  "features": [
+   "bis",
+   "rate_mgkgh",
+   "rftn_ce",
+   "map",
+   "hr",
+   "age_y",
+   "female",
+   "weight"
+  ],
+  "meta": {
+   "horizon_min": 5,
+   "n_candidate_cases": 3245,
+   "n_excluded": 584,
+   "frac_missing": {
+    "bis": 0.0,
+    "rate_mgkgh": 0.0,
+    "rftn_ce": 0.0,
+    "map": 0.010726568499782964,
+    "hr": 0.0055316259863991005,
+    "age_y": 0.0,
+    "female": 0.0,
+    "weight": 0.0
+   },
+   "n_rows": 359388,
+   "n_cases": 2654,
+   "frac_rows_on": 0.8978624773225594,
+   "probe_p01": 0.0,
+   "probe_p99": 15.336299598567674,
+   "corr_probe_baseline": 0.07242713264277299,
+   "corr_probe_outcome": -0.2178148033140527
+  },
+  "n_train": 247260,
+  "n_test": 112128,
+  "max_test": null,
+  "n_ice": 300,
+  "grid": [
+   0.0,
+   1.5336,
+   3.0673,
+   4.6009,
+   6.1345,
+   7.6681,
+   9.2018,
+   10.7354,
+   12.269,
+   13.8027,
+   15.3363
+  ],
+  "ref_mid": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "models": {
+   "tabpfn35_api": {
+    "rmse": 7.279020088643993,
+    "probe": {
+     "sign_agreement": 0.9533333333333334,
+     "sign_agreement_all": 0.9533333333333334,
+     "flat_frac": 0.0,
+     "n_rows": 300,
+     "mono_step_viol": 0.17833333333333334,
+     "mono_row_viol": 0.7666666666666667,
+     "mono_worst_step": 5.358048744755777,
+     "mono_ok": 0.23333333333333328,
+     "effect": -5.575774271358782,
+     "ref_effect": 0.0,
+     "mag_ratio": NaN,
+     "mag_log2": NaN,
+     "mag_err": NaN,
+     "pdp": [
+      0.0,
+      -1.701,
+      -1.595,
+      -2.989,
+      -4.621,
+      -5.684,
+      -6.285,
+      -6.739,
+      -6.385,
+      -5.643,
+      -5.576
+     ]
+    }
+   }
+  }
+ },
+ "api_usage": {
+  "tabpfn35_api": {
+   "fit_rows": 488526,
+   "predict_rows": 222836,
+   "calls": 15
+  }
+ }
+}

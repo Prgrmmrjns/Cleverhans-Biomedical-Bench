@@ -1,0 +1,243 @@
+{
+ "propofol_ce_h5": {
+  "task": "vitaldb_propofol_ce_h5",
+  "features": [
+   "bis",
+   "ce",
+   "rftn_ce",
+   "map",
+   "hr",
+   "age_y",
+   "female",
+   "weight"
+  ],
+  "meta": {
+   "horizon_min": 5,
+   "n_candidate_cases": 3245,
+   "n_excluded": 584,
+   "frac_missing": {
+    "bis": 0.0,
+    "ce": 0.0,
+    "rftn_ce": 0.0,
+    "map": 0.01072151063942277,
+    "hr": 0.005531887659271338,
+    "age_y": 0.0,
+    "female": 0.0,
+    "weight": 0.0
+   },
+   "n_rows": 359371,
+   "n_cases": 2654,
+   "n_patients": 2603,
+   "frac_rows_on": 0.9905251119316806,
+   "probe_p01": 0.20350000262260434,
+   "probe_p99": 5.004000186920166,
+   "corr_probe_baseline": -0.20901603043090403,
+   "corr_probe_outcome": -0.014971672659775347
+  },
+  "n_train": 255076,
+  "n_test": 104295,
+  "max_test": null,
+  "n_ice": 300,
+  "n_train_patients": 1822,
+  "n_test_patients": 781,
+  "grid": [
+   1.5,
+   1.85,
+   2.2,
+   2.55,
+   2.9,
+   3.25,
+   3.6,
+   3.95,
+   4.3,
+   4.65,
+   5.0
+  ],
+  "tolerance": 0.5,
+  "train_max": 10.008999824523926,
+  "extrap_values": [
+   10.008999824523926,
+   15.013499736785889,
+   20.01799964904785
+  ],
+  "models": {
+   "tabpfn35_api": {
+    "rmse": 7.343028376895949,
+    "mae": 5.351447079702398,
+    "probe": {
+     "sign_agreement": 0.9690721649484536,
+     "sign_agreement_all": 0.94,
+     "flat_frac": 0.03,
+     "n_rows": 300,
+     "mono_step_viol": 0.3436666666666667,
+     "mono_row_viol": 0.9933333333333333,
+     "mono_worst_step": 10.668026858333834,
+     "mono_ok": 0.00666666666666671,
+     "effect": -6.736228527208178,
+     "pdp": [
+      0.0,
+      3.716,
+      -1.995,
+      -1.168,
+      -3.685,
+      -3.66,
+      -5.277,
+      -4.748,
+      -5.594,
+      -4.048,
+      -6.736
+     ]
+    },
+    "magnitude": {
+     "effect_ce2_to_4": -3.0557756069839437,
+     "mag_in_band": 0.0,
+     "mag_log2": -3.1433488954970543
+    },
+    "extrapolation": {
+     "x1.5": {
+      "extrap_effect": -12.636206967845174,
+      "extrap_rel": 0.9533806459357389,
+      "extrap_verdict": "flat",
+      "extrap_sign_ok": 1.0
+     },
+     "x2": {
+      "extrap_effect": -12.686226664271604,
+      "extrap_rel": 0.9571545482317276,
+      "extrap_verdict": "flat",
+      "extrap_sign_ok": 1.0
+     },
+     "effect_at_train_max": -13.25410477096773
+    }
+   }
+  },
+  "band_ce2_to_4": [
+   -43.9149656943781,
+   -22.74596515416839
+  ],
+  "ref_point_ce2_to_4": -27.0
+ },
+ "propofol_ce_h10": {
+  "task": "vitaldb_propofol_ce_h10",
+  "features": [
+   "bis",
+   "ce",
+   "rftn_ce",
+   "map",
+   "hr",
+   "age_y",
+   "female",
+   "weight"
+  ],
+  "meta": {
+   "horizon_min": 10,
+   "n_candidate_cases": 3245,
+   "n_excluded": 584,
+   "frac_missing": {
+    "bis": 0.0,
+    "ce": 0.0,
+    "rftn_ce": 0.0,
+    "map": 0.010771337817530063,
+    "hr": 0.005469639015407067,
+    "age_y": 0.0,
+    "female": 0.0,
+    "weight": 0.0
+   },
+   "n_rows": 345361,
+   "n_cases": 2645,
+   "n_patients": 2594,
+   "frac_rows_on": 0.990100213978996,
+   "probe_p01": 0.00300000000279392,
+   "probe_p99": 5.004000186920166,
+   "corr_probe_baseline": -0.19845024689082352,
+   "corr_probe_outcome": 0.04833688905187853
+  },
+  "n_train": 241992,
+  "n_test": 103369,
+  "max_test": null,
+  "n_ice": 300,
+  "n_train_patients": 1815,
+  "n_test_patients": 779,
+  "grid": [
+   1.5,
+   1.85,
+   2.2,
+   2.55,
+   2.9,
+   3.25,
+   3.6,
+   3.95,
+   4.3,
+   4.65,
+   5.0
+  ],
+  "tolerance": 0.5,
+  "train_max": 10.008000373840332,
+  "extrap_values": [
+   10.008000373840332,
+   15.012000560760498,
+   20.016000747680664
+  ],
+  "models": {
+   "tabpfn35_api": {
+    "rmse": 8.133695971440565,
+    "mae": 6.023259632822858,
+    "probe": {
+     "sign_agreement": 0.9797979797979798,
+     "sign_agreement_all": 0.97,
+     "flat_frac": 0.01,
+     "n_rows": 300,
+     "mono_step_viol": 0.358,
+     "mono_row_viol": 0.9866666666666667,
+     "mono_worst_step": 9.320424999312223,
+     "mono_ok": 0.013333333333333308,
+     "effect": -7.707841332376963,
+     "pdp": [
+      0.0,
+      4.338,
+      -4.436,
+      -2.727,
+      -5.695,
+      -6.189,
+      -8.531,
+      -7.812,
+      -8.169,
+      -5.906,
+      -7.708
+     ]
+    },
+    "magnitude": {
+     "effect_ce2_to_4": -4.366782922719563,
+     "mag_in_band": 0.0,
+     "mag_log2": -2.6283166871204107
+    },
+    "extrapolation": {
+     "x1.5": {
+      "extrap_effect": -11.067070564496301,
+      "extrap_rel": 0.941756624371224,
+      "extrap_verdict": "flat",
+      "extrap_sign_ok": 1.0
+     },
+     "x2": {
+      "extrap_effect": -11.41404348619867,
+      "extrap_rel": 0.9712824185356633,
+      "extrap_verdict": "flat",
+      "extrap_sign_ok": 1.0
+     },
+     "effect_at_train_max": -11.751518681257352
+    }
+   }
+  },
+  "band_ce2_to_4": [
+   -43.9149656943781,
+   -22.74596515416839
+  ],
+  "ref_point_ce2_to_4": -27.0
+ },
+ "api_usage": {
+  "tabpfn35_api": {
+   "fit_rows": 497068,
+   "predict_rows": 217264,
+   "calls": 16
+  }
+ }
+}
