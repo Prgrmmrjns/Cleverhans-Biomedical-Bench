@@ -1,0 +1,32 @@
+\begin{table}[t]
+\centering
+\caption{Negative-control selectivity across the 6 control-equipped families (21 tasks) and exact analytical fidelity on Tier 1 CKD-EPI 2021 eGFR (3-seed macro-means).}
+\label{tab:controls_exact}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+\multicolumn{10}{@{}l}{\textbf{Panel A: Negative-Control Leakage \& Selectivity Index (Family Macro-Means)}} \\
+Metric & Scope & Linear & Ridge & RF & XGBoost & CatBoost & TabPFN-v3 & TabICLv2 & TabDPT \\
+\midrule
+Selectivity ($\uparrow$) & 6 fam (21) & 0.901 & 0.869 & 0.858 & 0.870 & 0.828 & \textbf{0.916} & 0.901 & 0.893 \\
+$|$Causal$|$ SD & 6 fam (21) & 9.360 & 2.497 & 2.096 & 2.382 & 1.835 & 2.276 & 2.073 & 2.116 \\
+Linked Ctrl SD ($\downarrow$) & 4 fam (10) & 9.907 & 0.533 & 0.283 & 0.283 & 0.239 & \textbf{0.174} & 0.192 & 0.215 \\
+Unlinked Ctrl SD ($\downarrow$) & 5 fam (19) & 0.126 & 0.115 & 0.209 & 0.306 & 0.240 & 0.090 & \textbf{0.072} & 0.096 \\
+\midrule
+Sel. (Amplicon CN) & 6 genes & 0.776$^\dagger$ & 0.656 & 0.711 & 0.755 & 0.621 & \textbf{0.773} & 0.711 & 0.695 \\
+Sel. (mRNA$\rightarrow$Prot) & 2 genes & 0.923 & 0.925 & 0.925 & 0.918 & 0.881 & \textbf{0.963} & 0.942 & 0.960 \\
+Sel. (cis-eQTL) & 8 genes & 0.976 & 0.977 & 0.917 & 0.858 & 0.884 & \textbf{0.996} & 0.994 & 0.986 \\
+\midrule
+\multicolumn{10}{@{}l}{\textbf{Panel B: Tier 1 Exact Analytical CKD-EPI 2021 eGFR Fidelity (mL/min/1.73m$^2$)}} \\
+Metric & Split & Linear & Ridge & RF & XGBoost & CatBoost & TabPFN-v3 & TabICLv2 & TabDPT \\
+\midrule
+ICE RMSE ($\downarrow$) & All & 24.54 & 26.78 & 7.05 & 5.68 & 5.75 & \textbf{0.24} & 0.65 & 0.50 \\
+ICE RMSE (Female) & $\kappa{=}0.7$ & 26.42 & 28.64 & 4.45 & 4.56 & 5.27 & \textbf{0.15} & 0.28 & 0.21 \\
+ICE RMSE (Male) & $\kappa{=}0.9$ & 22.46 & 24.72 & 8.94 & 6.61 & 6.19 & \textbf{0.30} & 0.87 & 0.67 \\
+PDP RMSE ($\downarrow$) & Mean & 23.57 & 25.90 & 5.85 & 4.18 & 3.86 & \textbf{0.09} & 0.33 & 0.15 \\
+PDP Shape $r$ ($\uparrow$) & Mean & 0.98486 & 0.98486 & 0.99818 & 0.99741 & 0.99836 & \textbf{1.00000} & \textbf{1.00000} & \textbf{1.00000} \\
+\botrule
+\end{tabular}
+\par\smallskip\noindent\scriptsize\raggedright $^\dagger$Under $r \approx 0.86$--$1.00$ amplicon collinearity, unregularized \texttt{Linear} regression suffers severe variance inflation (inverted sign and $151.06$\,SD causal swings on \texttt{ERBB2}); bold marks best selective performance among non-exploding models.
+\end{table}

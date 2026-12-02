@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use Clever Hans Bench in your research, please cite it using this metadata. A permanent Zenodo DOI will be added upon public release."
+type: software
+title: "Clever Hans Bench: a multi-tier causal identifiability benchmark for evaluating physiological conformance of tabular foundation models across biomedical domains"
+authors:
+  - given-names: "Jonas C."
+    family-names: "Wolber"
+    affiliation: "Joint Research Center for Computational Biomedicine, RWTH Aachen University"
+  - given-names: "Andreas"
+    family-names: "Schuppert"
+    affiliation: "Joint Research Center for Computational Biomedicine, RWTH Aachen University"
+repository-code: "https://github.com/Prgrmmrjns/fm-conformance"
+license: MIT
+keywords:
+  - tabular foundation models
+  - physiological conformance
+  - Clever Hans effect
+  - causal identifiability
+  - individual conditional expectation
+  - biomedical machine learning

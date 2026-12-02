@@ -19,3 +19,23 @@ manuscript/*.synctex.gz
 # secrets
 .env
 .env.*
+.venv-fm/
+third_party/
+checkpoints/
+AutogluonModels/
+
+# derived benchmark task caches, large binary ICE arrays, and smoke outputs
+conformance-bench/results/paper_v1/_task_cache/
+conformance-bench/results/paper_v1/ice/
+conformance-bench/results/benchmark_smoke/
+
+# manuscript_bench LaTeX build byproducts
+manuscript_bench/*.aux
+manuscript_bench/*.log
+manuscript_bench/*.out
+manuscript_bench/*.bbl
+manuscript_bench/*.blg
+manuscript_bench/*.fls
+manuscript_bench/*.fdb_latexmk
+manuscript_bench/*.synctex.gz
+

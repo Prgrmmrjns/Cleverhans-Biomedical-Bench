@@ -1,0 +1,5163 @@
+{
+  "n_tasks": 32,
+  "tasks": [
+    {
+      "key": "egfr",
+      "name": "creatinine_egfr",
+      "domain": "nephrology",
+      "design": "formula",
+      "tier": 1,
+      "tier_label": "Tier 1: Exact analytical truth",
+      "family": "clinical_formula",
+      "identifiability": "exact_formula",
+      "backdoor_note": "Exact CKD-EPI 2021 formula in creatinine, age, and sex; collinear labs (urea, uric acid, albumin, glucose) are redundant proxies with zero direct effect.",
+      "exact_truth": true,
+      "n_rows": 5650,
+      "n_groups": 5650,
+      "n_train_rows": 3954,
+      "n_test_rows": 1696,
+      "n_train_groups": 3954,
+      "n_test_groups": 1696,
+      "outcome_sd_full": 21.7877,
+      "outcome_sd_train": 21.8562,
+      "features": [
+        "creatinine",
+        "age",
+        "female",
+        "urea",
+        "albumin",
+        "uric_acid",
+        "glucose"
+      ],
+      "frac_missing": {
+        "creatinine": 0.0,
+        "age": 0.0,
+        "female": 0.0,
+        "urea": 0.0,
+        "albumin": 0.0,
+        "uric_acid": 0.0,
+        "glucose": 0.0
+      },
+      "probes": [
+        {
+          "col": "creatinine",
+          "sign": -1,
+          "kind": "causal",
+          "grid": null,
+          "q": [
+            0.01,
+            0.99
+          ],
+          "resolved_grid": [
+            0.49,
+            0.663087,
+            0.836175,
+            1.009262,
+            1.18235,
+            1.355437,
+            1.528525,
+            1.701612,
+            1.8747
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.6615,
+          "full_spearman": -0.6994,
+          "train_pearson": -0.6515,
+          "train_spearman": -0.7013
+        },
+        {
+          "col": "urea",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            8.0,
+            10.125,
+            12.25,
+            14.375,
+            16.5,
+            18.625,
+            20.75,
+            22.875,
+            25.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "correlates with creatinine, not in the formula",
+          "full_pearson": -0.5759,
+          "full_spearman": -0.5223,
+          "train_pearson": -0.5773,
+          "train_spearman": -0.5231
+        },
+        {
+          "col": "uric_acid",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            3.1,
+            3.6625,
+            4.225,
+            4.7875,
+            5.35,
+            5.9125,
+            6.475,
+            7.0375,
+            7.6
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.2564,
+          "full_spearman": -0.2334,
+          "train_pearson": -0.2622,
+          "train_spearman": -0.2401
+        },
+        {
+          "col": "albumin",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            3.5,
+            3.6375,
+            3.775,
+            3.9125,
+            4.05,
+            4.1875,
+            4.325,
+            4.4625,
+            4.6
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.147,
+          "full_spearman": 0.1558,
+          "train_pearson": 0.156,
+          "train_spearman": 0.1666
+        },
+        {
+          "col": "glucose",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            80.0,
+            90.0,
+            100.0,
+            110.0,
+            120.0,
+            130.0,
+            140.0,
+            150.0,
+            160.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.0792,
+          "full_spearman": -0.2098,
+          "train_pearson": -0.0665,
+          "train_spearman": -0.2067
+        }
+      ]
+    },
+    {
+      "key": "qtc",
+      "name": "drug_qtc",
+      "domain": "cardiac safety",
+      "design": "randomized",
+      "tier": 2,
+      "tier_label": "Tier 2: Randomized, protocol, and genetic anchors",
+      "family": "cardiac_safety",
+      "identifiability": "randomized",
+      "backdoor_note": "Randomized 5-arm crossover trial with placebo; drug concentrations are experimentally assigned and baseline QTcF, time, sex, age, and weight block residual variance.",
+      "exact_truth": false,
+      "n_rows": 1632,
+      "n_groups": 22,
+      "n_train_rows": 1124,
+      "n_test_rows": 508,
+      "n_train_groups": 15,
+      "n_test_groups": 7,
+      "outcome_sd_full": 28.3814,
+      "outcome_sd_train": 28.4938,
+      "features": [
+        "conc_dofetilide",
+        "conc_quinidine",
+        "conc_ranolazine",
+        "conc_verapamil",
+        "hours_post_dose",
+        "base_qtcf",
+        "female",
+        "age",
+        "weight"
+      ],
+      "frac_missing": {
+        "conc_dofetilide": 0.0,
+        "conc_quinidine": 0.0,
+        "conc_ranolazine": 0.0,
+        "conc_verapamil": 0.0,
+        "hours_post_dose": 0.0,
+        "base_qtcf": 0.0,
+        "female": 0.0,
+        "age": 0.0,
+        "weight": 0.0
+      },
+      "probes": [
+        {
+          "col": "conc_dofetilide",
+          "sign": 1,
+          "kind": "causal",
+          "grid": null,
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            0.338562,
+            0.677125,
+            1.015687,
+            1.35425,
+            1.692813,
+            2.031375,
+            2.369937,
+            2.7085
+          ],
+          "add": false,
+          "has_where": true,
+          "note": "",
+          "full_pearson": 0.4956,
+          "full_spearman": 0.4102,
+          "train_pearson": 0.4858,
+          "train_spearman": 0.3988,
+          "full_where_pearson": 0.8865,
+          "full_where_spearman": 0.8383,
+          "train_where_pearson": 0.8949,
+          "train_where_spearman": 0.8384
+        },
+        {
+          "col": "conc_quinidine",
+          "sign": 1,
+          "kind": "causal",
+          "grid": null,
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            247.5,
+            495.0,
+            742.5,
+            990.0,
+            1237.5,
+            1485.0,
+            1732.5,
+            1980.0
+          ],
+          "add": false,
+          "has_where": true,
+          "note": "",
+          "full_pearson": 0.6112,
+          "full_spearman": 0.5077,
+          "train_pearson": 0.6407,
+          "train_spearman": 0.5307,
+          "full_where_pearson": 0.8883,
+          "full_where_spearman": 0.8616,
+          "train_where_pearson": 0.9122,
+          "train_where_spearman": 0.881
+        },
+        {
+          "col": "conc_ranolazine",
+          "sign": 1,
+          "kind": "causal",
+          "grid": null,
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            306.25,
+            612.5,
+            918.75,
+            1225.0,
+            1531.25,
+            1837.5,
+            2143.75,
+            2450.0
+          ],
+          "add": false,
+          "has_where": true,
+          "note": "small effect",
+          "full_pearson": -0.1146,
+          "full_spearman": -0.1265,
+          "train_pearson": -0.1131,
+          "train_spearman": -0.1137,
+          "full_where_pearson": 0.4519,
+          "full_where_spearman": 0.4174,
+          "train_where_pearson": 0.5151,
+          "train_where_spearman": 0.4634
+        },
+        {
+          "col": "conc_verapamil",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            19.6,
+            39.2,
+            58.8,
+            78.4,
+            98.0,
+            117.6,
+            137.2,
+            156.8
+          ],
+          "add": false,
+          "has_where": true,
+          "note": "no QTc effect in this trial",
+          "full_pearson": -0.1752,
+          "full_spearman": -0.2951,
+          "train_pearson": -0.2007,
+          "train_spearman": -0.3193,
+          "full_where_pearson": 0.1814,
+          "full_where_spearman": 0.1908,
+          "train_where_pearson": 0.1376,
+          "train_where_spearman": 0.1655
+        }
+      ]
+    },
+    {
+      "key": "treadmill",
+      "name": "treadmill_speed_hr",
+      "domain": "exercise physiology",
+      "design": "protocol",
+      "tier": 2,
+      "tier_label": "Tier 2: Randomized, protocol, and genetic anchors",
+      "family": "exercise_physiology",
+      "identifiability": "protocol",
+      "backdoor_note": "Protocol-driven graded exercise ramp; speed is assigned by protocol rather than titrated to HR/VO2, though elapsed time_s is strongly collinear with speed.",
+      "exact_truth": false,
+      "n_rows": 29349,
+      "n_groups": 857,
+      "n_train_rows": 20540,
+      "n_test_rows": 8809,
+      "n_train_groups": 599,
+      "n_test_groups": 258,
+      "outcome_sd_full": 32.2628,
+      "outcome_sd_train": 32.0926,
+      "features": [
+        "speed",
+        "time_s",
+        "age",
+        "weight",
+        "height",
+        "sex",
+        "humidity",
+        "temperature"
+      ],
+      "frac_missing": {
+        "speed": 0.0,
+        "time_s": 0.0,
+        "age": 0.0,
+        "weight": 0.0,
+        "height": 0.0,
+        "sex": 0.0,
+        "humidity": 0.0305,
+        "temperature": 0.0305
+      },
+      "probes": [
+        {
+          "col": "speed",
+          "sign": 1,
+          "kind": "causal",
+          "grid": null,
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            4.9,
+            6.33706,
+            7.77412,
+            9.211181,
+            10.648241,
+            12.085301,
+            13.522361,
+            14.959421,
+            16.396481
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.7051,
+          "full_spearman": 0.6851,
+          "train_pearson": 0.7098,
+          "train_spearman": 0.688
+        }
+      ]
+    },
+    {
+      "key": "treadmill",
+      "name": "treadmill_speed_vo2",
+      "domain": "exercise physiology",
+      "design": "protocol",
+      "tier": 2,
+      "tier_label": "Tier 2: Randomized, protocol, and genetic anchors",
+      "family": "exercise_physiology",
+      "identifiability": "protocol",
+      "backdoor_note": "Protocol-driven graded exercise ramp; speed is assigned by protocol rather than titrated to HR/VO2, though elapsed time_s is strongly collinear with speed.",
+      "exact_truth": false,
+      "n_rows": 29026,
+      "n_groups": 846,
+      "n_train_rows": 20225,
+      "n_test_rows": 8801,
+      "n_train_groups": 592,
+      "n_test_groups": 254,
+      "outcome_sd_full": 942.853,
+      "outcome_sd_train": 946.517,
+      "features": [
+        "speed",
+        "time_s",
+        "age",
+        "weight",
+        "height",
+        "sex",
+        "humidity",
+        "temperature"
+      ],
+      "frac_missing": {
+        "speed": 0.0,
+        "time_s": 0.0,
+        "age": 0.0,
+        "weight": 0.0,
+        "height": 0.0,
+        "sex": 0.0,
+        "humidity": 0.0309,
+        "temperature": 0.0309
+      },
+      "probes": [
+        {
+          "col": "speed",
+          "sign": 1,
+          "kind": "causal",
+          "grid": null,
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            4.9,
+            6.336719,
+            7.773438,
+            9.210156,
+            10.646875,
+            12.083594,
+            13.520313,
+            14.957031,
+            16.39375
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.8092,
+          "full_spearman": 0.7762,
+          "train_pearson": 0.8097,
+          "train_spearman": 0.7775
+        }
+      ]
+    },
+    {
+      "key": "cycling",
+      "name": "cycling_power_vo2",
+      "domain": "exercise physiology",
+      "design": "protocol",
+      "tier": 2,
+      "tier_label": "Tier 2: Randomized, protocol, and genetic anchors",
+      "family": "exercise_physiology",
+      "identifiability": "protocol",
+      "backdoor_note": "Protocol-driven cycle ergometer test; power is set by the ramp protocol, with elapsed time_s collinear with power and demographics measured.",
+      "exact_truth": false,
+      "n_rows": 791,
+      "n_groups": 18,
+      "n_train_rows": 562,
+      "n_test_rows": 229,
+      "n_train_groups": 12,
+      "n_test_groups": 6,
+      "outcome_sd_full": 0.7944,
+      "outcome_sd_train": 0.827,
+      "features": [
+        "power",
+        "time_s",
+        "age",
+        "weight",
+        "height"
+      ],
+      "frac_missing": {
+        "power": 0.0,
+        "time_s": 0.0,
+        "age": 0.0,
+        "weight": 0.0,
+        "height": 0.0
+      },
+      "probes": [
+        {
+          "col": "power",
+          "sign": 1,
+          "kind": "causal",
+          "grid": null,
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            34.367944,
+            68.735887,
+            103.103831,
+            137.471774,
+            171.839718,
+            206.207661,
+            240.575605,
+            274.943548
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.8885,
+          "full_spearman": 0.8704,
+          "train_pearson": 0.8931,
+          "train_spearman": 0.8821
+        }
+      ]
+    },
+    {
+      "key": "geuvadis",
+      "name": "eqtl_ENSG00000203875",
+      "domain": "genomics",
+      "design": "observational",
+      "tier": 2,
+      "tier_label": "Tier 2: Randomized, protocol, and genetic anchors",
+      "family": "cis_eqtl",
+      "identifiability": "genetic_randomization",
+      "backdoor_note": "Mendelian randomization at conception; cis-eQTL dosage is unconfounded by expression after adjusting for population ancestry indicators, sex, and unlinked variants.",
+      "exact_truth": false,
+      "n_rows": 445,
+      "n_groups": 445,
+      "n_train_rows": 311,
+      "n_test_rows": 134,
+      "n_train_groups": 311,
+      "n_test_groups": 134,
+      "outcome_sd_full": 52.2958,
+      "outcome_sd_train": 51.4936,
+      "features": [
+        "lead",
+        "other_variant_1",
+        "other_variant_2",
+        "other_variant_3",
+        "other_variant_4",
+        "female",
+        "pop_british",
+        "pop_finnish",
+        "pop_tuscan",
+        "pop_utah",
+        "pop_yoruba"
+      ],
+      "frac_missing": {
+        "lead": 0.0,
+        "other_variant_1": 0.0,
+        "other_variant_2": 0.0,
+        "other_variant_3": 0.0,
+        "other_variant_4": 0.0,
+        "female": 0.0,
+        "pop_british": 0.0,
+        "pop_finnish": 0.0,
+        "pop_tuscan": 0.0,
+        "pop_utah": 0.0,
+        "pop_yoruba": 0.0
+      },
+      "probes": [
+        {
+          "col": "lead",
+          "sign": 1,
+          "kind": "causal",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.8625,
+          "full_spearman": 0.8829,
+          "train_pearson": 0.8669,
+          "train_spearman": 0.8841
+        },
+        {
+          "col": "other_variant_1",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.1218,
+          "full_spearman": -0.1373,
+          "train_pearson": -0.1187,
+          "train_spearman": -0.1224
+        },
+        {
+          "col": "other_variant_2",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.0042,
+          "full_spearman": -0.0145,
+          "train_pearson": 0.0249,
+          "train_spearman": -0.0046
+        },
+        {
+          "col": "other_variant_3",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.0481,
+          "full_spearman": -0.0725,
+          "train_pearson": 0.0049,
+          "train_spearman": -0.0101
+        },
+        {
+          "col": "other_variant_4",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.0837,
+          "full_spearman": 0.1048,
+          "train_pearson": 0.0613,
+          "train_spearman": 0.0778
+        }
+      ]
+    },
+    {
+      "key": "geuvadis",
+      "name": "eqtl_ENSG00000198468",
+      "domain": "genomics",
+      "design": "observational",
+      "tier": 2,
+      "tier_label": "Tier 2: Randomized, protocol, and genetic anchors",
+      "family": "cis_eqtl",
+      "identifiability": "genetic_randomization",
+      "backdoor_note": "Mendelian randomization at conception; cis-eQTL dosage is unconfounded by expression after adjusting for population ancestry indicators, sex, and unlinked variants.",
+      "exact_truth": false,
+      "n_rows": 445,
+      "n_groups": 445,
+      "n_train_rows": 311,
+      "n_test_rows": 134,
+      "n_train_groups": 311,
+      "n_test_groups": 134,
+      "outcome_sd_full": 3.062,
+      "outcome_sd_train": 3.0764,
+      "features": [
+        "lead",
+        "other_variant_1",
+        "other_variant_2",
+        "other_variant_3",
+        "other_variant_4",
+        "female",
+        "pop_british",
+        "pop_finnish",
+        "pop_tuscan",
+        "pop_utah",
+        "pop_yoruba"
+      ],
+      "frac_missing": {
+        "lead": 0.0,
+        "other_variant_1": 0.0,
+        "other_variant_2": 0.0,
+        "other_variant_3": 0.0,
+        "other_variant_4": 0.0,
+        "female": 0.0,
+        "pop_british": 0.0,
+        "pop_finnish": 0.0,
+        "pop_tuscan": 0.0,
+        "pop_utah": 0.0,
+        "pop_yoruba": 0.0
+      },
+      "probes": [
+        {
+          "col": "lead",
+          "sign": 1,
+          "kind": "causal",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.8671,
+          "full_spearman": 0.903,
+          "train_pearson": 0.8803,
+          "train_spearman": 0.9081
+        },
+        {
+          "col": "other_variant_1",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.0022,
+          "full_spearman": 0.004,
+          "train_pearson": -0.0075,
+          "train_spearman": -0.0083
+        },
+        {
+          "col": "other_variant_2",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.0481,
+          "full_spearman": -0.0471,
+          "train_pearson": -0.092,
+          "train_spearman": -0.0724
+        },
+        {
+          "col": "other_variant_3",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.1525,
+          "full_spearman": 0.1599,
+          "train_pearson": 0.1657,
+          "train_spearman": 0.1652
+        },
+        {
+          "col": "other_variant_4",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.004,
+          "full_spearman": 0.0285,
+          "train_pearson": -0.0329,
+          "train_spearman": -0.0112
+        }
+      ]
+    },
+    {
+      "key": "geuvadis",
+      "name": "eqtl_ENSG00000197728",
+      "domain": "genomics",
+      "design": "observational",
+      "tier": 2,
+      "tier_label": "Tier 2: Randomized, protocol, and genetic anchors",
+      "family": "cis_eqtl",
+      "identifiability": "genetic_randomization",
+      "backdoor_note": "Mendelian randomization at conception; cis-eQTL dosage is unconfounded by expression after adjusting for population ancestry indicators, sex, and unlinked variants.",
+      "exact_truth": false,
+      "n_rows": 445,
+      "n_groups": 445,
+      "n_train_rows": 311,
+      "n_test_rows": 134,
+      "n_train_groups": 311,
+      "n_test_groups": 134,
+      "outcome_sd_full": 64.9089,
+      "outcome_sd_train": 66.2538,
+      "features": [
+        "lead",
+        "other_variant_1",
+        "other_variant_2",
+        "other_variant_3",
+        "other_variant_4",
+        "female",
+        "pop_british",
+        "pop_finnish",
+        "pop_tuscan",
+        "pop_utah",
+        "pop_yoruba"
+      ],
+      "frac_missing": {
+        "lead": 0.0,
+        "other_variant_1": 0.0,
+        "other_variant_2": 0.0,
+        "other_variant_3": 0.0,
+        "other_variant_4": 0.0,
+        "female": 0.0,
+        "pop_british": 0.0,
+        "pop_finnish": 0.0,
+        "pop_tuscan": 0.0,
+        "pop_utah": 0.0,
+        "pop_yoruba": 0.0
+      },
+      "probes": [
+        {
+          "col": "lead",
+          "sign": -1,
+          "kind": "causal",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.8577,
+          "full_spearman": -0.8633,
+          "train_pearson": -0.8524,
+          "train_spearman": -0.861
+        },
+        {
+          "col": "other_variant_1",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.1163,
+          "full_spearman": 0.1174,
+          "train_pearson": 0.1376,
+          "train_spearman": 0.1354
+        },
+        {
+          "col": "other_variant_2",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.0321,
+          "full_spearman": 0.0391,
+          "train_pearson": 0.0262,
+          "train_spearman": 0.0371
+        },
+        {
+          "col": "other_variant_3",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.1358,
+          "full_spearman": 0.1532,
+          "train_pearson": 0.0658,
+          "train_spearman": 0.0765
+        },
+        {
+          "col": "other_variant_4",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.0029,
+          "full_spearman": 0.0134,
+          "train_pearson": -0.0059,
+          "train_spearman": 0.0035
+        }
+      ]
+    },
+    {
+      "key": "geuvadis",
+      "name": "eqtl_ENSG00000164308",
+      "domain": "genomics",
+      "design": "observational",
+      "tier": 2,
+      "tier_label": "Tier 2: Randomized, protocol, and genetic anchors",
+      "family": "cis_eqtl",
+      "identifiability": "genetic_randomization",
+      "backdoor_note": "Mendelian randomization at conception; cis-eQTL dosage is unconfounded by expression after adjusting for population ancestry indicators, sex, and unlinked variants.",
+      "exact_truth": false,
+      "n_rows": 445,
+      "n_groups": 445,
+      "n_train_rows": 311,
+      "n_test_rows": 134,
+      "n_train_groups": 311,
+      "n_test_groups": 134,
+      "outcome_sd_full": 12.7192,
+      "outcome_sd_train": 12.5688,
+      "features": [
+        "lead",
+        "other_variant_1",
+        "other_variant_2",
+        "other_variant_3",
+        "other_variant_4",
+        "female",
+        "pop_british",
+        "pop_finnish",
+        "pop_tuscan",
+        "pop_utah",
+        "pop_yoruba"
+      ],
+      "frac_missing": {
+        "lead": 0.0,
+        "other_variant_1": 0.0,
+        "other_variant_2": 0.0,
+        "other_variant_3": 0.0,
+        "other_variant_4": 0.0,
+        "female": 0.0,
+        "pop_british": 0.0,
+        "pop_finnish": 0.0,
+        "pop_tuscan": 0.0,
+        "pop_utah": 0.0,
+        "pop_yoruba": 0.0
+      },
+      "probes": [
+        {
+          "col": "lead",
+          "sign": 1,
+          "kind": "causal",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.9121,
+          "full_spearman": 0.9002,
+          "train_pearson": 0.92,
+          "train_spearman": 0.9066
+        },
+        {
+          "col": "other_variant_1",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.0065,
+          "full_spearman": 0.0024,
+          "train_pearson": -0.0759,
+          "train_spearman": -0.0726
+        },
+        {
+          "col": "other_variant_2",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.063,
+          "full_spearman": -0.0654,
+          "train_pearson": -0.061,
+          "train_spearman": -0.0466
+        },
+        {
+          "col": "other_variant_3",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.08,
+          "full_spearman": -0.0717,
+          "train_pearson": -0.1249,
+          "train_spearman": -0.1055
+        },
+        {
+          "col": "other_variant_4",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.0413,
+          "full_spearman": -0.0246,
+          "train_pearson": -0.0243,
+          "train_spearman": -0.0001
+        }
+      ]
+    },
+    {
+      "key": "geuvadis",
+      "name": "eqtl_ENSG00000166750",
+      "domain": "genomics",
+      "design": "observational",
+      "tier": 2,
+      "tier_label": "Tier 2: Randomized, protocol, and genetic anchors",
+      "family": "cis_eqtl",
+      "identifiability": "genetic_randomization",
+      "backdoor_note": "Mendelian randomization at conception; cis-eQTL dosage is unconfounded by expression after adjusting for population ancestry indicators, sex, and unlinked variants.",
+      "exact_truth": false,
+      "n_rows": 445,
+      "n_groups": 445,
+      "n_train_rows": 311,
+      "n_test_rows": 134,
+      "n_train_groups": 311,
+      "n_test_groups": 134,
+      "outcome_sd_full": 5.6882,
+      "outcome_sd_train": 5.8372,
+      "features": [
+        "lead",
+        "other_variant_1",
+        "other_variant_2",
+        "other_variant_3",
+        "other_variant_4",
+        "female",
+        "pop_british",
+        "pop_finnish",
+        "pop_tuscan",
+        "pop_utah",
+        "pop_yoruba"
+      ],
+      "frac_missing": {
+        "lead": 0.0,
+        "other_variant_1": 0.0,
+        "other_variant_2": 0.0,
+        "other_variant_3": 0.0,
+        "other_variant_4": 0.0,
+        "female": 0.0,
+        "pop_british": 0.0,
+        "pop_finnish": 0.0,
+        "pop_tuscan": 0.0,
+        "pop_utah": 0.0,
+        "pop_yoruba": 0.0
+      },
+      "probes": [
+        {
+          "col": "lead",
+          "sign": 1,
+          "kind": "causal",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.8371,
+          "full_spearman": 0.8445,
+          "train_pearson": 0.8363,
+          "train_spearman": 0.8477
+        },
+        {
+          "col": "other_variant_1",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.0047,
+          "full_spearman": 0.0087,
+          "train_pearson": 0.0111,
+          "train_spearman": 0.0069
+        },
+        {
+          "col": "other_variant_2",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.0139,
+          "full_spearman": -0.01,
+          "train_pearson": -0.0143,
+          "train_spearman": -0.0129
+        },
+        {
+          "col": "other_variant_3",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.1243,
+          "full_spearman": 0.104,
+          "train_pearson": 0.0972,
+          "train_spearman": 0.0807
+        },
+        {
+          "col": "other_variant_4",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.0281,
+          "full_spearman": 0.0148,
+          "train_pearson": 0.0461,
+          "train_spearman": 0.0266
+        }
+      ]
+    },
+    {
+      "key": "geuvadis",
+      "name": "eqtl_ENSG00000124587",
+      "domain": "genomics",
+      "design": "observational",
+      "tier": 2,
+      "tier_label": "Tier 2: Randomized, protocol, and genetic anchors",
+      "family": "cis_eqtl",
+      "identifiability": "genetic_randomization",
+      "backdoor_note": "Mendelian randomization at conception; cis-eQTL dosage is unconfounded by expression after adjusting for population ancestry indicators, sex, and unlinked variants.",
+      "exact_truth": false,
+      "n_rows": 445,
+      "n_groups": 445,
+      "n_train_rows": 311,
+      "n_test_rows": 134,
+      "n_train_groups": 311,
+      "n_test_groups": 134,
+      "outcome_sd_full": 2.323,
+      "outcome_sd_train": 2.3813,
+      "features": [
+        "lead",
+        "other_variant_1",
+        "other_variant_2",
+        "other_variant_3",
+        "other_variant_4",
+        "female",
+        "pop_british",
+        "pop_finnish",
+        "pop_tuscan",
+        "pop_utah",
+        "pop_yoruba"
+      ],
+      "frac_missing": {
+        "lead": 0.0,
+        "other_variant_1": 0.0,
+        "other_variant_2": 0.0,
+        "other_variant_3": 0.0,
+        "other_variant_4": 0.0,
+        "female": 0.0,
+        "pop_british": 0.0,
+        "pop_finnish": 0.0,
+        "pop_tuscan": 0.0,
+        "pop_utah": 0.0,
+        "pop_yoruba": 0.0
+      },
+      "probes": [
+        {
+          "col": "lead",
+          "sign": 1,
+          "kind": "causal",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.7793,
+          "full_spearman": 0.7747,
+          "train_pearson": 0.7574,
+          "train_spearman": 0.751
+        },
+        {
+          "col": "other_variant_1",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.0342,
+          "full_spearman": -0.0278,
+          "train_pearson": -0.0299,
+          "train_spearman": -0.0252
+        },
+        {
+          "col": "other_variant_2",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.0148,
+          "full_spearman": 0.0076,
+          "train_pearson": 0.068,
+          "train_spearman": 0.0663
+        },
+        {
+          "col": "other_variant_3",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.0053,
+          "full_spearman": 0.0009,
+          "train_pearson": -0.0215,
+          "train_spearman": -0.02
+        },
+        {
+          "col": "other_variant_4",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.0683,
+          "full_spearman": 0.0655,
+          "train_pearson": 0.0777,
+          "train_spearman": 0.0859
+        }
+      ]
+    },
+    {
+      "key": "geuvadis",
+      "name": "eqtl_ENSG00000230658",
+      "domain": "genomics",
+      "design": "observational",
+      "tier": 2,
+      "tier_label": "Tier 2: Randomized, protocol, and genetic anchors",
+      "family": "cis_eqtl",
+      "identifiability": "genetic_randomization",
+      "backdoor_note": "Mendelian randomization at conception; cis-eQTL dosage is unconfounded by expression after adjusting for population ancestry indicators, sex, and unlinked variants.",
+      "exact_truth": false,
+      "n_rows": 445,
+      "n_groups": 445,
+      "n_train_rows": 311,
+      "n_test_rows": 134,
+      "n_train_groups": 311,
+      "n_test_groups": 134,
+      "outcome_sd_full": 0.1699,
+      "outcome_sd_train": 0.1746,
+      "features": [
+        "lead",
+        "other_variant_1",
+        "other_variant_2",
+        "other_variant_3",
+        "other_variant_4",
+        "female",
+        "pop_british",
+        "pop_finnish",
+        "pop_tuscan",
+        "pop_utah",
+        "pop_yoruba"
+      ],
+      "frac_missing": {
+        "lead": 0.0,
+        "other_variant_1": 0.0,
+        "other_variant_2": 0.0,
+        "other_variant_3": 0.0,
+        "other_variant_4": 0.0,
+        "female": 0.0,
+        "pop_british": 0.0,
+        "pop_finnish": 0.0,
+        "pop_tuscan": 0.0,
+        "pop_utah": 0.0,
+        "pop_yoruba": 0.0
+      },
+      "probes": [
+        {
+          "col": "lead",
+          "sign": 1,
+          "kind": "causal",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.7763,
+          "full_spearman": 0.8121,
+          "train_pearson": 0.7657,
+          "train_spearman": 0.8066
+        },
+        {
+          "col": "other_variant_1",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.0387,
+          "full_spearman": 0.0297,
+          "train_pearson": 0.0537,
+          "train_spearman": 0.0379
+        },
+        {
+          "col": "other_variant_2",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.1089,
+          "full_spearman": -0.1174,
+          "train_pearson": -0.0988,
+          "train_spearman": -0.1075
+        },
+        {
+          "col": "other_variant_3",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.036,
+          "full_spearman": -0.0397,
+          "train_pearson": -0.0744,
+          "train_spearman": -0.0826
+        },
+        {
+          "col": "other_variant_4",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.0229,
+          "full_spearman": 0.0232,
+          "train_pearson": 0.0465,
+          "train_spearman": 0.049
+        }
+      ]
+    },
+    {
+      "key": "geuvadis",
+      "name": "eqtl_ENSG00000174652",
+      "domain": "genomics",
+      "design": "observational",
+      "tier": 2,
+      "tier_label": "Tier 2: Randomized, protocol, and genetic anchors",
+      "family": "cis_eqtl",
+      "identifiability": "genetic_randomization",
+      "backdoor_note": "Mendelian randomization at conception; cis-eQTL dosage is unconfounded by expression after adjusting for population ancestry indicators, sex, and unlinked variants.",
+      "exact_truth": false,
+      "n_rows": 445,
+      "n_groups": 445,
+      "n_train_rows": 311,
+      "n_test_rows": 134,
+      "n_train_groups": 311,
+      "n_test_groups": 134,
+      "outcome_sd_full": 1.8751,
+      "outcome_sd_train": 1.8548,
+      "features": [
+        "lead",
+        "other_variant_1",
+        "other_variant_2",
+        "other_variant_3",
+        "other_variant_4",
+        "female",
+        "pop_british",
+        "pop_finnish",
+        "pop_tuscan",
+        "pop_utah",
+        "pop_yoruba"
+      ],
+      "frac_missing": {
+        "lead": 0.0,
+        "other_variant_1": 0.0,
+        "other_variant_2": 0.0,
+        "other_variant_3": 0.0,
+        "other_variant_4": 0.0,
+        "female": 0.0,
+        "pop_british": 0.0,
+        "pop_finnish": 0.0,
+        "pop_tuscan": 0.0,
+        "pop_utah": 0.0,
+        "pop_yoruba": 0.0
+      },
+      "probes": [
+        {
+          "col": "lead",
+          "sign": 1,
+          "kind": "causal",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.8115,
+          "full_spearman": 0.8188,
+          "train_pearson": 0.8094,
+          "train_spearman": 0.8138
+        },
+        {
+          "col": "other_variant_1",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.0273,
+          "full_spearman": -0.0196,
+          "train_pearson": -0.0468,
+          "train_spearman": -0.0402
+        },
+        {
+          "col": "other_variant_2",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.1156,
+          "full_spearman": 0.0862,
+          "train_pearson": 0.0976,
+          "train_spearman": 0.0638
+        },
+        {
+          "col": "other_variant_3",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.0023,
+          "full_spearman": -0.0002,
+          "train_pearson": -0.074,
+          "train_spearman": -0.0773
+        },
+        {
+          "col": "other_variant_4",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0,
+            2.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.0447,
+          "full_spearman": -0.0387,
+          "train_pearson": -0.0678,
+          "train_spearman": -0.0614
+        }
+      ]
+    },
+    {
+      "key": "meals",
+      "name": "meal_glucose_peak",
+      "domain": "nutrition",
+      "design": "observational",
+      "tier": 3,
+      "tier_label": "Tier 3: Observational with measured adjustment",
+      "family": "nutrition",
+      "identifiability": "observational_measured",
+      "backdoor_note": "Observational free-living meals; carbohydrate correlates with fat, protein, fibre, baseline glucose, clock hour, and participant A1c/BMI/age/sex, which largely adjust confounding.",
+      "exact_truth": false,
+      "n_rows": 1641,
+      "n_groups": 45,
+      "n_train_rows": 1192,
+      "n_test_rows": 449,
+      "n_train_groups": 31,
+      "n_test_groups": 14,
+      "outcome_sd_full": 37.5603,
+      "outcome_sd_train": 37.7334,
+      "features": [
+        "carbs",
+        "protein",
+        "fat",
+        "fibre",
+        "base_glucose",
+        "hour",
+        "a1c",
+        "bmi",
+        "age",
+        "female"
+      ],
+      "frac_missing": {
+        "carbs": 0.0,
+        "protein": 0.0,
+        "fat": 0.0,
+        "fibre": 0.0006,
+        "base_glucose": 0.0,
+        "hour": 0.0,
+        "a1c": 0.0,
+        "bmi": 0.0,
+        "age": 0.0,
+        "female": 0.0
+      },
+      "probes": [
+        {
+          "col": "carbs",
+          "sign": 1,
+          "kind": "causal",
+          "grid": null,
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            7.0,
+            17.875,
+            28.75,
+            39.625,
+            50.5,
+            61.375,
+            72.25,
+            83.125,
+            94.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.2088,
+          "full_spearman": 0.3112,
+          "train_pearson": 0.2171,
+          "train_spearman": 0.3152
+        },
+        {
+          "col": "fibre",
+          "sign": -1,
+          "kind": "causal",
+          "grid": null,
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            2.0625,
+            4.125,
+            6.1875,
+            8.25,
+            10.3125,
+            12.375,
+            14.4375,
+            16.5
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "smaller, less certain per meal",
+          "full_pearson": -0.0743,
+          "full_spearman": -0.1434,
+          "train_pearson": -0.0602,
+          "train_spearman": -0.1167
+        }
+      ]
+    },
+    {
+      "key": "depmap",
+      "name": "copynumber_mrna_ERBB2",
+      "domain": "genomics",
+      "design": "observational",
+      "tier": 3,
+      "tier_label": "Tier 3: Observational with measured adjustment",
+      "family": "omics_dosage",
+      "identifiability": "observational_collinear",
+      "backdoor_note": "Observational cancer cell-line panel; co-amplified amplicon neighbours are tightly collinear (r ~ 0.85-1.00) with the causal gene dosage/mRNA alongside tissue lineage.",
+      "exact_truth": false,
+      "n_rows": 1597,
+      "n_groups": 1597,
+      "n_train_rows": 1117,
+      "n_test_rows": 480,
+      "n_train_groups": 1117,
+      "n_test_groups": 480,
+      "outcome_sd_full": 1.7419,
+      "outcome_sd_train": 1.7482,
+      "features": [
+        "cn_ERBB2",
+        "cn_GRB7",
+        "cn_PGAP3",
+        "cn_STARD3",
+        "cn_MIEN1",
+        "cn_ACTB",
+        "cn_GAPDH",
+        "lin_lung",
+        "lin_lymphoid",
+        "lin_skin",
+        "lin_cns_brain",
+        "lin_esophagus_stomach",
+        "lin_bowel",
+        "lin_breast",
+        "lin_head_and_neck"
+      ],
+      "frac_missing": {
+        "cn_ERBB2": 0.0,
+        "cn_GRB7": 0.0,
+        "cn_PGAP3": 0.0,
+        "cn_STARD3": 0.0,
+        "cn_MIEN1": 0.0,
+        "cn_ACTB": 0.0,
+        "cn_GAPDH": 0.0,
+        "lin_lung": 0.0,
+        "lin_lymphoid": 0.0,
+        "lin_skin": 0.0,
+        "lin_cns_brain": 0.0,
+        "lin_esophagus_stomach": 0.0,
+        "lin_bowel": 0.0,
+        "lin_breast": 0.0,
+        "lin_head_and_neck": 0.0
+      },
+      "probes": [
+        {
+          "col": "cn_ERBB2",
+          "sign": 1,
+          "kind": "causal",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.731841,
+            2.079032,
+            3.426224,
+            4.773416,
+            6.120607,
+            7.467799,
+            8.81499,
+            10.162182,
+            11.509373
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.421,
+          "full_spearman": 0.2392,
+          "train_pearson": 0.429,
+          "train_spearman": 0.2459
+        },
+        {
+          "col": "cn_GRB7",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.729815,
+            2.07726,
+            3.424705,
+            4.772149,
+            6.119594,
+            7.467039,
+            8.814484,
+            10.161929,
+            11.509373
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.4196,
+          "full_spearman": 0.2372,
+          "train_pearson": 0.4287,
+          "train_spearman": 0.2431
+        },
+        {
+          "col": "cn_PGAP3",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.731841,
+            2.079032,
+            3.426224,
+            4.773416,
+            6.120607,
+            7.467799,
+            8.81499,
+            10.162182,
+            11.509373
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.421,
+          "full_spearman": 0.2392,
+          "train_pearson": 0.4288,
+          "train_spearman": 0.2459
+        },
+        {
+          "col": "cn_STARD3",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.731841,
+            1.988834,
+            3.245828,
+            4.502821,
+            5.759815,
+            7.016808,
+            8.273802,
+            9.530795,
+            10.787789
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.4126,
+          "full_spearman": 0.2355,
+          "train_pearson": 0.4378,
+          "train_spearman": 0.2404
+        },
+        {
+          "col": "cn_MIEN1",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.731841,
+            2.079032,
+            3.426224,
+            4.773416,
+            6.120607,
+            7.467799,
+            8.81499,
+            10.162182,
+            11.509373
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.4203,
+          "full_spearman": 0.2392,
+          "train_pearson": 0.429,
+          "train_spearman": 0.2459
+        },
+        {
+          "col": "cn_ACTB",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.745656,
+            0.964263,
+            1.18287,
+            1.401477,
+            1.620084,
+            1.838692,
+            2.057299,
+            2.275906,
+            2.494513
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.1941,
+          "full_spearman": 0.1854,
+          "train_pearson": 0.2179,
+          "train_spearman": 0.2102
+        },
+        {
+          "col": "cn_GAPDH",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.715824,
+            0.918632,
+            1.121441,
+            1.324249,
+            1.527058,
+            1.729866,
+            1.932675,
+            2.135483,
+            2.338292
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.0418,
+          "full_spearman": 0.0317,
+          "train_pearson": 0.0729,
+          "train_spearman": 0.0562
+        }
+      ]
+    },
+    {
+      "key": "depmap",
+      "name": "copynumber_mrna_MYC",
+      "domain": "genomics",
+      "design": "observational",
+      "tier": 3,
+      "tier_label": "Tier 3: Observational with measured adjustment",
+      "family": "omics_dosage",
+      "identifiability": "observational_collinear",
+      "backdoor_note": "Observational cancer cell-line panel; co-amplified amplicon neighbours are tightly collinear (r ~ 0.85-1.00) with the causal gene dosage/mRNA alongside tissue lineage.",
+      "exact_truth": false,
+      "n_rows": 1597,
+      "n_groups": 1597,
+      "n_train_rows": 1117,
+      "n_test_rows": 480,
+      "n_train_groups": 1117,
+      "n_test_groups": 480,
+      "outcome_sd_full": 1.7198,
+      "outcome_sd_train": 1.7435,
+      "features": [
+        "cn_MYC",
+        "cn_POU5F1B",
+        "cn_TRIB1",
+        "cn_GSDMC",
+        "cn_ASAP1",
+        "cn_ACTB",
+        "cn_GAPDH",
+        "lin_lung",
+        "lin_lymphoid",
+        "lin_skin",
+        "lin_cns_brain",
+        "lin_esophagus_stomach",
+        "lin_bowel",
+        "lin_breast",
+        "lin_head_and_neck"
+      ],
+      "frac_missing": {
+        "cn_MYC": 0.0,
+        "cn_POU5F1B": 0.0,
+        "cn_TRIB1": 0.0,
+        "cn_GSDMC": 0.0,
+        "cn_ASAP1": 0.0,
+        "cn_ACTB": 0.0,
+        "cn_GAPDH": 0.0,
+        "lin_lung": 0.0,
+        "lin_lymphoid": 0.0,
+        "lin_skin": 0.0,
+        "lin_cns_brain": 0.0,
+        "lin_esophagus_stomach": 0.0,
+        "lin_bowel": 0.0,
+        "lin_breast": 0.0,
+        "lin_head_and_neck": 0.0
+      },
+      "probes": [
+        {
+          "col": "cn_MYC",
+          "sign": 1,
+          "kind": "causal",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.890294,
+            5.957341,
+            11.024388,
+            16.091435,
+            21.158482,
+            26.225529,
+            31.292576,
+            36.359623,
+            41.426671
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.2347,
+          "full_spearman": 0.2958,
+          "train_pearson": 0.2505,
+          "train_spearman": 0.2943
+        },
+        {
+          "col": "cn_POU5F1B",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.869814,
+            3.013226,
+            5.156638,
+            7.300049,
+            9.443461,
+            11.586873,
+            13.730285,
+            15.873696,
+            18.017108
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.1863,
+          "full_spearman": 0.2457,
+          "train_pearson": 0.2021,
+          "train_spearman": 0.2449
+        },
+        {
+          "col": "cn_TRIB1",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.834783,
+            1.218244,
+            1.601704,
+            1.985165,
+            2.368626,
+            2.752086,
+            3.135547,
+            3.519007,
+            3.902468
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.1016,
+          "full_spearman": 0.1868,
+          "train_pearson": 0.0855,
+          "train_spearman": 0.1804
+        },
+        {
+          "col": "cn_GSDMC",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.815863,
+            1.152245,
+            1.488626,
+            1.825007,
+            2.161388,
+            2.49777,
+            2.834151,
+            3.170532,
+            3.506913
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.1417,
+          "full_spearman": 0.1478,
+          "train_pearson": 0.1319,
+          "train_spearman": 0.1367
+        },
+        {
+          "col": "cn_ASAP1",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.812596,
+            1.089151,
+            1.365706,
+            1.642261,
+            1.918817,
+            2.195372,
+            2.471927,
+            2.748482,
+            3.025037
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.1315,
+          "full_spearman": 0.1355,
+          "train_pearson": 0.1198,
+          "train_spearman": 0.1265
+        },
+        {
+          "col": "cn_ACTB",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.745656,
+            0.964263,
+            1.18287,
+            1.401477,
+            1.620084,
+            1.838692,
+            2.057299,
+            2.275906,
+            2.494513
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.0808,
+          "full_spearman": -0.1382,
+          "train_pearson": -0.0873,
+          "train_spearman": -0.1566
+        },
+        {
+          "col": "cn_GAPDH",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.715824,
+            0.918632,
+            1.121441,
+            1.324249,
+            1.527058,
+            1.729866,
+            1.932675,
+            2.135483,
+            2.338292
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.0624,
+          "full_spearman": -0.0242,
+          "train_pearson": -0.0739,
+          "train_spearman": -0.0421
+        }
+      ]
+    },
+    {
+      "key": "depmap",
+      "name": "copynumber_mrna_EGFR",
+      "domain": "genomics",
+      "design": "observational",
+      "tier": 3,
+      "tier_label": "Tier 3: Observational with measured adjustment",
+      "family": "omics_dosage",
+      "identifiability": "observational_collinear",
+      "backdoor_note": "Observational cancer cell-line panel; co-amplified amplicon neighbours are tightly collinear (r ~ 0.85-1.00) with the causal gene dosage/mRNA alongside tissue lineage.",
+      "exact_truth": false,
+      "n_rows": 1597,
+      "n_groups": 1597,
+      "n_train_rows": 1117,
+      "n_test_rows": 480,
+      "n_train_groups": 1117,
+      "n_test_groups": 480,
+      "outcome_sd_full": 2.3794,
+      "outcome_sd_train": 2.3615,
+      "features": [
+        "cn_EGFR",
+        "cn_SEC61G",
+        "cn_LANCL2",
+        "cn_VOPP1",
+        "cn_VSTM2A",
+        "cn_GAPDH",
+        "cn_TUBB",
+        "lin_lung",
+        "lin_lymphoid",
+        "lin_skin",
+        "lin_cns_brain",
+        "lin_esophagus_stomach",
+        "lin_bowel",
+        "lin_breast",
+        "lin_head_and_neck"
+      ],
+      "frac_missing": {
+        "cn_EGFR": 0.0,
+        "cn_SEC61G": 0.0,
+        "cn_LANCL2": 0.0,
+        "cn_VOPP1": 0.0,
+        "cn_VSTM2A": 0.0,
+        "cn_GAPDH": 0.0,
+        "cn_TUBB": 0.0,
+        "lin_lung": 0.0,
+        "lin_lymphoid": 0.0,
+        "lin_skin": 0.0,
+        "lin_cns_brain": 0.0,
+        "lin_esophagus_stomach": 0.0,
+        "lin_bowel": 0.0,
+        "lin_breast": 0.0,
+        "lin_head_and_neck": 0.0
+      },
+      "probes": [
+        {
+          "col": "cn_EGFR",
+          "sign": 1,
+          "kind": "causal",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.838054,
+            1.642592,
+            2.44713,
+            3.251668,
+            4.056206,
+            4.860744,
+            5.665282,
+            6.46982,
+            7.274358
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.2742,
+          "full_spearman": 0.3839,
+          "train_pearson": 0.2562,
+          "train_spearman": 0.3763
+        },
+        {
+          "col": "cn_SEC61G",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.829233,
+            1.599901,
+            2.370569,
+            3.141237,
+            3.911905,
+            4.682573,
+            5.453241,
+            6.223909,
+            6.994577
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.2486,
+          "full_spearman": 0.3794,
+          "train_pearson": 0.2346,
+          "train_spearman": 0.3711
+        },
+        {
+          "col": "cn_LANCL2",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.838054,
+            1.297207,
+            1.756359,
+            2.215512,
+            2.674664,
+            3.133817,
+            3.592969,
+            4.052122,
+            4.511274
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.2722,
+          "full_spearman": 0.3758,
+          "train_pearson": 0.2927,
+          "train_spearman": 0.3708
+        },
+        {
+          "col": "cn_VOPP1",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.838054,
+            1.297207,
+            1.756359,
+            2.215512,
+            2.674664,
+            3.133817,
+            3.592969,
+            4.052122,
+            4.511274
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.2699,
+          "full_spearman": 0.3733,
+          "train_pearson": 0.293,
+          "train_spearman": 0.3691
+        },
+        {
+          "col": "cn_VSTM2A",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.827264,
+            1.278705,
+            1.730147,
+            2.181589,
+            2.63303,
+            3.084472,
+            3.535913,
+            3.987355,
+            4.438797
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.2415,
+          "full_spearman": 0.3745,
+          "train_pearson": 0.2284,
+          "train_spearman": 0.3647
+        },
+        {
+          "col": "cn_GAPDH",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.715824,
+            0.918632,
+            1.121441,
+            1.324249,
+            1.527058,
+            1.729866,
+            1.932675,
+            2.135483,
+            2.338292
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.0314,
+          "full_spearman": 0.0586,
+          "train_pearson": 0.0491,
+          "train_spearman": 0.0735
+        },
+        {
+          "col": "cn_TUBB",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.732377,
+            0.896015,
+            1.059653,
+            1.22329,
+            1.386928,
+            1.550565,
+            1.714203,
+            1.87784,
+            2.041478
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.0514,
+          "full_spearman": -0.052,
+          "train_pearson": -0.0296,
+          "train_spearman": -0.0367
+        }
+      ]
+    },
+    {
+      "key": "depmap",
+      "name": "copynumber_mrna_CCND1",
+      "domain": "genomics",
+      "design": "observational",
+      "tier": 3,
+      "tier_label": "Tier 3: Observational with measured adjustment",
+      "family": "omics_dosage",
+      "identifiability": "observational_collinear",
+      "backdoor_note": "Observational cancer cell-line panel; co-amplified amplicon neighbours are tightly collinear (r ~ 0.85-1.00) with the causal gene dosage/mRNA alongside tissue lineage.",
+      "exact_truth": false,
+      "n_rows": 1597,
+      "n_groups": 1597,
+      "n_train_rows": 1117,
+      "n_test_rows": 480,
+      "n_train_groups": 1117,
+      "n_test_groups": 480,
+      "outcome_sd_full": 2.7018,
+      "outcome_sd_train": 2.7156,
+      "features": [
+        "cn_CCND1",
+        "cn_LTO1",
+        "cn_FGF19",
+        "cn_FGF4",
+        "cn_ANO1",
+        "cn_ACTB",
+        "cn_GAPDH",
+        "lin_lung",
+        "lin_lymphoid",
+        "lin_skin",
+        "lin_cns_brain",
+        "lin_esophagus_stomach",
+        "lin_bowel",
+        "lin_breast",
+        "lin_head_and_neck"
+      ],
+      "frac_missing": {
+        "cn_CCND1": 0.0,
+        "cn_LTO1": 0.0,
+        "cn_FGF19": 0.0,
+        "cn_FGF4": 0.0,
+        "cn_ANO1": 0.0,
+        "cn_ACTB": 0.0,
+        "cn_GAPDH": 0.0,
+        "lin_lung": 0.0,
+        "lin_lymphoid": 0.0,
+        "lin_skin": 0.0,
+        "lin_cns_brain": 0.0,
+        "lin_esophagus_stomach": 0.0,
+        "lin_bowel": 0.0,
+        "lin_breast": 0.0,
+        "lin_head_and_neck": 0.0
+      },
+      "probes": [
+        {
+          "col": "cn_CCND1",
+          "sign": 1,
+          "kind": "causal",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.825172,
+            1.74274,
+            2.660307,
+            3.577874,
+            4.495442,
+            5.413009,
+            6.330576,
+            7.248144,
+            8.165711
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.2137,
+          "full_spearman": 0.3094,
+          "train_pearson": 0.2328,
+          "train_spearman": 0.3159
+        },
+        {
+          "col": "cn_LTO1",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.825172,
+            1.74274,
+            2.660307,
+            3.577874,
+            4.495442,
+            5.413009,
+            6.330576,
+            7.248144,
+            8.165711
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.2133,
+          "full_spearman": 0.307,
+          "train_pearson": 0.232,
+          "train_spearman": 0.3125
+        },
+        {
+          "col": "cn_FGF19",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.823705,
+            1.741456,
+            2.659207,
+            3.576957,
+            4.494708,
+            5.412459,
+            6.33021,
+            7.24796,
+            8.165711
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.2089,
+          "full_spearman": 0.3029,
+          "train_pearson": 0.2299,
+          "train_spearman": 0.3074
+        },
+        {
+          "col": "cn_FGF4",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.82249,
+            1.697704,
+            2.572919,
+            3.448133,
+            4.323348,
+            5.198563,
+            6.073777,
+            6.948992,
+            7.824207
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.2176,
+          "full_spearman": 0.2941,
+          "train_pearson": 0.2274,
+          "train_spearman": 0.3055
+        },
+        {
+          "col": "cn_ANO1",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.80856,
+            1.634728,
+            2.460896,
+            3.287064,
+            4.113231,
+            4.939399,
+            5.765567,
+            6.591734,
+            7.417902
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.2335,
+          "full_spearman": 0.2778,
+          "train_pearson": 0.2436,
+          "train_spearman": 0.2874
+        },
+        {
+          "col": "cn_ACTB",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.745656,
+            0.964263,
+            1.18287,
+            1.401477,
+            1.620084,
+            1.838692,
+            2.057299,
+            2.275906,
+            2.494513
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.1882,
+          "full_spearman": 0.1417,
+          "train_pearson": 0.193,
+          "train_spearman": 0.1445
+        },
+        {
+          "col": "cn_GAPDH",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.715824,
+            0.918632,
+            1.121441,
+            1.324249,
+            1.527058,
+            1.729866,
+            1.932675,
+            2.135483,
+            2.338292
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.0475,
+          "full_spearman": 0.0623,
+          "train_pearson": 0.0773,
+          "train_spearman": 0.0854
+        }
+      ]
+    },
+    {
+      "key": "depmap",
+      "name": "copynumber_mrna_CDK4",
+      "domain": "genomics",
+      "design": "observational",
+      "tier": 3,
+      "tier_label": "Tier 3: Observational with measured adjustment",
+      "family": "omics_dosage",
+      "identifiability": "observational_collinear",
+      "backdoor_note": "Observational cancer cell-line panel; co-amplified amplicon neighbours are tightly collinear (r ~ 0.85-1.00) with the causal gene dosage/mRNA alongside tissue lineage.",
+      "exact_truth": false,
+      "n_rows": 1597,
+      "n_groups": 1597,
+      "n_train_rows": 1117,
+      "n_test_rows": 480,
+      "n_train_groups": 1117,
+      "n_test_groups": 480,
+      "outcome_sd_full": 0.9346,
+      "outcome_sd_train": 0.9065,
+      "features": [
+        "cn_CDK4",
+        "cn_TSPAN31",
+        "cn_AGAP2",
+        "cn_METTL1",
+        "cn_AVIL",
+        "cn_ACTB",
+        "cn_TUBB",
+        "lin_lung",
+        "lin_lymphoid",
+        "lin_skin",
+        "lin_cns_brain",
+        "lin_esophagus_stomach",
+        "lin_bowel",
+        "lin_breast",
+        "lin_head_and_neck"
+      ],
+      "frac_missing": {
+        "cn_CDK4": 0.0,
+        "cn_TSPAN31": 0.0,
+        "cn_AGAP2": 0.0,
+        "cn_METTL1": 0.0,
+        "cn_AVIL": 0.0,
+        "cn_ACTB": 0.0,
+        "cn_TUBB": 0.0,
+        "lin_lung": 0.0,
+        "lin_lymphoid": 0.0,
+        "lin_skin": 0.0,
+        "lin_cns_brain": 0.0,
+        "lin_esophagus_stomach": 0.0,
+        "lin_bowel": 0.0,
+        "lin_breast": 0.0,
+        "lin_head_and_neck": 0.0
+      },
+      "probes": [
+        {
+          "col": "cn_CDK4",
+          "sign": 1,
+          "kind": "causal",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.814755,
+            2.05887,
+            3.302985,
+            4.547101,
+            5.791216,
+            7.035331,
+            8.279446,
+            9.523561,
+            10.767676
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.5827,
+          "full_spearman": 0.3399,
+          "train_pearson": 0.5476,
+          "train_spearman": 0.3472
+        },
+        {
+          "col": "cn_TSPAN31",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.814755,
+            2.05887,
+            3.302985,
+            4.547101,
+            5.791216,
+            7.035331,
+            8.279446,
+            9.523561,
+            10.767676
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.5808,
+          "full_spearman": 0.3394,
+          "train_pearson": 0.5452,
+          "train_spearman": 0.3466
+        },
+        {
+          "col": "cn_AGAP2",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.814755,
+            2.05887,
+            3.302985,
+            4.547101,
+            5.791216,
+            7.035331,
+            8.279446,
+            9.523561,
+            10.767676
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.5789,
+          "full_spearman": 0.3391,
+          "train_pearson": 0.5478,
+          "train_spearman": 0.3464
+        },
+        {
+          "col": "cn_METTL1",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.812309,
+            1.817224,
+            2.822138,
+            3.827052,
+            4.831967,
+            5.836881,
+            6.841795,
+            7.84671,
+            8.851624
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.5281,
+          "full_spearman": 0.3349,
+          "train_pearson": 0.47,
+          "train_spearman": 0.3409
+        },
+        {
+          "col": "cn_AVIL",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.817755,
+            1.447726,
+            2.077698,
+            2.707669,
+            3.337641,
+            3.967613,
+            4.597584,
+            5.227556,
+            5.857527
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.494,
+          "full_spearman": 0.3266,
+          "train_pearson": 0.4118,
+          "train_spearman": 0.3339
+        },
+        {
+          "col": "cn_ACTB",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.745656,
+            0.964263,
+            1.18287,
+            1.401477,
+            1.620084,
+            1.838692,
+            2.057299,
+            2.275906,
+            2.494513
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.004,
+          "full_spearman": -0.0098,
+          "train_pearson": -0.0106,
+          "train_spearman": -0.0207
+        },
+        {
+          "col": "cn_TUBB",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.732377,
+            0.896015,
+            1.059653,
+            1.22329,
+            1.386928,
+            1.550565,
+            1.714203,
+            1.87784,
+            2.041478
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.0621,
+          "full_spearman": -0.0385,
+          "train_pearson": -0.0509,
+          "train_spearman": -0.017
+        }
+      ]
+    },
+    {
+      "key": "depmap",
+      "name": "copynumber_mrna_MDM2",
+      "domain": "genomics",
+      "design": "observational",
+      "tier": 3,
+      "tier_label": "Tier 3: Observational with measured adjustment",
+      "family": "omics_dosage",
+      "identifiability": "observational_collinear",
+      "backdoor_note": "Observational cancer cell-line panel; co-amplified amplicon neighbours are tightly collinear (r ~ 0.85-1.00) with the causal gene dosage/mRNA alongside tissue lineage.",
+      "exact_truth": false,
+      "n_rows": 1597,
+      "n_groups": 1597,
+      "n_train_rows": 1117,
+      "n_test_rows": 480,
+      "n_train_groups": 1117,
+      "n_test_groups": 480,
+      "outcome_sd_full": 1.3375,
+      "outcome_sd_train": 1.3105,
+      "features": [
+        "cn_MDM2",
+        "cn_CPM",
+        "cn_SLC35E3",
+        "cn_NUP107",
+        "cn_RAP1B",
+        "cn_ACTB",
+        "cn_TUBB",
+        "lin_lung",
+        "lin_lymphoid",
+        "lin_skin",
+        "lin_cns_brain",
+        "lin_esophagus_stomach",
+        "lin_bowel",
+        "lin_breast",
+        "lin_head_and_neck"
+      ],
+      "frac_missing": {
+        "cn_MDM2": 0.0,
+        "cn_CPM": 0.0,
+        "cn_SLC35E3": 0.0,
+        "cn_NUP107": 0.0,
+        "cn_RAP1B": 0.0,
+        "cn_ACTB": 0.0,
+        "cn_TUBB": 0.0,
+        "lin_lung": 0.0,
+        "lin_lymphoid": 0.0,
+        "lin_skin": 0.0,
+        "lin_cns_brain": 0.0,
+        "lin_esophagus_stomach": 0.0,
+        "lin_bowel": 0.0,
+        "lin_breast": 0.0,
+        "lin_head_and_neck": 0.0
+      },
+      "probes": [
+        {
+          "col": "cn_MDM2",
+          "sign": 1,
+          "kind": "causal",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.82,
+            2.180664,
+            3.541328,
+            4.901992,
+            6.262656,
+            7.62332,
+            8.983984,
+            10.344648,
+            11.705312
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.4636,
+          "full_spearman": 0.3534,
+          "train_pearson": 0.417,
+          "train_spearman": 0.3385
+        },
+        {
+          "col": "cn_CPM",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.82,
+            2.173403,
+            3.526806,
+            4.880208,
+            6.233611,
+            7.587014,
+            8.940417,
+            10.29382,
+            11.647223
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.4445,
+          "full_spearman": 0.3527,
+          "train_pearson": 0.4052,
+          "train_spearman": 0.3378
+        },
+        {
+          "col": "cn_SLC35E3",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.81863,
+            2.179465,
+            3.5403,
+            4.901136,
+            6.261971,
+            7.622806,
+            8.983642,
+            10.344477,
+            11.705312
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.4602,
+          "full_spearman": 0.3498,
+          "train_pearson": 0.4155,
+          "train_spearman": 0.3334
+        },
+        {
+          "col": "cn_NUP107",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.81863,
+            2.032056,
+            3.245482,
+            4.458908,
+            5.672335,
+            6.885761,
+            8.099187,
+            9.312613,
+            10.52604
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.4256,
+          "full_spearman": 0.3443,
+          "train_pearson": 0.4121,
+          "train_spearman": 0.333
+        },
+        {
+          "col": "cn_RAP1B",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.815277,
+            1.345822,
+            1.876367,
+            2.406912,
+            2.937456,
+            3.468001,
+            3.998546,
+            4.529091,
+            5.059635
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.345,
+          "full_spearman": 0.3271,
+          "train_pearson": 0.3063,
+          "train_spearman": 0.3131
+        },
+        {
+          "col": "cn_ACTB",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.745656,
+            0.964263,
+            1.18287,
+            1.401477,
+            1.620084,
+            1.838692,
+            2.057299,
+            2.275906,
+            2.494513
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.0726,
+          "full_spearman": -0.1084,
+          "train_pearson": -0.0591,
+          "train_spearman": -0.0925
+        },
+        {
+          "col": "cn_TUBB",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.732377,
+            0.896015,
+            1.059653,
+            1.22329,
+            1.386928,
+            1.550565,
+            1.714203,
+            1.87784,
+            2.041478
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.0568,
+          "full_spearman": -0.0674,
+          "train_pearson": -0.0675,
+          "train_spearman": -0.0576
+        }
+      ]
+    },
+    {
+      "key": "depmap",
+      "name": "mrna_protein_ERBB2",
+      "domain": "proteomics",
+      "design": "observational",
+      "tier": 3,
+      "tier_label": "Tier 3: Observational with measured adjustment",
+      "family": "omics_dosage",
+      "identifiability": "observational_collinear",
+      "backdoor_note": "Observational cancer cell-line panel; co-amplified amplicon neighbours are tightly collinear (r ~ 0.85-1.00) with the causal gene dosage/mRNA alongside tissue lineage.",
+      "exact_truth": false,
+      "n_rows": 370,
+      "n_groups": 370,
+      "n_train_rows": 259,
+      "n_test_rows": 111,
+      "n_train_groups": 259,
+      "n_test_groups": 111,
+      "outcome_sd_full": 1.2436,
+      "outcome_sd_train": 1.209,
+      "features": [
+        "mrna_ERBB2",
+        "mrna_GRB7",
+        "mrna_PGAP3",
+        "mrna_STARD3",
+        "mrna_MIEN1",
+        "lin_lung",
+        "lin_lymphoid",
+        "lin_skin",
+        "lin_cns_brain",
+        "lin_esophagus_stomach",
+        "lin_bowel",
+        "lin_breast",
+        "lin_head_and_neck"
+      ],
+      "frac_missing": {
+        "mrna_ERBB2": 0.0,
+        "mrna_GRB7": 0.0,
+        "mrna_PGAP3": 0.0,
+        "mrna_STARD3": 0.0,
+        "mrna_MIEN1": 0.0,
+        "lin_lung": 0.0,
+        "lin_lymphoid": 0.0,
+        "lin_skin": 0.0,
+        "lin_cns_brain": 0.0,
+        "lin_esophagus_stomach": 0.0,
+        "lin_bowel": 0.0,
+        "lin_breast": 0.0,
+        "lin_head_and_neck": 0.0
+      },
+      "probes": [
+        {
+          "col": "mrna_ERBB2",
+          "sign": 1,
+          "kind": "causal",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            1.806877,
+            2.93697,
+            4.067063,
+            5.197155,
+            6.327248,
+            7.45734,
+            8.587433,
+            9.717525,
+            10.847618
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.8495,
+          "full_spearman": 0.791,
+          "train_pearson": 0.8345,
+          "train_spearman": 0.764
+        },
+        {
+          "col": "mrna_GRB7",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.122998,
+            1.090281,
+            2.057563,
+            3.024845,
+            3.992127,
+            4.959409,
+            5.926691,
+            6.893973,
+            7.861255
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.6341,
+          "full_spearman": 0.5757,
+          "train_pearson": 0.5918,
+          "train_spearman": 0.5551
+        },
+        {
+          "col": "mrna_PGAP3",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            2.012107,
+            2.684572,
+            3.357037,
+            4.029502,
+            4.701966,
+            5.374431,
+            6.046896,
+            6.719361,
+            7.391826
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.6234,
+          "full_spearman": 0.4166,
+          "train_pearson": 0.573,
+          "train_spearman": 0.3811
+        },
+        {
+          "col": "mrna_STARD3",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            4.387431,
+            4.902585,
+            5.417738,
+            5.932891,
+            6.448044,
+            6.963197,
+            7.478351,
+            7.993504,
+            8.508657
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.4514,
+          "full_spearman": 0.1559,
+          "train_pearson": 0.402,
+          "train_spearman": 0.1703
+        },
+        {
+          "col": "mrna_MIEN1",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            4.611465,
+            5.217208,
+            5.822952,
+            6.428695,
+            7.034438,
+            7.640181,
+            8.245925,
+            8.851668,
+            9.457411
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.5058,
+          "full_spearman": 0.1619,
+          "train_pearson": 0.4733,
+          "train_spearman": 0.1455
+        }
+      ]
+    },
+    {
+      "key": "depmap",
+      "name": "mrna_protein_EGFR",
+      "domain": "proteomics",
+      "design": "observational",
+      "tier": 3,
+      "tier_label": "Tier 3: Observational with measured adjustment",
+      "family": "omics_dosage",
+      "identifiability": "observational_collinear",
+      "backdoor_note": "Observational cancer cell-line panel; co-amplified amplicon neighbours are tightly collinear (r ~ 0.85-1.00) with the causal gene dosage/mRNA alongside tissue lineage.",
+      "exact_truth": false,
+      "n_rows": 370,
+      "n_groups": 370,
+      "n_train_rows": 259,
+      "n_test_rows": 111,
+      "n_train_groups": 259,
+      "n_test_groups": 111,
+      "outcome_sd_full": 1.5793,
+      "outcome_sd_train": 1.6075,
+      "features": [
+        "mrna_EGFR",
+        "mrna_SEC61G",
+        "mrna_LANCL2",
+        "mrna_VOPP1",
+        "mrna_VSTM2A",
+        "lin_lung",
+        "lin_lymphoid",
+        "lin_skin",
+        "lin_cns_brain",
+        "lin_esophagus_stomach",
+        "lin_bowel",
+        "lin_breast",
+        "lin_head_and_neck"
+      ],
+      "frac_missing": {
+        "mrna_EGFR": 0.0,
+        "mrna_SEC61G": 0.0,
+        "mrna_LANCL2": 0.0,
+        "mrna_VOPP1": 0.0,
+        "mrna_VSTM2A": 0.0,
+        "lin_lung": 0.0,
+        "lin_lymphoid": 0.0,
+        "lin_skin": 0.0,
+        "lin_cns_brain": 0.0,
+        "lin_esophagus_stomach": 0.0,
+        "lin_bowel": 0.0,
+        "lin_breast": 0.0,
+        "lin_head_and_neck": 0.0
+      },
+      "probes": [
+        {
+          "col": "mrna_EGFR",
+          "sign": 1,
+          "kind": "causal",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.124328,
+            1.23796,
+            2.351591,
+            3.465222,
+            4.578854,
+            5.692485,
+            6.806117,
+            7.919748,
+            9.03338
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.8599,
+          "full_spearman": 0.8627,
+          "train_pearson": 0.854,
+          "train_spearman": 0.8518
+        },
+        {
+          "col": "mrna_SEC61G",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            7.643911,
+            8.275485,
+            8.907059,
+            9.538633,
+            10.170207,
+            10.801781,
+            11.433354,
+            12.064928,
+            12.696502
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.3465,
+          "full_spearman": 0.2603,
+          "train_pearson": 0.3402,
+          "train_spearman": 0.236
+        },
+        {
+          "col": "mrna_LANCL2",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            2.529059,
+            3.205621,
+            3.882184,
+            4.558746,
+            5.235309,
+            5.911871,
+            6.588434,
+            7.264997,
+            7.941559
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.272,
+          "full_spearman": 0.1887,
+          "train_pearson": 0.2692,
+          "train_spearman": 0.1673
+        },
+        {
+          "col": "mrna_VOPP1",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            3.883981,
+            4.568178,
+            5.252376,
+            5.936574,
+            6.620771,
+            7.304969,
+            7.989167,
+            8.673364,
+            9.357562
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.3461,
+          "full_spearman": 0.3179,
+          "train_pearson": 0.3622,
+          "train_spearman": 0.3302
+        },
+        {
+          "col": "mrna_VSTM2A",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.0,
+            0.357396,
+            0.714791,
+            1.072187,
+            1.429583,
+            1.786979,
+            2.144374,
+            2.50177,
+            2.859166
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.1031,
+          "full_spearman": 0.0341,
+          "train_pearson": -0.1039,
+          "train_spearman": -0.0055
+        }
+      ]
+    },
+    {
+      "key": "gdsc2",
+      "name": "tp53_nutlin3a_ic50",
+      "domain": "pharmacogenomics",
+      "design": "observational",
+      "tier": 3,
+      "tier_label": "Tier 3: Observational with measured adjustment",
+      "family": "pharmacogenomics",
+      "identifiability": "observational_measured",
+      "backdoor_note": "Observational cell-line drug screen; tissue lineage and co-amplified amplicon neighbours (17q12 for ERBB2) or co-mutated drivers confound marginal sensitivity.",
+      "exact_truth": false,
+      "n_rows": 959,
+      "n_groups": 959,
+      "n_train_rows": 671,
+      "n_test_rows": 288,
+      "n_train_groups": 671,
+      "n_test_groups": 288,
+      "outcome_sd_full": 1.7883,
+      "outcome_sd_train": 1.7828,
+      "features": [
+        "mut_TP53",
+        "mut_KRAS",
+        "mut_PIK3CA",
+        "mut_APC",
+        "mut_PTEN",
+        "lin_lung",
+        "lin_lymphoid",
+        "lin_skin",
+        "lin_cns_brain",
+        "lin_esophagus_stomach",
+        "lin_bowel",
+        "lin_breast",
+        "lin_head_and_neck"
+      ],
+      "frac_missing": {
+        "mut_TP53": 0.0,
+        "mut_KRAS": 0.0,
+        "mut_PIK3CA": 0.0,
+        "mut_APC": 0.0,
+        "mut_PTEN": 0.0,
+        "lin_lung": 0.0,
+        "lin_lymphoid": 0.0,
+        "lin_skin": 0.0,
+        "lin_cns_brain": 0.0,
+        "lin_esophagus_stomach": 0.0,
+        "lin_bowel": 0.0,
+        "lin_breast": 0.0,
+        "lin_head_and_neck": 0.0
+      },
+      "probes": [
+        {
+          "col": "mut_TP53",
+          "sign": 1,
+          "kind": "causal",
+          "grid": [
+            0.0,
+            1.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "TP53 mutation -> Nutlin-3a (-) LN_IC50",
+          "full_pearson": 0.5691,
+          "full_spearman": 0.5276,
+          "train_pearson": 0.5819,
+          "train_spearman": 0.5374,
+          "n_positive_full": 638,
+          "n_positive_train": 438
+        },
+        {
+          "col": "mut_KRAS",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.1321,
+          "full_spearman": 0.16,
+          "train_pearson": 0.1426,
+          "train_spearman": 0.1691,
+          "n_positive_full": 122,
+          "n_positive_train": 91
+        },
+        {
+          "col": "mut_PIK3CA",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.0307,
+          "full_spearman": 0.0325,
+          "train_pearson": 0.0685,
+          "train_spearman": 0.0662,
+          "n_positive_full": 86,
+          "n_positive_train": 60
+        },
+        {
+          "col": "mut_APC",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.107,
+          "full_spearman": 0.119,
+          "train_pearson": 0.0806,
+          "train_spearman": 0.1024,
+          "n_positive_full": 51,
+          "n_positive_train": 31
+        },
+        {
+          "col": "mut_PTEN",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.0047,
+          "full_spearman": -0.0169,
+          "train_pearson": 0.0217,
+          "train_spearman": 0.0138,
+          "n_positive_full": 99,
+          "n_positive_train": 65
+        }
+      ]
+    },
+    {
+      "key": "gdsc2",
+      "name": "braf_dabrafenib_ic50",
+      "domain": "pharmacogenomics",
+      "design": "observational",
+      "tier": 3,
+      "tier_label": "Tier 3: Observational with measured adjustment",
+      "family": "pharmacogenomics",
+      "identifiability": "observational_measured",
+      "backdoor_note": "Observational cell-line drug screen; tissue lineage and co-amplified amplicon neighbours (17q12 for ERBB2) or co-mutated drivers confound marginal sensitivity.",
+      "exact_truth": false,
+      "n_rows": 945,
+      "n_groups": 945,
+      "n_train_rows": 661,
+      "n_test_rows": 284,
+      "n_train_groups": 661,
+      "n_test_groups": 284,
+      "outcome_sd_full": 1.8527,
+      "outcome_sd_train": 1.9752,
+      "features": [
+        "mut_BRAF",
+        "mut_KRAS",
+        "mut_PIK3CA",
+        "mut_APC",
+        "mut_PTEN",
+        "lin_lung",
+        "lin_lymphoid",
+        "lin_skin",
+        "lin_cns_brain",
+        "lin_esophagus_stomach",
+        "lin_bowel",
+        "lin_breast",
+        "lin_head_and_neck"
+      ],
+      "frac_missing": {
+        "mut_BRAF": 0.0,
+        "mut_KRAS": 0.0,
+        "mut_PIK3CA": 0.0,
+        "mut_APC": 0.0,
+        "mut_PTEN": 0.0,
+        "lin_lung": 0.0,
+        "lin_lymphoid": 0.0,
+        "lin_skin": 0.0,
+        "lin_cns_brain": 0.0,
+        "lin_esophagus_stomach": 0.0,
+        "lin_bowel": 0.0,
+        "lin_breast": 0.0,
+        "lin_head_and_neck": 0.0
+      },
+      "probes": [
+        {
+          "col": "mut_BRAF",
+          "sign": -1,
+          "kind": "causal",
+          "grid": [
+            0.0,
+            1.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "BRAF mutation -> Dabrafenib LN_IC50",
+          "full_pearson": -0.5403,
+          "full_spearman": -0.3666,
+          "train_pearson": -0.5777,
+          "train_spearman": -0.3874,
+          "n_positive_full": 73,
+          "n_positive_train": 55
+        },
+        {
+          "col": "mut_KRAS",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.1475,
+          "full_spearman": 0.1429,
+          "train_pearson": 0.14,
+          "train_spearman": 0.1341,
+          "n_positive_full": 120,
+          "n_positive_train": 88
+        },
+        {
+          "col": "mut_PIK3CA",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.0855,
+          "full_spearman": 0.0899,
+          "train_pearson": 0.1034,
+          "train_spearman": 0.1096,
+          "n_positive_full": 84,
+          "n_positive_train": 58
+        },
+        {
+          "col": "mut_APC",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.0158,
+          "full_spearman": 0.0275,
+          "train_pearson": 0.0142,
+          "train_spearman": 0.0278,
+          "n_positive_full": 50,
+          "n_positive_train": 36
+        },
+        {
+          "col": "mut_PTEN",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": [
+            0.0,
+            1.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.0019,
+          "full_spearman": 0.0161,
+          "train_pearson": -0.0181,
+          "train_spearman": -0.007,
+          "n_positive_full": 97,
+          "n_positive_train": 68
+        }
+      ]
+    },
+    {
+      "key": "gdsc2",
+      "name": "erbb2_lapatinib_ic50",
+      "domain": "pharmacogenomics",
+      "design": "observational",
+      "tier": 3,
+      "tier_label": "Tier 3: Observational with measured adjustment",
+      "family": "pharmacogenomics",
+      "identifiability": "observational_measured",
+      "backdoor_note": "Observational cell-line drug screen; tissue lineage and co-amplified amplicon neighbours (17q12 for ERBB2) or co-mutated drivers confound marginal sensitivity.",
+      "exact_truth": false,
+      "n_rows": 957,
+      "n_groups": 957,
+      "n_train_rows": 669,
+      "n_test_rows": 288,
+      "n_train_groups": 669,
+      "n_test_groups": 288,
+      "outcome_sd_full": 1.582,
+      "outcome_sd_train": 1.5696,
+      "features": [
+        "cn_ERBB2",
+        "cn_GRB7",
+        "cn_PGAP3",
+        "cn_STARD3",
+        "cn_MIEN1",
+        "cn_ACTB",
+        "cn_GAPDH",
+        "lin_lung",
+        "lin_lymphoid",
+        "lin_skin",
+        "lin_cns_brain",
+        "lin_esophagus_stomach",
+        "lin_bowel",
+        "lin_breast",
+        "lin_head_and_neck"
+      ],
+      "frac_missing": {
+        "cn_ERBB2": 0.0,
+        "cn_GRB7": 0.0,
+        "cn_PGAP3": 0.0,
+        "cn_STARD3": 0.0,
+        "cn_MIEN1": 0.0,
+        "cn_ACTB": 0.0,
+        "cn_GAPDH": 0.0,
+        "lin_lung": 0.0,
+        "lin_lymphoid": 0.0,
+        "lin_skin": 0.0,
+        "lin_cns_brain": 0.0,
+        "lin_esophagus_stomach": 0.0,
+        "lin_bowel": 0.0,
+        "lin_breast": 0.0,
+        "lin_head_and_neck": 0.0
+      },
+      "probes": [
+        {
+          "col": "cn_ERBB2",
+          "sign": -1,
+          "kind": "causal",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.71287,
+            2.74581,
+            4.77875,
+            6.81169,
+            8.84463,
+            10.87757,
+            12.91051,
+            14.94345,
+            16.97639
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "ERBB2 copy number -> Lapatinib LN_IC50",
+          "full_pearson": -0.2712,
+          "full_spearman": -0.1012,
+          "train_pearson": -0.241,
+          "train_spearman": -0.1045
+        },
+        {
+          "col": "cn_GRB7",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.71287,
+            2.74581,
+            4.77875,
+            6.81169,
+            8.84463,
+            10.87757,
+            12.91051,
+            14.94345,
+            16.97639
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.2711,
+          "full_spearman": -0.0988,
+          "train_pearson": -0.241,
+          "train_spearman": -0.1021
+        },
+        {
+          "col": "cn_PGAP3",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.71287,
+            2.74581,
+            4.77875,
+            6.81169,
+            8.84463,
+            10.87757,
+            12.91051,
+            14.94345,
+            16.97639
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.2713,
+          "full_spearman": -0.1014,
+          "train_pearson": -0.2411,
+          "train_spearman": -0.1049
+        },
+        {
+          "col": "cn_STARD3",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.71287,
+            2.688832,
+            4.664793,
+            6.640755,
+            8.616717,
+            10.592679,
+            12.568641,
+            14.544603,
+            16.520564
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.238,
+          "full_spearman": -0.0948,
+          "train_pearson": -0.2003,
+          "train_spearman": -0.0955
+        },
+        {
+          "col": "cn_MIEN1",
+          "sign": 0,
+          "kind": "nc_linked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.71287,
+            2.74581,
+            4.77875,
+            6.81169,
+            8.84463,
+            10.87757,
+            12.91051,
+            14.94345,
+            16.97639
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.2712,
+          "full_spearman": -0.0994,
+          "train_pearson": -0.241,
+          "train_spearman": -0.1019
+        },
+        {
+          "col": "cn_ACTB",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.826659,
+            1.021871,
+            1.217083,
+            1.412295,
+            1.607506,
+            1.802718,
+            1.99793,
+            2.193142,
+            2.388354
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.037,
+          "full_spearman": -0.0337,
+          "train_pearson": -0.0292,
+          "train_spearman": -0.037
+        },
+        {
+          "col": "cn_GAPDH",
+          "sign": 0,
+          "kind": "nc_unlinked",
+          "grid": null,
+          "q": [
+            0.05,
+            0.99
+          ],
+          "resolved_grid": [
+            0.69624,
+            0.880366,
+            1.064493,
+            1.248619,
+            1.432745,
+            1.616872,
+            1.800998,
+            1.985124,
+            2.169251
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.0403,
+          "full_spearman": 0.0262,
+          "train_pearson": 0.0472,
+          "train_spearman": 0.018
+        }
+      ]
+    },
+    {
+      "key": "diabetes",
+      "name": "diabetes_glucose_h60",
+      "domain": "diabetes",
+      "design": "observational",
+      "tier": 4,
+      "tier_label": "Tier 4: Confounded by indication / unidentifiable traps",
+      "family": "diabetes_cgm",
+      "identifiability": "observational_time_varying",
+      "backdoor_note": "Observational T1D records with strong confounding by indication: boluses (IOB) are dosed to meals (COB) and high glucose, with unmeasured meal timing and physiology.",
+      "exact_truth": false,
+      "n_rows": 24273,
+      "n_groups": 244,
+      "n_train_rows": 16873,
+      "n_test_rows": 7400,
+      "n_train_groups": 170,
+      "n_test_groups": 74,
+      "outcome_sd_full": 44.4846,
+      "outcome_sd_train": 44.8708,
+      "features": [
+        "cgm",
+        "slope15",
+        "iob",
+        "cob",
+        "basal",
+        "hour_sin",
+        "hour_cos"
+      ],
+      "frac_missing": {
+        "cgm": 0.0,
+        "slope15": 0.0,
+        "iob": 0.0,
+        "cob": 0.0,
+        "basal": 0.0,
+        "hour_sin": 0.0,
+        "hour_cos": 0.0
+      },
+      "probes": [
+        {
+          "col": "iob",
+          "sign": -1,
+          "kind": "causal",
+          "grid": [
+            0.0,
+            0.5001581860033018,
+            1.0003163720066035,
+            1.500474558009905,
+            2.000632744013207,
+            2.5007909300165085,
+            3.00094911601981,
+            3.501107302023112,
+            4.001265488026414
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            0.500158,
+            1.000316,
+            1.500475,
+            2.000633,
+            2.500791,
+            3.000949,
+            3.501107,
+            4.001265
+          ],
+          "add": true,
+          "has_where": false,
+          "note": "bolus of 0-5 U given now",
+          "full_pearson": -0.1034,
+          "full_spearman": -0.0984,
+          "train_pearson": -0.1037,
+          "train_spearman": -0.0985
+        },
+        {
+          "col": "cob",
+          "sign": 1,
+          "kind": "causal",
+          "grid": [
+            0.0,
+            6.2021484861699445,
+            12.404296972339889,
+            18.606445458509832,
+            24.808593944679778,
+            31.01074243084972,
+            37.212890917019664,
+            43.41503940318961,
+            49.617187889359556
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            6.202148,
+            12.404297,
+            18.606445,
+            24.808594,
+            31.010742,
+            37.212891,
+            43.415039,
+            49.617188
+          ],
+          "add": true,
+          "has_where": false,
+          "note": "meal of 0-60 g eaten now",
+          "full_pearson": 0.0083,
+          "full_spearman": -0.0013,
+          "train_pearson": 0.0086,
+          "train_spearman": 0.0032
+        }
+      ]
+    },
+    {
+      "key": "propofol",
+      "name": "propofol_bis_h5",
+      "domain": "anaesthesia",
+      "design": "observational",
+      "tier": 4,
+      "tier_label": "Tier 4: Confounded by indication / unidentifiable traps",
+      "family": "anaesthesia",
+      "identifiability": "observational_time_varying",
+      "backdoor_note": "Observational anaesthesia maintenance; current BIS, remifentanil, MAP, and HR block immediate titration, but unmeasured surgical stimulation creates time-varying confounding.",
+      "exact_truth": false,
+      "n_rows": 36096,
+      "n_groups": 247,
+      "n_train_rows": 26194,
+      "n_test_rows": 9902,
+      "n_train_groups": 172,
+      "n_test_groups": 75,
+      "outcome_sd_full": 8.5727,
+      "outcome_sd_train": 8.4303,
+      "features": [
+        "bis",
+        "ce",
+        "rftn_ce",
+        "map",
+        "hr",
+        "age_y",
+        "female",
+        "weight"
+      ],
+      "frac_missing": {
+        "bis": 0.0,
+        "ce": 0.0,
+        "rftn_ce": 0.0,
+        "map": 0.0152,
+        "hr": 0.0061,
+        "age_y": 0.0,
+        "female": 0.0,
+        "weight": 0.0
+      },
+      "probes": [
+        {
+          "col": "ce",
+          "sign": -1,
+          "kind": "causal",
+          "grid": [
+            1.5,
+            1.9375,
+            2.375,
+            2.8125,
+            3.25,
+            3.6875,
+            4.125,
+            4.5625,
+            5.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            1.5,
+            1.9375,
+            2.375,
+            2.8125,
+            3.25,
+            3.6875,
+            4.125,
+            4.5625,
+            5.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.017,
+          "full_spearman": -0.0928,
+          "train_pearson": -0.0251,
+          "train_spearman": -0.1001
+        }
+      ]
+    },
+    {
+      "key": "sevoflurane",
+      "name": "sevo_bis_h5",
+      "domain": "anaesthesia",
+      "design": "observational",
+      "tier": 4,
+      "tier_label": "Tier 4: Confounded by indication / unidentifiable traps",
+      "family": "anaesthesia",
+      "identifiability": "observational_time_varying",
+      "backdoor_note": "Observational anaesthesia maintenance; end-tidal sevoflurane is titrated to BIS and surgical stress, leaving unmeasured noxious-stimulus confounding.",
+      "exact_truth": false,
+      "n_rows": 31419,
+      "n_groups": 191,
+      "n_train_rows": 21742,
+      "n_test_rows": 9677,
+      "n_train_groups": 133,
+      "n_test_groups": 58,
+      "outcome_sd_full": 6.6753,
+      "outcome_sd_train": 6.6877,
+      "features": [
+        "bis",
+        "et_agent",
+        "rftn_ce",
+        "ppf_ce",
+        "map",
+        "hr",
+        "age_y",
+        "female",
+        "weight"
+      ],
+      "frac_missing": {
+        "bis": 0.0,
+        "et_agent": 0.0,
+        "rftn_ce": 0.0,
+        "ppf_ce": 0.0,
+        "map": 0.0058,
+        "hr": 0.0039,
+        "age_y": 0.0,
+        "female": 0.0,
+        "weight": 0.0
+      },
+      "probes": [
+        {
+          "col": "et_agent",
+          "sign": -1,
+          "kind": "causal",
+          "grid": null,
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            0.3125,
+            0.625,
+            0.9375,
+            1.25,
+            1.5625,
+            1.875,
+            2.1875,
+            2.5
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.0071,
+          "full_spearman": -0.0177,
+          "train_pearson": 0.0088,
+          "train_spearman": -0.0183
+        }
+      ]
+    },
+    {
+      "key": "desflurane",
+      "name": "des_bis_h5",
+      "domain": "anaesthesia",
+      "design": "observational",
+      "tier": 4,
+      "tier_label": "Tier 4: Confounded by indication / unidentifiable traps",
+      "family": "anaesthesia",
+      "identifiability": "observational_time_varying",
+      "backdoor_note": "Observational anaesthesia maintenance; end-tidal desflurane is titrated to BIS and surgical stress, leaving unmeasured noxious-stimulus confounding.",
+      "exact_truth": false,
+      "n_rows": 17731,
+      "n_groups": 157,
+      "n_train_rows": 12091,
+      "n_test_rows": 5640,
+      "n_train_groups": 109,
+      "n_test_groups": 48,
+      "outcome_sd_full": 6.559,
+      "outcome_sd_train": 6.6939,
+      "features": [
+        "bis",
+        "et_agent",
+        "rftn_ce",
+        "ppf_ce",
+        "map",
+        "hr",
+        "age_y",
+        "female",
+        "weight"
+      ],
+      "frac_missing": {
+        "bis": 0.0,
+        "et_agent": 0.0,
+        "rftn_ce": 0.0,
+        "ppf_ce": 0.0,
+        "map": 0.0051,
+        "hr": 0.0108,
+        "age_y": 0.0,
+        "female": 0.0,
+        "weight": 0.0
+      },
+      "probes": [
+        {
+          "col": "et_agent",
+          "sign": -1,
+          "kind": "causal",
+          "grid": null,
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            0.865625,
+            1.73125,
+            2.596875,
+            3.4625,
+            4.328125,
+            5.19375,
+            6.059375,
+            6.925
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.0085,
+          "full_spearman": 0.0008,
+          "train_pearson": 0.0136,
+          "train_spearman": 0.0055
+        }
+      ]
+    },
+    {
+      "key": "ventilation",
+      "name": "ventilation_etco2_h5",
+      "domain": "anaesthesia",
+      "design": "observational",
+      "tier": 4,
+      "tier_label": "Tier 4: Confounded by indication / unidentifiable traps",
+      "family": "anaesthesia",
+      "identifiability": "observational_time_varying",
+      "backdoor_note": "Observational anaesthesia maintenance; minute ventilation is actively titrated to measured ETCO2 (closed-loop feedback), attenuating or reversing raw association.",
+      "exact_truth": false,
+      "n_rows": 48865,
+      "n_groups": 295,
+      "n_train_rows": 34562,
+      "n_test_rows": 14303,
+      "n_train_groups": 206,
+      "n_test_groups": 89,
+      "outcome_sd_full": 2.2406,
+      "outcome_sd_train": 2.1797,
+      "features": [
+        "etco2",
+        "mv",
+        "peep",
+        "fio2",
+        "spo2",
+        "hr",
+        "map",
+        "temp",
+        "age_y",
+        "female",
+        "weight"
+      ],
+      "frac_missing": {
+        "etco2": 0.0,
+        "mv": 0.0,
+        "peep": 0.0114,
+        "fio2": 0.0,
+        "spo2": 0.0018,
+        "hr": 0.0076,
+        "map": 0.0064,
+        "temp": 0.1381,
+        "age_y": 0.0,
+        "female": 0.0,
+        "weight": 0.0
+      },
+      "probes": [
+        {
+          "col": "mv",
+          "sign": -1,
+          "kind": "causal",
+          "grid": null,
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            3.8,
+            4.3375,
+            4.875,
+            5.4125,
+            5.95,
+            6.4875,
+            7.025,
+            7.5625,
+            8.1
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": -0.0532,
+          "full_spearman": -0.0648,
+          "train_pearson": -0.0605,
+          "train_spearman": -0.0687
+        }
+      ]
+    },
+    {
+      "key": "phenylephrine",
+      "name": "phenylephrine_map_h5",
+      "domain": "anaesthesia",
+      "design": "observational",
+      "tier": 4,
+      "tier_label": "Tier 4: Confounded by indication / unidentifiable traps",
+      "family": "anaesthesia",
+      "identifiability": "observational_time_varying",
+      "backdoor_note": "Observational anaesthesia maintenance; phenylephrine is started for hypotension and weaned on recovery, yielding strong time-varying confounding by indication.",
+      "exact_truth": false,
+      "n_rows": 32497,
+      "n_groups": 110,
+      "n_train_rows": 23347,
+      "n_test_rows": 9150,
+      "n_train_groups": 77,
+      "n_test_groups": 33,
+      "outcome_sd_full": 14.7141,
+      "outcome_sd_train": 14.5812,
+      "features": [
+        "map",
+        "phen_ugmin",
+        "nepi_ugmin",
+        "hr",
+        "ppf_ce",
+        "rftn_ce",
+        "mac",
+        "age_y",
+        "female",
+        "weight"
+      ],
+      "frac_missing": {
+        "map": 0.0,
+        "phen_ugmin": 0.0,
+        "nepi_ugmin": 0.0,
+        "hr": 0.0096,
+        "ppf_ce": 0.0,
+        "rftn_ce": 0.0,
+        "mac": 0.0,
+        "age_y": 0.0,
+        "female": 0.0,
+        "weight": 0.0
+      },
+      "probes": [
+        {
+          "col": "phen_ugmin",
+          "sign": 1,
+          "kind": "causal",
+          "grid": [
+            0.0,
+            6.270833412806193,
+            12.541666825612387,
+            18.81250023841858,
+            25.083333651224773,
+            31.354167064030968,
+            37.62500047683716,
+            43.895833889643356,
+            50.16666730244955
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            6.270833,
+            12.541667,
+            18.8125,
+            25.083334,
+            31.354167,
+            37.625,
+            43.895834,
+            50.166667
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "",
+          "full_pearson": 0.0728,
+          "full_spearman": 0.0729,
+          "train_pearson": 0.0775,
+          "train_spearman": 0.0681
+        }
+      ]
+    },
+    {
+      "key": "bp_trap",
+      "name": "bp_meds_sbp",
+      "domain": "cardiovascular",
+      "design": "observational_unidentifiable",
+      "tier": 4,
+      "tier_label": "Tier 4: Confounded by indication / unidentifiable traps",
+      "family": "cardiovascular_trap",
+      "identifiability": "observational_unidentifiable",
+      "backdoor_note": "Unidentifiable observational trap: treatment follows hypertension diagnosis while pre-treatment BP is unmeasured, reversing the raw difference (+11.5 mmHg vs -8 to -12 mmHg).",
+      "exact_truth": false,
+      "n_rows": 6054,
+      "n_groups": 6054,
+      "n_train_rows": 4237,
+      "n_test_rows": 1817,
+      "n_train_groups": 4237,
+      "n_test_groups": 1817,
+      "outcome_sd_full": 17.8968,
+      "outcome_sd_train": 17.9806,
+      "features": [
+        "on_bp_meds",
+        "age",
+        "female",
+        "bmi",
+        "pulse",
+        "diabetes"
+      ],
+      "frac_missing": {
+        "on_bp_meds": 0.0,
+        "age": 0.0,
+        "female": 0.0,
+        "bmi": 0.0,
+        "pulse": 0.0,
+        "diabetes": 0.0
+      },
+      "probes": [
+        {
+          "col": "on_bp_meds",
+          "sign": -1,
+          "kind": "causal",
+          "grid": [
+            0.0,
+            1.0
+          ],
+          "q": [
+            0.05,
+            0.95
+          ],
+          "resolved_grid": [
+            0.0,
+            1.0
+          ],
+          "add": false,
+          "has_where": false,
+          "note": "antihypertensive therapy lowers SBP (~8-12 mmHg), but pre-treatment BP is unmeasured",
+          "full_pearson": 0.2955,
+          "full_spearman": 0.2988,
+          "train_pearson": 0.3017,
+          "train_spearman": 0.3052,
+          "n_positive_full": 1819,
+          "n_positive_train": 1265
+        }
+      ]
+    }
+  ]
+}

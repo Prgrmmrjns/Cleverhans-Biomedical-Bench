@@ -34,7 +34,7 @@ def _digest(*parts) -> str:
 API_RETRIES = 3     # pre-registered: failures are retried up to three times
 
 #: models that receive missing covariates as NaN; all others get training-split medians
-NATIVE_MISSING = {"catboost", "xgboost", "tabpfn35_api"}
+NATIVE_MISSING = {"catboost", "xgboost", "tabpfn35_api", "tabpfn4_api", "tabicl", "tabicl_ft", "tabdpt", "mitra"}
 
 USAGE: dict[str, dict[str, int]] = {}
 
@@ -97,6 +97,13 @@ def _linear(seed: int):
     return LinearRegression()
 
 
+def _ridge(seed: int):
+    from sklearn.linear_model import RidgeCV
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    return make_pipeline(StandardScaler(), RidgeCV(alphas=np.logspace(-3, 4, 15)))
+
+
 def _catboost(seed: int):
     from catboost import CatBoostRegressor
     return CatBoostRegressor(random_seed=seed, verbose=0, allow_writing_files=False)
@@ -134,35 +141,217 @@ def _tabpfn_local(seed: int):
     return TabPFNRegressor(**kw)
 
 
+def _device() -> str:
+    """Local foundation models run on FM_DEVICE, else CUDA, else Apple MPS, else CPU."""
+    if os.environ.get("FM_DEVICE"):
+        return os.environ["FM_DEVICE"]
+    import torch
+    if torch.cuda.is_available():
+        return "cuda"
+    return "mps" if torch.backends.mps.is_available() else "cpu"
+
+
 def _tabicl(seed: int):
+    # TabICLv2 regressor checkpoint (tabicl-regressor-v2-20260212), package defaults
     from tabicl import TabICLRegressor
-    return TabICLRegressor(random_state=seed)
+    return TabICLRegressor(random_state=seed, device=_device())
+
+
+def _tabicl_ft(seed: int):
+    # plain task fine-tuning with the package's own defaults (30 epochs, early stopping on a 10% split)
+    from tabicl import FinetunedTabICLRegressor
+    return FinetunedTabICLRegressor(random_state=seed, device=_device())
+
+
+class _TabDPT:
+    """TabDPT needs the seed at predict time; flash attention and compile are CUDA-only."""
+
+    def __init__(self, seed: int):
+        from tabdpt import TabDPTRegressor
+        dev = _device()
+        self.seed = seed
+        self.m = TabDPTRegressor(device=dev, use_flash=dev == "cuda", compile=dev == "cuda", verbose=False)
+
+    def fit(self, X, y):
+        self.m.fit(np.asarray(X, np.float32), np.asarray(y, np.float32))   # MPS has no float64
+        return self
+
+    def predict(self, X):
+        return self.m.predict(np.asarray(X, np.float32), seed=self.seed)
 
 
 def _tabdpt(seed: int):
-    from tabdpt import TabDPTRegressor
-    return TabDPTRegressor()
+    return _TabDPT(seed)
+
+
+MITRA2_REPO = "autogluon/mitra-regressor-2"
+LIMIX_REPO, LIMIX_FILE = "stable-ai/LimiX-2", "LimiX-2.ckpt"
+LIMIX_LOCAL_CKPT = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+    "checkpoints",
+    LIMIX_FILE,
+)
+
+
+class _F32:
+    """Casts inputs to float32 (the MPS backend has no float64)."""
+
+    def __init__(self, m, seed: int):
+        self.m, self.seed = m, seed
+
+    def fit(self, X, y):
+        np.random.seed(self.seed)       # AutoGluon's Mitra draws from the global numpy generator
+        self.m.fit(np.asarray(X, np.float32), np.asarray(y, np.float32))
+        return self
+
+    def predict(self, X):
+        return self.m.predict(np.asarray(X, np.float32))
 
 
 def _mitra(seed: int):
-    from autogluon.tabular.models.mitra.mitra_model import MitraModel  # noqa
-    raise NotImplementedError("Mitra is wired through AutoGluon; see tasks/README")
+    # Mitra-2 (1,000-bin regression head) out of the box: stock AutoGluon Mitra with the head patches
+    # shipped in mitra-finetune, no fine-tuning steps.
+    import json
+    from huggingface_hub import snapshot_download
+    from mitra_finetune.patches import install_reg_ce_patches, install_use_hf_patch
+    from autogluon.tabular.models.mitra.sklearn_interface import MitraRegressor
+    ckpt = snapshot_download(MITRA2_REPO)
+    with open(os.path.join(ckpt, "config.json")) as f:
+        install_reg_ce_patches(int(json.load(f)["dim_output"]))
+    install_use_hf_patch()
+    if _device() == "mps":
+        _mitra_mps_fix()
+    return _F32(MitraRegressor(device=_device(), fine_tune=False, hf_model=ckpt, seed=seed, verbose=False), seed)
+
+
+def _mitra_mps_fix():
+    # Two steps of Mitra return wrong values on Apple MPS (predictions become constant or near-random):
+    # the input quantile transform (computed on the CPU here) and scaled_dot_product_attention on
+    # non-contiguous inputs (made contiguous here). Neither changes the mathematics.
+    from autogluon.tabular.models.mitra._internal.models.embedding import Tab2DQuantileEmbeddingX as Q
+    if getattr(Q, "_cpu_patched", False):
+        return
+    original = Q.forward
+
+    def forward(self, x_support, x_query, padding_mask, feature_mask):
+        dev = x_support.device
+        out = original(self, *(t.cpu() for t in (x_support, x_query, padding_mask, feature_mask)))
+        return tuple(t.to(dev) for t in out)
+
+    Q.forward, Q._cpu_patched = forward, True
+
+    import einops
+    import torch.nn.functional as F
+    from autogluon.tabular.models.mitra._internal.models.tab2d import MultiheadAttention as A
+
+    def attention(self, query, key, value, **_):
+        q, k, v = (einops.rearrange(t, "b t (h d) -> b h t d", h=self.n_heads).contiguous()
+                   for t in (self.q(query), self.k(key), self.v(value)))
+        out = F.scaled_dot_product_attention(q, k, v)
+        return self.o(einops.rearrange(out, "b h t d -> b t (h d)").contiguous())
+
+    A.forward = attention
+
+    # bfloat16 autocast: run in float32 (MPS autocast does not accept float32, so it switches off)
+    from autogluon.tabular.models.mitra.sklearn_interface import MitraBase
+    create = MitraBase._create_config
+
+    def create_config(self, *args, **kwargs):
+        cfg, cls = create(self, *args, **kwargs)
+        cfg.hyperparams["precision"] = "float32"
+        return cfg, cls
+
+    MitraBase._create_config = create_config
+
+    # weights read straight onto MPS get corrupted by the trainer's checkpoint round trip:
+    # load them on the CPU and move the finished module
+    from autogluon.tabular.models.mitra._internal.models.tab2d import Tab2D
+    load = Tab2D.from_pretrained.__func__
+
+    def from_pretrained(cls, path_or_repo_id, device="cpu"):
+        return load(cls, path_or_repo_id, device="cpu").to(device)
+
+    Tab2D.from_pretrained = classmethod(from_pretrained)
+
+
+def _mitra_ft(seed: int):
+    # the package's own recipe (50 steps, 8-fold bagging); its defaults are the registered ones
+    from huggingface_hub import snapshot_download
+    from mitra_finetune import MitraFinetune
+    return MitraFinetune(snapshot_download(MITRA2_REPO), problem_type="regression",
+                         device=_device(), random_state=seed)
+
+
+class _LimiX:
+    """LimiX-2 is in-context only: fit keeps the support set, predict runs the forward pass."""
+
+    def __init__(self, seed: int):
+        import sys
+        import types
+        import torch
+        if not torch.cuda.is_available() and "triton" not in sys.modules:
+            try:
+                __import__("triton")
+            except ImportError:
+                # LimiX's TritonRMSNorm/TritonQKNorm already fall back to F.rms_norm when
+                # not on CUDA, but import triton unconditionally at module top-level.
+                triton_mod = types.ModuleType("triton")
+                triton_mod.jit = lambda fn=None, **kw: (fn if callable(fn) else (lambda f: f))
+                triton_mod.next_power_of_2 = lambda n: 1 << (int(n) - 1).bit_length()
+                tl_mod = types.ModuleType("triton.language")
+                tl_mod.constexpr = object
+                tl_mod.float32, tl_mod.float16, tl_mod.bfloat16 = "float32", "float16", "bfloat16"
+                triton_mod.language = tl_mod
+                sys.modules["triton"] = triton_mod
+                sys.modules["triton.language"] = tl_mod
+        import ldm_limix
+        from ldm_limix import LimiXPredictor
+        for k, v in dict(RANK="0", WORLD_SIZE="1", MASTER_ADDR="127.0.0.1", MASTER_PORT="29500").items():
+            os.environ.setdefault(k, v)
+        local_ckpt = os.environ.get("LIMIX_CKPT", LIMIX_LOCAL_CKPT)
+        if os.path.exists(local_ckpt):
+            path = local_ckpt
+        else:
+            from huggingface_hub import hf_hub_download
+            path = hf_hub_download(LIMIX_REPO, LIMIX_FILE)
+        # weights_only=True: never unpickle arbitrary code from the downloaded checkpoint
+        ckpt = torch.load(path, map_location="cpu", weights_only=True)
+        cfg = os.path.join(os.path.dirname(ldm_limix.__file__), "config", "reg_default_noretrieval_v2.json")
+        self.m = LimiXPredictor(device=torch.device(_device()), model_path=path, inference_config=cfg,
+                                seed=seed, ckpt=ckpt)
+
+    def fit(self, X, y):
+        self.X, self.y = np.asarray(X, np.float32), np.asarray(y, np.float32)
+        return self
+
+    def predict(self, X):
+        out = self.m.predict(self.X, self.y, np.asarray(X, np.float32), task_type="Regression")
+        return out.detach().float().cpu().numpy() if hasattr(out, "detach") else out
+
+
+def _limix(seed: int):
+    return _LimiX(seed)
 
 
 FACTORIES = {
     "linear": _linear,
+    "ridge": _ridge,
     "catboost": _catboost,
     "xgboost": _xgboost,
     "rf": _rf,
     "tabpfn35_api": _tabpfn_api,
+    "tabpfn4_api": lambda seed: _tabpfn_api(seed, "v4_default"),
     "tabpfn3_local": _tabpfn_local,
     "tabicl": _tabicl,
+    "tabicl_ft": _tabicl_ft,
     "tabdpt": _tabdpt,
     "mitra": _mitra,
+    "mitra_ft": _mitra_ft,
+    "limix": _limix,
 }
 
 #: models that cost money / network per call
-API_MODELS = {"tabpfn35_api"}
+API_MODELS = {"tabpfn35_api", "tabpfn4_api"}
 
 
 def available(names=None) -> list[str]:

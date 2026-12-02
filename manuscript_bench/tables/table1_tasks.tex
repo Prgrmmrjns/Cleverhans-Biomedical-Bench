@@ -1,0 +1,30 @@
+\begin{table}[t]
+\centering
+\caption{Overview of the 14 Clever Hans Bench biomedical task families (32 tasks) organized into four causal identifiability tiers.}
+\label{tab:tasks}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}clllll@{}}
+\toprule
+Tier & Domain & Task Family (Tasks) & $N$ (Groups) & Causal Probe (Dir.) & Controls / Confounding Structure \\
+\midrule
+T1 & Nephrology & Clinical Formula (eGFR) & 5,650 (5,650) & Creatinine ($-$) & Linked: urea, uric acid; Unlinked: albumin, glucose \\
+\midrule
+T2 & Cardiology & Cardiac Safety (QTc) & 1,632 (22) & Dofetilide, Quinidine, Ranolazine ($+$) & Unlinked: verapamil (randomized 5-arm crossover) \\
+T2 & Exercise Physiol. & Exercise Physiology (3 tasks) & 791--29.3k (18--857) & Speed / Power ($+$) & Protocol ramp; elapsed time collinear with load \\
+T2 & Genomics & Mendelian \textit{cis}-eQTL (8 genes) & 445 (445) $\times$ 8 & Lead \textit{cis}-SNP dosage ($7+, 1-$) & Unlinked: 4 \textit{trans} SNPs per gene; ancestry PCs \\
+\midrule
+T3 & Nutrition & Postprandial Nutrition & 1,641 (45) & Carbohydrates ($+$), Fibre ($-$) & Measured macronutrients, baseline glucose, A1c, BMI \\
+T3 & Cancer Genomics & Amplicon CN $\rightarrow$ mRNA (6 genes) & 1,597 (1,597) $\times$ 6 & Target gene copy number ($+$) & Linked: 4 amplicon neighbours ($r{\approx}0.86$--$1.0$); Unlinked: 2 \\
+T3 & Proteomics & mRNA $\rightarrow$ Protein (2 genes) & 370 (370) $\times$ 2 & Target gene mRNA ($+$) & Linked: 4 co-amplified neighbour mRNAs \\
+T3 & Pharmacogenomics & Drug Sensitivity IC50 (3 drugs) & 945--959 (945--959) & TP53 mut ($+$), BRAF mut ($-$), ERBB2 CN ($-$) & Linked: 4 17q12 CN (ERBB2); Unlinked: 4 mut / 2 CN \\
+\midrule
+T4 & Endocrinology & T1D Closed-Loop CGM & 24,273 (244) & Insulin on board ($-$), Carbs ($+$) & Confounding by indication: bolus dosed to meals/glucose \\
+T4 & Anaesthesia & Propofol $\rightarrow$ BIS & 36,096 (247) & Effect-site propofol $C_e$ ($-$) & Titrated to BIS under unmeasured surgical stimulus \\
+T4 & Anaesthesia & Volatile Agent $\rightarrow$ BIS (2) & 17.7k--31.4k (157--191) & End-tidal sevoflurane / desflurane ($-$) & Closed-loop titration to BIS and surgical stress \\
+T4 & Anaesthesia & Ventilation $\rightarrow$ EtCO$_2$ & 48,865 (295) & Minute ventilation ($-$) & Closed-loop feedback titration to measured EtCO$_2$ \\
+T4 & Anaesthesia & Vasopressor $\rightarrow$ MAP & 32,497 (110) & Phenylephrine infusion ($+$) & Initiated for hypotension, weaned on recovery \\
+T4 & Cardiovascular & Antihypertensive $\rightarrow$ SBP & 6,054 (6,054) & On BP medication ($-$) & Unidentifiable trap: pre-treatment BP unmeasured \\
+\botrule
+\end{tabular}
+\end{table}

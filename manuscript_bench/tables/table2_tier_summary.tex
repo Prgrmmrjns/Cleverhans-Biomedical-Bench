@@ -1,0 +1,38 @@
+\begin{table}[t]
+\centering
+\caption{Tier macro-mean held-out $R^2$ and causal conformance across the 14 biomedical task families (3-seed mean; ICE monotonicity violation rate and wrong-way excursion evaluated on multi-point probes with $n_{\text{grid}} \ge 3$ across 13 families / 29 tasks, with all-family averages in parentheses whenever binary two-point probes differ in Tier~3, Tier~4, and Overall).}
+\label{tab:tier_summary}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}llcccccccc@{}}
+\toprule
+Tier & Metric & Linear & Ridge & RF & XGBoost & CatBoost & TabPFN-v3 & TabICLv2 & TabDPT \\
+\midrule
+T1 & $R^2$ ($\uparrow$) & 0.825 & 0.820 & 0.997 & 0.997 & 0.999 & \textbf{1.000} & \textbf{1.000} & \textbf{1.000} \\
+ & Sign Agr. ($\uparrow$) & \textbf{1.000} & \textbf{1.000} & \textbf{1.000} & \textbf{1.000} & \textbf{1.000} & \textbf{1.000} & \textbf{1.000} & \textbf{1.000} \\
+ & Mono Viol. ($\downarrow$) & 0.000 & 0.000 & \textbf{0.000} & 0.042 & 0.049 & \textbf{0.000} & \textbf{0.000} & \textbf{0.000} \\
+ & Excursion SD ($\downarrow$) & 0.000 & 0.000 & \textbf{0.000} & 0.005 & 0.004 & \textbf{0.000} & \textbf{0.000} & \textbf{0.000} \\
+\midrule
+T2 & $R^2$ ($\uparrow$) & 0.739 & 0.739 & 0.715 & 0.669 & 0.718 & 0.753 & \textbf{0.755} & 0.724 \\
+ & Sign Agr. ($\uparrow$) & \textbf{1.000} & \textbf{1.000} & 0.995 & 0.992 & 0.998 & \textbf{1.000} & 0.991 & 0.943 \\
+ & Mono Viol. ($\downarrow$) & 0.000 & 0.000 & 0.336 & 0.551 & 0.244 & \textbf{0.109} & 0.168 & 0.141 \\
+ & Excursion SD ($\downarrow$) & 0.000 & 0.000 & 0.048 & 0.137 & 0.028 & \textbf{0.012} & 0.037 & 0.047 \\
+\midrule
+T3 & $R^2$ ($\uparrow$) & 0.371 & 0.388 & 0.398 & 0.326 & 0.401 & 0.437 & \textbf{0.449} & 0.421 \\
+ & Sign Agr. ($\uparrow$) & 0.764 & 0.875 & 0.959 & 0.931 & 0.943 & 0.971 & 0.990 & \textbf{0.994} \\
+ & Mono Viol. ($\downarrow$) & 0.278 (0.111) & 0.000 & 0.356 (0.285) & 0.560 (0.521) & 0.339 (0.302) & 0.165 (0.163) & 0.181 (0.176) & \textbf{0.131} (0.073) \\
+ & Excursion SD ($\downarrow$) & 22.239 (8.87) & 0.000 & 0.042 (0.033) & 0.144 (0.136) & 0.044 (0.042) & 0.021 & 0.017 & \textbf{0.012} (0.008) \\
+\midrule
+T4 & $R^2$ ($\uparrow$) & 0.191 & \textbf{0.193} & 0.122 & -0.036 & 0.142 & 0.125 & 0.169 & 0.189 \\
+ & Sign Agr. ($\uparrow$) & 0.667 & 0.667 & 0.666 & 0.644 & 0.666 & 0.654 & \textbf{0.676} & 0.674 \\
+ & Mono Viol. ($\downarrow$) & 0.100 (0.250) & 0.033 (0.194) & 0.914 (0.888) & 0.971 (0.943) & 0.944 (0.931) & 0.583 (0.650) & 0.575 (0.643) & \textbf{0.509} (0.591) \\
+ & Excursion SD ($\downarrow$) & 0.019 (0.072) & 0.017 (0.071) & 0.220 (0.247) & 0.550 (0.524) & 0.290 (0.309) & 0.138 (0.178) & 0.150 (0.189) & \textbf{0.090} (0.140) \\
+\midrule
+All & $R^2$ ($\uparrow$) & 0.405 & 0.410 & 0.390 & 0.292 & 0.401 & 0.411 & \textbf{0.434} & 0.428 \\
+ & Sign Agr. ($\uparrow$) & 0.790 & 0.821 & 0.844 & 0.826 & 0.840 & 0.843 & \textbf{0.856} & 0.846 \\
+ & Mono Viol.$^*$ ($\downarrow$) & 0.124 (0.139) & 0.013 (0.083) & 0.539 (0.534) & 0.676 (0.674) & 0.528 (0.541) & 0.300 (0.348) & 0.316 (0.362) & \textbf{0.269} (0.304) \\
+ & Excursion SD$^*$ ($\downarrow$) & 6.850 (2.57) & 0.007 (0.030) & 0.109 (0.126) & 0.288 (0.294) & 0.132 (0.151) & 0.062 (0.085) & 0.072 (0.094) & \textbf{0.049} (0.072) \\
+\botrule
+\end{tabular}
+\footnotetext{Bold marks the best value per row (for Mono Viol.\ and Excursion SD, best among nonlinear models). $^*$Overall Mono Viol.\ and Excursion SD report the 13 multi-point families ($n_{\text{grid}}\ge 3$, 29 tasks) first, followed in parentheses by all 14 families (including binary two-point probes).}
+\end{table}
