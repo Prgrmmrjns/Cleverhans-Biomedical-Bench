@@ -30,6 +30,9 @@ conformance-bench/results/paper_v1/ice/
 conformance-bench/results/benchmark_smoke/
 conformance-bench/api_cache/
 
+# internal RWTH compute proposal drafts (keep out of public repo)
+hpc_proposal/
+
 # manuscript_bench and archived manuscript LaTeX build byproducts
 manuscript_bench/*.aux
 manuscript_bench/*.log
