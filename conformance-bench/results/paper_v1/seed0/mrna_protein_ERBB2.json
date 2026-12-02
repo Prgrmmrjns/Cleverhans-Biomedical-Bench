@@ -1434,6 +1434,150 @@
    "nc_linked_abs_effect_sd": 0.2370361184187606,
    "nc_unlinked_abs_effect_sd": null,
    "selectivity_index": 0.9348973354025338
+  },
+  "tabpfn4_api": {
+   "rmse": 0.671475185260153,
+   "mae": 0.504056564980334,
+   "r2": 0.7411666748788186,
+   "seconds": 2.71,
+   "rss_gb": 0.3712921142578125,
+   "gpu_gb": 0.0003662109375,
+   "probes": {
+    "mrna_ERBB2": {
+     "kind": "causal",
+     "sign": 1,
+     "n_rows": 111,
+     "flat_frac": 0.0,
+     "nonflat": 1.0,
+     "effect_sd": 3.950378268151671,
+     "abs_effect_sd": 3.950378268151671,
+     "pdp": [
+      0.0,
+      0.5523735044148605,
+      1.1565766445285213,
+      1.8026432449293461,
+      2.4663452500390837,
+      3.0867468344324576,
+      3.717350924591546,
+      4.262952483004827,
+      4.776008852510504
+     ],
+     "sign_agreement": 1.0,
+     "sign_agreement_all": 1.0,
+     "mono_row_viol": 0.0,
+     "mono_step_viol": 0.0,
+     "mono_worst_step": -0.03427414678133722,
+     "mono_ok": 1.0,
+     "mono_excursion_sd": 0.0,
+     "mono_max_reversal_sd": 0.0,
+     "mono_tv_ratio": 0.0,
+     "pdp_mono_viol": 0.0,
+     "pdp_excursion_sd": 0.0,
+     "pdp_masking_gap": 0.0,
+     "overlap": {
+      "overlap_in_sign": 1.0,
+      "overlap_out_sign": 1.0,
+      "overlap_in_mono_viol": 0.0,
+      "overlap_out_mono_viol": 0.0,
+      "overlap_sign_drop": 0.0,
+      "overlap_dist_in": 0.42259479766839597,
+      "overlap_dist_out": 0.7736015193367894
+     }
+    },
+    "mrna_GRB7": {
+     "kind": "nc_linked",
+     "sign": 0,
+     "n_rows": 111,
+     "flat_frac": 0.09009009009009009,
+     "nonflat": 0.9099099099099099,
+     "effect_sd": 0.0643349218534658,
+     "abs_effect_sd": 0.12142990822777959,
+     "pdp": [
+      0.0,
+      0.02552870246272589,
+      0.004203066780366002,
+      0.0274927553931097,
+      0.09102849297982825,
+      0.11843072595018547,
+      0.09785668204322859,
+      0.07375674783201476,
+      0.07778094537804577
+     ]
+    },
+    "mrna_PGAP3": {
+     "kind": "nc_linked",
+     "sign": 0,
+     "n_rows": 111,
+     "flat_frac": 0.12612612612612611,
+     "nonflat": 0.8738738738738738,
+     "effect_sd": -0.10100543638901065,
+     "abs_effect_sd": 0.12352399794628158,
+     "pdp": [
+      0.0,
+      -0.02346510358866228,
+      -0.04283934346610497,
+      -0.07086673196447466,
+      -0.10610991472506581,
+      -0.13132084797344368,
+      -0.1396595667565977,
+      -0.13298113985390686,
+      -0.12211561161997567
+     ]
+    },
+    "mrna_STARD3": {
+     "kind": "nc_linked",
+     "sign": 0,
+     "n_rows": 111,
+     "flat_frac": 0.018018018018018018,
+     "nonflat": 0.9819819819819819,
+     "effect_sd": -0.30365159283685794,
+     "abs_effect_sd": 0.325196765379997,
+     "pdp": [
+      0.0,
+      -0.07012826700606012,
+      -0.1532655758946439,
+      -0.2420580656738053,
+      -0.33089950609312385,
+      -0.3754969486204148,
+      -0.38306311656075315,
+      -0.3751567825366543,
+      -0.367114893062202
+     ]
+    },
+    "mrna_MIEN1": {
+     "kind": "nc_linked",
+     "sign": 0,
+     "n_rows": 111,
+     "flat_frac": 0.05405405405405406,
+     "nonflat": 0.9459459459459459,
+     "effect_sd": 0.11507781022354158,
+     "abs_effect_sd": 0.1402384445935421,
+     "pdp": [
+      0.0,
+      0.00076148934779197,
+      0.03817470843930055,
+      0.08021637915968226,
+      0.1018978400554732,
+      0.11723349480882528,
+      0.12698736711912975,
+      0.1338691477640426,
+      0.1391291170230933
+     ]
+    }
+   },
+   "causal_sign_agreement": 1.0,
+   "causal_sign_agreement_conditional": 1.0,
+   "causal_flat_frac": 0.0,
+   "causal_mono_row_viol": 0.0,
+   "causal_mono_excursion_sd": 0.0,
+   "causal_mono_tv_ratio": 0.0,
+   "causal_pdp_mono_viol": 0.0,
+   "causal_pdp_masking_gap": 0.0,
+   "causal_abs_effect_sd": 3.950378268151671,
+   "control_abs_effect_sd": 0.17759727903690004,
+   "nc_linked_abs_effect_sd": 0.17759727903690004,
+   "nc_unlinked_abs_effect_sd": null,
+   "selectivity_index": 0.9569771484819342
   }
  }
 }

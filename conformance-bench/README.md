@@ -11,12 +11,13 @@ Verified local environment (`Python 3.12`):
 ```bash
 python3.12 -m venv .venv-fm
 ./.venv-fm/bin/pip install \
-  numpy==2.5.5 pandas==2.3.3 scipy==1.18.1 scikit-learn==1.9.1 \
+  numpy==2.5.5 pandas==2.3.3 scipy==1.18.1 scikit-learn==1.9.0 \
   catboost==1.2.10 xgboost==3.4.1 matplotlib==3.11.2 pyarrow==24.0.0 openpyxl==3.1.5 \
-  torch==2.10.0 tabpfn==10.3.0 tabicl==2.2.0 tabdpt==1.3.2
+  torch==2.10.0 tabpfn==10.3.0 tabicl==2.2.0 tabdpt==1.3.2 \
+  tabpfn-client==0.11.2 python-dotenv
 ```
 
-For `fetch_geuvadis_genotypes.py`, `uv` fetches `pysam` on demand without polluting the main environment. Note that `run_paper_benchmark.py` runs **strictly offline** by default (`TABPFN_NO_BROWSER=1`, `TABPFN_DISABLE_TELEMETRY=1`) and refuses commercial/remote API models unless `--allow-api` is explicitly passed.
+For `fetch_geuvadis_genotypes.py`, `uv` fetches `pysam` on demand without polluting the main environment. Note that `run_paper_benchmark.py` runs **strictly offline** by default (`TABPFN_NO_BROWSER=1`, `TABPFN_DISABLE_TELEMETRY=1`) and refuses commercial/remote API models unless `--allow-api` is explicitly passed (API keys are read from `TABPFN_TOKEN` / `TABPFN_API_KEY` in the environment or repo-root `.env`).
 
 ## Layout
 
@@ -28,9 +29,8 @@ tasks/nhanes.py, vitaldb.py,   Underlying domain loaders (with T1D MetaboNet IOB
 conformance/metrics.py         Sign agreement, per-row ICE monotonicity & excursion severity,
                                  5-NN support overlap stratification, negative-control selectivity,
                                  PDP-vs-ICE masking, and Tier-1 exact curve error
-conformance/models.py          Local FM & baseline wrappers (linear, ridge, rf, xgboost, catboost,
-                                 tabpfn3_local, tabicl, tabicl_ft, tabdpt, plus optional gates)
-conformance/ice.py             Set-value and add-to-observed ICE sweep generators
+conformance/models.py          Local FM, API FM, & baseline wrappers (linear, ridge, rf, xgboost,
+                                 catboost, tabpfn3_local, tabicl, tabicl_ft, tabdpt, tabpfn4_api)
 conformance/batch.py           Batched what-if query stacker
 run_paper_benchmark.py         Offline-safe cache builder & per-model evaluation runner
 analyze_paper.py               Reads results/paper_v1/ and builds manuscript_bench/{tables,figs}
@@ -83,6 +83,10 @@ done
 ../.venv-fm/bin/python run_paper_benchmark.py \
   --model tabicl_ft --seeds 0 --out results/paper_v1
 
+# Optional: TabPFN-4 via Prior Labs Cloud API (requires TABPFN_TOKEN / TABPFN_API_KEY)
+../.venv-fm/bin/python run_paper_benchmark.py \
+  --model tabpfn4_api --seeds 0 1 2 --out results/paper_v1 --allow-api
+
 # 5. Generate summary statistics, LaTeX tables, and 6 manuscript figures
 ../.venv-fm/bin/python analyze_paper.py
 
@@ -93,6 +97,4 @@ pdflatex main && bibtex main && pdflatex main && pdflatex main
 
 ---
 
-## Earlier Pilot Scripts
-
-The directory also retains standalone pilot runners from initial development (`run_nhanes.py`, `run_eicu.py`, `run_t1d.py`, `run_simglucose.py`, `run_benchmark.py`, `aggregate.py`, `tabpfn4_hello.py`). See `run_paper_benchmark.py` and `tasks/paper_tasks.py` for the canonical Clever Hans Biomedical Bench paper suite.
+Earlier Nov 2026 pilot scripts and exploratory results have been moved to [`../archive/pilot_v0/conformance-bench/`](../archive/pilot_v0/conformance-bench/).

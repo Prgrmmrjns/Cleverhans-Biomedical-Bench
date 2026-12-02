@@ -645,6 +645,70 @@
    "nc_linked_abs_effect_sd": null,
    "nc_unlinked_abs_effect_sd": null,
    "selectivity_index": null
+  },
+  "tabpfn4_api": {
+   "rmse": 5.974941507034837,
+   "mae": 4.0270954089522375,
+   "r2": 0.2027829924310841,
+   "seconds": 1.97,
+   "rss_gb": 0.3749847412109375,
+   "gpu_gb": 0.0003662109375,
+   "probes": {
+    "et_agent": {
+     "kind": "causal",
+     "sign": -1,
+     "n_rows": 150,
+     "flat_frac": 0.0,
+     "nonflat": 1.0,
+     "effect_sd": -0.9162735936635484,
+     "abs_effect_sd": 0.9162735936635484,
+     "pdp": [
+      0.0,
+      0.7282485907611242,
+      -1.9576430578659092,
+      -2.6146885761978313,
+      -3.6338212518763906,
+      -4.5677397765950545,
+      -5.312703146054007,
+      -5.7062080256804455,
+      -5.960463664076287
+     ],
+     "sign_agreement": 1.0,
+     "sign_agreement_all": 1.0,
+     "mono_row_viol": 0.86,
+     "mono_step_viol": 0.11083333333333334,
+     "mono_worst_step": 2.1802159314488456,
+     "mono_ok": 0.14,
+     "mono_excursion_sd": 0.13243427301446598,
+     "mono_max_reversal_sd": 0.131358008235693,
+     "mono_tv_ratio": 0.1340404781206481,
+     "pdp_mono_viol": 1.0,
+     "pdp_excursion_sd": 0.1119501755138238,
+     "pdp_masking_gap": -0.14,
+     "overlap": {
+      "overlap_in_sign": 1.0,
+      "overlap_out_sign": 1.0,
+      "overlap_in_mono_viol": 0.82,
+      "overlap_out_mono_viol": 0.88,
+      "overlap_sign_drop": 0.0,
+      "overlap_dist_in": 0.376812346808185,
+      "overlap_dist_out": 0.7011623357284461
+     }
+    }
+   },
+   "causal_sign_agreement": 1.0,
+   "causal_sign_agreement_conditional": 1.0,
+   "causal_flat_frac": 0.0,
+   "causal_mono_row_viol": 0.86,
+   "causal_mono_excursion_sd": 0.13243427301446598,
+   "causal_mono_tv_ratio": 0.1340404781206481,
+   "causal_pdp_mono_viol": 1.0,
+   "causal_pdp_masking_gap": -0.14,
+   "causal_abs_effect_sd": 0.9162735936635484,
+   "control_abs_effect_sd": null,
+   "nc_linked_abs_effect_sd": null,
+   "nc_unlinked_abs_effect_sd": null,
+   "selectivity_index": null
   }
  }
 }

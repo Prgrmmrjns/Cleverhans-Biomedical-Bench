@@ -1483,6 +1483,157 @@
    "nc_linked_abs_effect_sd": 0.004313579745357461,
    "nc_unlinked_abs_effect_sd": 0.003960115669271546,
    "selectivity_index": 0.9988771799688387
+  },
+  "tabpfn4_api": {
+   "rmse": 0.049996249404042375,
+   "mae": 0.03435901230390158,
+   "r2": 0.9999947743514584,
+   "seconds": 5.0,
+   "rss_gb": 0.364501953125,
+   "gpu_gb": 0.0003662109375,
+   "probes": {
+    "creatinine": {
+     "kind": "causal",
+     "sign": -1,
+     "n_rows": 150,
+     "flat_frac": 0.0,
+     "nonflat": 1.0,
+     "effect_sd": -3.6811572622259456,
+     "abs_effect_sd": 3.6811572622259456,
+     "pdp": [
+      0.0,
+      -9.241404524086219,
+      -23.766119695728506,
+      -39.92339029183009,
+      -53.555859956271746,
+      -63.42343061031654,
+      -70.84546035616981,
+      -76.58660966617505,
+      -81.28669736730366
+     ],
+     "sign_agreement": 1.0,
+     "sign_agreement_all": 1.0,
+     "mono_row_viol": 0.0,
+     "mono_step_viol": 0.0,
+     "mono_worst_step": -3.328697611048426,
+     "mono_ok": 1.0,
+     "mono_excursion_sd": 0.0,
+     "mono_max_reversal_sd": 0.0,
+     "mono_tv_ratio": 0.0,
+     "pdp_mono_viol": 0.0,
+     "pdp_excursion_sd": 0.0,
+     "pdp_masking_gap": 0.0,
+     "overlap": {
+      "overlap_in_sign": 1.0,
+      "overlap_out_sign": 1.0,
+      "overlap_in_mono_viol": 0.0,
+      "overlap_out_mono_viol": 0.0,
+      "overlap_sign_drop": 0.0,
+      "overlap_dist_in": 0.3881588622140731,
+      "overlap_dist_out": 0.5983050688423295
+     },
+     "exact": {
+      "exact_ice_rmse": 0.2570764438201448,
+      "exact_ice_rmse_sd": 0.011641988772647521,
+      "exact_pdp_rmse": 0.1500126706835589,
+      "exact_pdp_shape_corr": 0.9999993700199786,
+      "exact_row_sign_match": 1.0
+     }
+    },
+    "urea": {
+     "kind": "nc_linked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 1.0,
+     "nonflat": 0.0,
+     "effect_sd": 0.0003412669152021353,
+     "abs_effect_sd": 0.0014729931702216707,
+     "pdp": [
+      0.0,
+      -0.0010598263399954533,
+      0.0003978024481199327,
+      -0.003867830894544871,
+      -0.0010169750913132701,
+      0.002386245578070524,
+      0.003651729257411347,
+      0.0012695650705495608,
+      0.007535798794082211
+     ]
+    },
+    "uric_acid": {
+     "kind": "nc_linked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 1.0,
+     "nonflat": 0.0,
+     "effect_sd": -0.00012473046081141258,
+     "abs_effect_sd": 0.001480765472321471,
+     "pdp": [
+      0.0,
+      -0.0052451649575245085,
+      -0.004690179158430728,
+      -0.005811954155689894,
+      -0.003810921097859392,
+      -0.0010997794567946073,
+      -0.00335233006441437,
+      -0.002667835264958048,
+      -0.0027542771194542107
+     ]
+    },
+    "albumin": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 1.0,
+     "nonflat": 0.0,
+     "effect_sd": 0.00025247317816439726,
+     "abs_effect_sd": 0.00124166049296038,
+     "pdp": [
+      0.0,
+      -0.0013989462789388086,
+      -0.0023750832939362,
+      0.0003778753150125169,
+      -0.0008808483287811934,
+      0.006030243153354272,
+      0.006218345825042349,
+      0.006095286049859586,
+      0.005575070382730919
+     ]
+    },
+    "glucose": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 1.0,
+     "nonflat": 0.0,
+     "effect_sd": 5.062694350877023e-05,
+     "abs_effect_sd": 0.001491721272468572,
+     "pdp": [
+      0.0,
+      -0.0015166279173606748,
+      -0.0019567639167867414,
+      0.0010546713025601187,
+      -0.006491743029781532,
+      -0.0014824330185081655,
+      -0.0008466847363265137,
+      -0.0024952640629725426,
+      0.0011179356768747557
+     ]
+    }
+   },
+   "causal_sign_agreement": 1.0,
+   "causal_sign_agreement_conditional": 1.0,
+   "causal_flat_frac": 0.0,
+   "causal_mono_row_viol": 0.0,
+   "causal_mono_excursion_sd": 0.0,
+   "causal_mono_tv_ratio": 0.0,
+   "causal_pdp_mono_viol": 0.0,
+   "causal_pdp_masking_gap": 0.0,
+   "causal_abs_effect_sd": 3.6811572622259456,
+   "control_abs_effect_sd": 0.0014217851019930235,
+   "nc_linked_abs_effect_sd": 0.001476879321271571,
+   "nc_unlinked_abs_effect_sd": 0.001366690882714476,
+   "selectivity_index": 0.9996139159312752
   }
  }
 }

@@ -645,6 +645,70 @@
    "nc_linked_abs_effect_sd": null,
    "nc_unlinked_abs_effect_sd": null,
    "selectivity_index": null
+  },
+  "tabpfn4_api": {
+   "rmse": 5.930459865917544,
+   "mae": 3.9235769524097868,
+   "r2": 0.2978744069817534,
+   "seconds": 2.1,
+   "rss_gb": 0.3720855712890625,
+   "gpu_gb": 0.0003662109375,
+   "probes": {
+    "et_agent": {
+     "kind": "causal",
+     "sign": -1,
+     "n_rows": 150,
+     "flat_frac": 0.06666666666666667,
+     "nonflat": 0.9333333333333333,
+     "effect_sd": -0.5767735236440785,
+     "abs_effect_sd": 0.5768601659988053,
+     "pdp": [
+      0.0,
+      -1.8105670928244402,
+      -2.4971592757614953,
+      -2.7415699167365264,
+      -3.284234985184853,
+      -3.700222972221361,
+      -4.044706252400479,
+      -4.157695078483427,
+      -4.145512795471647
+     ],
+     "sign_agreement": 1.0,
+     "sign_agreement_all": 0.9333333333333333,
+     "mono_row_viol": 0.38,
+     "mono_step_viol": 0.055,
+     "mono_worst_step": 0.9212184026280106,
+     "mono_ok": 0.62,
+     "mono_excursion_sd": 0.032701598212976635,
+     "mono_max_reversal_sd": 0.02545277200755663,
+     "mono_tv_ratio": 0.11313884775201781,
+     "pdp_mono_viol": 0.0,
+     "pdp_excursion_sd": 0.001694945509855686,
+     "pdp_masking_gap": 0.38,
+     "overlap": {
+      "overlap_in_sign": 1.0,
+      "overlap_out_sign": 0.86,
+      "overlap_in_mono_viol": 0.1,
+      "overlap_out_mono_viol": 0.54,
+      "overlap_sign_drop": 0.14,
+      "overlap_dist_in": 0.40146080479439805,
+      "overlap_dist_out": 0.7271861320928688
+     }
+    }
+   },
+   "causal_sign_agreement": 0.9333333333333333,
+   "causal_sign_agreement_conditional": 1.0,
+   "causal_flat_frac": 0.06666666666666667,
+   "causal_mono_row_viol": 0.38,
+   "causal_mono_excursion_sd": 0.032701598212976635,
+   "causal_mono_tv_ratio": 0.11313884775201781,
+   "causal_pdp_mono_viol": 0.0,
+   "causal_pdp_masking_gap": 0.38,
+   "causal_abs_effect_sd": 0.5768601659988053,
+   "control_abs_effect_sd": null,
+   "nc_linked_abs_effect_sd": null,
+   "nc_unlinked_abs_effect_sd": null,
+   "selectivity_index": null
   }
  }
 }

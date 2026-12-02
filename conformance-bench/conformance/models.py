@@ -122,6 +122,16 @@ def _rf(seed: int):
 def _tabpfn_api(seed: int, model_path: str = "v3.5_default"):
     os.environ.setdefault("TABPFN_NO_BROWSER", "1")
     os.environ.setdefault("TABPFN_DISABLE_TELEMETRY", "1")
+    if not os.environ.get("TABPFN_TOKEN") and not os.environ.get("TABPFN_API_KEY"):
+        try:
+            from dotenv import load_dotenv
+            repo_env = os.path.join(
+                os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                ".env",
+            )
+            load_dotenv(repo_env)
+        except Exception:
+            pass
     # tabpfn-client reads TABPFN_TOKEN; the pilot scripts used TABPFN_API_KEY. Accept either.
     if not os.environ.get("TABPFN_TOKEN") and os.environ.get("TABPFN_API_KEY"):
         os.environ["TABPFN_TOKEN"] = os.environ["TABPFN_API_KEY"]

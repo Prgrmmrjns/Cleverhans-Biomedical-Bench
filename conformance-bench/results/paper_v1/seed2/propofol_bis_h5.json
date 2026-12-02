@@ -644,6 +644,70 @@
    "nc_linked_abs_effect_sd": null,
    "nc_unlinked_abs_effect_sd": null,
    "selectivity_index": null
+  },
+  "tabpfn4_api": {
+   "rmse": 7.2402205738076395,
+   "mae": 5.182516360351461,
+   "r2": 0.31031702799436156,
+   "seconds": 2.86,
+   "rss_gb": 0.3750152587890625,
+   "gpu_gb": 0.0003662109375,
+   "probes": {
+    "ce": {
+     "kind": "causal",
+     "sign": -1,
+     "n_rows": 150,
+     "flat_frac": 0.0,
+     "nonflat": 1.0,
+     "effect_sd": -0.6419384330821533,
+     "abs_effect_sd": 0.6419384330821533,
+     "pdp": [
+      0.0,
+      -0.06264934495598241,
+      -2.2607012313997235,
+      -3.5860715163727352,
+      -4.075399498488922,
+      -4.5172729180410265,
+      -4.994432412235661,
+      -5.399916945283702,
+      -5.395410778686497
+     ],
+     "sign_agreement": 1.0,
+     "sign_agreement_all": 1.0,
+     "mono_row_viol": 0.6,
+     "mono_step_viol": 0.08416666666666667,
+     "mono_worst_step": 2.867468968894041,
+     "mono_ok": 0.4,
+     "mono_excursion_sd": 0.043776145602265996,
+     "mono_max_reversal_sd": 0.03788736586769422,
+     "mono_tv_ratio": 0.06855782682090682,
+     "pdp_mono_viol": 0.0,
+     "pdp_excursion_sd": 0.0005361374032991509,
+     "pdp_masking_gap": 0.6,
+     "overlap": {
+      "overlap_in_sign": 1.0,
+      "overlap_out_sign": 1.0,
+      "overlap_in_mono_viol": 0.56,
+      "overlap_out_mono_viol": 0.66,
+      "overlap_sign_drop": 0.0,
+      "overlap_dist_in": 0.43164531914401655,
+      "overlap_dist_out": 0.759857441412524
+     }
+    }
+   },
+   "causal_sign_agreement": 1.0,
+   "causal_sign_agreement_conditional": 1.0,
+   "causal_flat_frac": 0.0,
+   "causal_mono_row_viol": 0.6,
+   "causal_mono_excursion_sd": 0.043776145602265996,
+   "causal_mono_tv_ratio": 0.06855782682090682,
+   "causal_pdp_mono_viol": 0.0,
+   "causal_pdp_masking_gap": 0.6,
+   "causal_abs_effect_sd": 0.6419384330821533,
+   "control_abs_effect_sd": null,
+   "nc_linked_abs_effect_sd": null,
+   "nc_unlinked_abs_effect_sd": null,
+   "selectivity_index": null
   }
  }
 }

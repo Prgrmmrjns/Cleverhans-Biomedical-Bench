@@ -24,12 +24,13 @@ third_party/
 checkpoints/
 AutogluonModels/
 
-# derived benchmark task caches, large binary ICE arrays, and smoke outputs
+# derived benchmark task caches, large binary ICE arrays, API response caches, and smoke outputs
 conformance-bench/results/paper_v1/_task_cache/
 conformance-bench/results/paper_v1/ice/
 conformance-bench/results/benchmark_smoke/
+conformance-bench/api_cache/
 
-# manuscript_bench LaTeX build byproducts
+# manuscript_bench and archived manuscript LaTeX build byproducts
 manuscript_bench/*.aux
 manuscript_bench/*.log
 manuscript_bench/*.out
@@ -38,4 +39,12 @@ manuscript_bench/*.blg
 manuscript_bench/*.fls
 manuscript_bench/*.fdb_latexmk
 manuscript_bench/*.synctex.gz
+archive/pilot_v0/manuscript/*.aux
+archive/pilot_v0/manuscript/*.log
+archive/pilot_v0/manuscript/*.out
+archive/pilot_v0/manuscript/*.bbl
+archive/pilot_v0/manuscript/*.blg
+archive/pilot_v0/manuscript/*.fls
+archive/pilot_v0/manuscript/*.fdb_latexmk
+archive/pilot_v0/manuscript/*.synctex.gz
 
