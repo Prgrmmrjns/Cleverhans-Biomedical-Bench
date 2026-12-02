@@ -1,4 +1,4 @@
-"""Unified task suite for Clever Hans Bench: the 4-tier physiological conformance benchmark (`paper_v1`).
+"""Unified task suite for Clever Hans Biomedical Bench: the 4-tier physiological conformance benchmark (`paper_v1`).
 
 Organizes the open biomedical tasks into four identifiability tiers:
   Tier 1: Exact analytical formula ground truth (`creatinine_egfr`)

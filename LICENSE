@@ -23,7 +23,7 @@ SOFTWARE.
 ---
 
 Third-Party Datasets Notice:
-The MIT License above covers the Clever Hans Bench codebase, task loaders,
+The MIT License above covers the Clever Hans Biomedical Bench codebase, task loaders,
 evaluation metrics, analysis scripts, and documentation in this repository.
 No raw third-party biomedical datasets are redistributed in this repository.
 External datasets fetched via the documented download scripts remain governed by

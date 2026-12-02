@@ -1,7 +1,7 @@
 cff-version: 1.2.0
-message: "If you use Clever Hans Bench in your research, please cite it using this metadata. A permanent Zenodo DOI will be added upon public release."
+message: "If you use Clever Hans Biomedical Bench in your research, please cite it using this metadata. A permanent Zenodo DOI will be added upon public release."
 type: software
-title: "Clever Hans Bench: a multi-tier causal identifiability benchmark for evaluating physiological conformance of tabular foundation models across biomedical domains"
+title: "Clever Hans Biomedical Bench: a multi-tier causal identifiability benchmark for evaluating physiological conformance of tabular foundation models"
 authors:
   - given-names: "Jonas C."
     family-names: "Wolber"

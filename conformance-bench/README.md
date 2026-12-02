@@ -1,6 +1,6 @@
-# conformance-bench (Clever Hans Bench)
+# conformance-bench (Clever Hans Biomedical Bench)
 
-Benchmark code, dataset downloaders, evaluation harness, and figure/table generation for **Clever Hans Bench**: *evaluating physiological conformance of tabular foundation models across 32 biomedical tasks and 14 task families stratified into 4 causal identifiability tiers*.
+Benchmark code, dataset downloaders, evaluation harness, and figure/table generation for **Clever Hans Biomedical Bench**: *evaluating physiological conformance of tabular foundation models across 32 biomedical tasks and 14 task families stratified into 4 causal identifiability tiers*.
 
 All benchmark tasks rely exclusively on **open-access** biomedical data (no DUA/credentialed MIMIC-IV or OhioT1DM cohorts). Raw third-party datasets, cached split rows (`results/paper_v1/_task_cache/`), and large binary ICE `.npz` arrays (`results/paper_v1/ice/`) are excluded from git; only lightweight per-seed aggregate metric JSONs (`results/paper_v1/seed{0,1,2}/`) and task inventory metadata are tracked.
 
@@ -57,7 +57,7 @@ No raw third-party datasets are redistributed in this repository. Download each 
 | 9 | **CCLE Proteomics & GDSC2 rel. 8.5** — T3 mRNA→protein & drug IC50 | `../data/depmap/` (`protein_quant_current_normalized.csv.gz`, `GDSC2_fitted_dose_response_27Oct23.xlsx`) | Automatically fetched alongside DepMap by `python fetch_omics.py --out ../data --only depmap` | CCLE proteomics: **do not redistribute**; GDSC2: **academic, non-commercial terms** |
 | 10 | **GEUVADIS + 1000 Genomes Phase 3** — T2 *cis*-eQTL | `../data/geuvadis/` | Run `python fetch_omics.py --out ../data --only geuvadis` then `uv run --no-project --python 3.12 --with pysam --with pandas --with pyarrow python fetch_geuvadis_genotypes.py --out ../data/geuvadis` | Open (ArrayExpress `E-GEUV-1` & 1000 Genomes) |
 
-## Reproducing Clever Hans Bench (`paper_v1`)
+## Reproducing Clever Hans Biomedical Bench (`paper_v1`)
 
 Run commands from `conformance-bench/`:
 
@@ -95,4 +95,4 @@ pdflatex main && bibtex main && pdflatex main && pdflatex main
 
 ## Earlier Pilot Scripts
 
-The directory also retains standalone pilot runners from initial development (`run_nhanes.py`, `run_eicu.py`, `run_t1d.py`, `run_simglucose.py`, `run_benchmark.py`, `aggregate.py`, `tabpfn4_hello.py`). See `run_paper_benchmark.py` and `tasks/paper_tasks.py` for the canonical Clever Hans Bench paper suite.
+The directory also retains standalone pilot runners from initial development (`run_nhanes.py`, `run_eicu.py`, `run_t1d.py`, `run_simglucose.py`, `run_benchmark.py`, `aggregate.py`, `tabpfn4_hello.py`). See `run_paper_benchmark.py` and `tasks/paper_tasks.py` for the canonical Clever Hans Biomedical Bench paper suite.

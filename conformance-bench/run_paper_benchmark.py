@@ -1,4 +1,4 @@
-"""Offline-safe Clever Hans Bench runner with cached task splits and full conformance diagnostics.
+"""Offline-safe Clever Hans Biomedical Bench runner with cached task splits and full conformance diagnostics.
 
 Typical usage:
   python run_paper_benchmark.py --prepare-cache --seeds 0 1 2 --out results/paper_benchmark
@@ -668,7 +668,7 @@ def _resolve_models(a) -> list[str]:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(description="Run the offline-safe Clever Hans Bench conformance benchmark.")
+    ap = argparse.ArgumentParser(description="Run the offline-safe Clever Hans Biomedical Bench conformance benchmark.")
     ap.add_argument("--prepare-cache", action="store_true", help="Prepare deterministic train/test/ICE task cache.")
     ap.add_argument("--smoke-test", action="store_true", help="Run a single cached task (cycling_power_vo2, seed 0).")
     ap.add_argument("--model", type=str, default=None, help="Single model name (recommended per process).")

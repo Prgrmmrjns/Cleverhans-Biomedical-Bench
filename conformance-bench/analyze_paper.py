@@ -1,4 +1,4 @@
-"""Clever Hans Bench statistical analysis, LaTeX table generation, and publication figure plotting for paper_v1.
+"""Clever Hans Biomedical Bench statistical analysis, LaTeX table generation, and publication figure plotting for paper_v1.
 
 Reads completed benchmark outputs in:
   conformance-bench/results/paper_v1/
@@ -1492,7 +1492,7 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
     lines1 = [
         r"\begin{table}[t]",
         r"\centering",
-        r"\caption{Overview of the 14 Clever Hans Bench biomedical task families (32 tasks) organized into four causal identifiability tiers.}",
+        r"\caption{Overview of the 14 Clever Hans Biomedical Bench task families (32 tasks) organized into four causal identifiability tiers.}",
         r"\label{tab:tasks}",
         r"\scriptsize",
         r"\setlength{\tabcolsep}{4pt}",

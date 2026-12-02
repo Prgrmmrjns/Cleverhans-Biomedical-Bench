@@ -1,8 +1,8 @@
-# Clever Hans Bench
+# Clever Hans Biomedical Bench
 
-**Clever Hans Bench** is an open-access, four-tier causal identifiability benchmark for evaluating whether tabular foundation models (FMs) and conventional ML baselines produce physiologically conformant counterfactual ("what-if") predictions across 32 biomedical tasks in 14 task families.
+**Clever Hans Biomedical Bench** is an open-access, four-tier causal identifiability benchmark for evaluating whether tabular foundation models (FMs) and conventional ML baselines produce physiologically conformant counterfactual ("what-if") predictions across 32 biomedical tasks in 14 task families.
 
-Instead of scoring models against a single textbook slope or collapsing performance into a composite score, Clever Hans Bench separates tasks by backdoor identifiability and evaluates per-row individual conditional expectation (ICE) curves alongside held-out $R^2$:
+Instead of scoring models against a single textbook slope or collapsing performance into a composite score, Clever Hans Biomedical Bench separates tasks by backdoor identifiability and evaluates per-row individual conditional expectation (ICE) curves alongside held-out $R^2$:
 
 - **Tier 1 (`exact_formula`):** Exact analytical ground truth (CKD-EPI 2021 serum creatinine $\to$ eGFR on NHANES 2021--2023).
 - **Tier 2 (`randomized` / `protocol` / `genetic_randomization`):** Randomized cardiac safety (ECGRDVQ drug concentration $\to$ QTc), protocol-driven graded exercise (treadmill speed & cycle power $\to$ HR / $\dot{V}\mathrm{O}_2$), and Mendelian *cis*-eQTLs (GEUVADIS / 1000 Genomes).
