@@ -1203,6 +1203,769 @@
    "nc_linked_abs_effect_sd": null,
    "nc_unlinked_abs_effect_sd": 0.09631039068102838,
    "selectivity_index": 0.9183710390186786
+  },
+  "lightgbm": {
+   "rmse": 1.4346512923762724,
+   "mae": 1.0991804048789102,
+   "r2": 0.3838635273417206,
+   "seconds": 0.29,
+   "rss_gb": 0.2878570556640625,
+   "gpu_gb": 0.0,
+   "probes": {
+    "mut_TP53": {
+     "kind": "causal",
+     "sign": 1,
+     "n_rows": 150,
+     "flat_frac": 0.0,
+     "nonflat": 1.0,
+     "effect_sd": 1.1339177318740392,
+     "abs_effect_sd": 1.1339177318740392,
+     "pdp": [
+      0.0,
+      2.0078777177682627
+     ],
+     "sign_agreement": 1.0,
+     "sign_agreement_all": 1.0,
+     "mono_row_viol": 0.0,
+     "mono_step_viol": 0.0,
+     "mono_worst_step": -1.1176058320753581,
+     "mono_ok": 1.0,
+     "mono_excursion_sd": 0.0,
+     "mono_max_reversal_sd": 0.0,
+     "mono_tv_ratio": 0.0,
+     "pdp_mono_viol": 0.0,
+     "pdp_excursion_sd": 0.0,
+     "pdp_masking_gap": 0.0,
+     "overlap": {
+      "overlap_in_sign": 1.0,
+      "overlap_out_sign": 1.0,
+      "overlap_in_mono_viol": 0.0,
+      "overlap_out_mono_viol": 0.0,
+      "overlap_sign_drop": 0.0,
+      "overlap_dist_in": 0.0,
+      "overlap_dist_out": 0.2005295642561496
+     }
+    },
+    "mut_KRAS": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.09333333333333334,
+     "nonflat": 0.9066666666666666,
+     "effect_sd": 0.2759123776663426,
+     "abs_effect_sd": 0.2759123776663426,
+     "pdp": [
+      0.0,
+      0.48857011368638836
+     ]
+    },
+    "mut_PIK3CA": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.06,
+     "nonflat": 0.94,
+     "effect_sd": 0.016308673541397714,
+     "abs_effect_sd": 0.13485968130943904,
+     "pdp": [
+      0.0,
+      0.028878481471499608
+     ]
+    },
+    "mut_APC": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.02,
+     "nonflat": 0.98,
+     "effect_sd": 0.17508063518567837,
+     "abs_effect_sd": 0.19766419348307912,
+     "pdp": [
+      0.0,
+      0.3100229375732954
+     ]
+    },
+    "mut_PTEN": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.0,
+     "nonflat": 1.0,
+     "effect_sd": -0.22527046577649562,
+     "abs_effect_sd": 0.2417987350948503,
+     "pdp": [
+      0.0,
+      -0.3988962655662482
+     ]
+    }
+   },
+   "causal_sign_agreement": 1.0,
+   "causal_sign_agreement_conditional": 1.0,
+   "causal_flat_frac": 0.0,
+   "causal_mono_row_viol": 0.0,
+   "causal_mono_excursion_sd": 0.0,
+   "causal_mono_tv_ratio": 0.0,
+   "causal_pdp_mono_viol": 0.0,
+   "causal_pdp_masking_gap": 0.0,
+   "causal_abs_effect_sd": 1.1339177318740392,
+   "control_abs_effect_sd": 0.21255874688842774,
+   "nc_linked_abs_effect_sd": null,
+   "nc_unlinked_abs_effect_sd": 0.21255874688842774,
+   "selectivity_index": 0.842137051600197
+  },
+  "xgb_mono": {
+   "rmse": 1.4789970083955168,
+   "mae": 1.1197899429235856,
+   "r2": 0.3451847257435694,
+   "seconds": 0.19,
+   "rss_gb": 0.28790283203125,
+   "gpu_gb": 0.0,
+   "probes": {
+    "mut_TP53": {
+     "kind": "causal",
+     "sign": 1,
+     "n_rows": 150,
+     "flat_frac": 0.0,
+     "nonflat": 1.0,
+     "effect_sd": 1.2151781610757564,
+     "abs_effect_sd": 1.2151781610757564,
+     "pdp": [
+      0.0,
+      2.1517691135406496
+     ],
+     "sign_agreement": 1.0,
+     "sign_agreement_all": 1.0,
+     "mono_row_viol": 0.0,
+     "mono_step_viol": 0.0,
+     "mono_worst_step": -1.478241205215454,
+     "mono_ok": 1.0,
+     "mono_excursion_sd": 0.0,
+     "mono_max_reversal_sd": 0.0,
+     "mono_tv_ratio": 0.0,
+     "pdp_mono_viol": 0.0,
+     "pdp_excursion_sd": 0.0,
+     "pdp_masking_gap": 0.0,
+     "overlap": {
+      "overlap_in_sign": 1.0,
+      "overlap_out_sign": 1.0,
+      "overlap_in_mono_viol": 0.0,
+      "overlap_out_mono_viol": 0.0,
+      "overlap_sign_drop": 0.0,
+      "overlap_dist_in": 0.0,
+      "overlap_dist_out": 0.2005295642561496
+     }
+    },
+    "mut_KRAS": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.0,
+     "nonflat": 1.0,
+     "effect_sd": 0.2454764634692328,
+     "abs_effect_sd": 0.3875794501636071,
+     "pdp": [
+      0.0,
+      0.4346759093552828
+     ]
+    },
+    "mut_PIK3CA": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.0,
+     "nonflat": 1.0,
+     "effect_sd": 0.059492390284046355,
+     "abs_effect_sd": 0.24870159726071225,
+     "pdp": [
+      0.0,
+      0.1053457772731781
+     ]
+    },
+    "mut_APC": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.0,
+     "nonflat": 1.0,
+     "effect_sd": 0.00023672314312576186,
+     "abs_effect_sd": 0.4765135803457533,
+     "pdp": [
+      0.0,
+      0.0004191760222117106
+     ]
+    },
+    "mut_PTEN": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.02,
+     "nonflat": 0.98,
+     "effect_sd": -0.2672202787200244,
+     "abs_effect_sd": 0.4097770361515225,
+     "pdp": [
+      0.0,
+      -0.47317863394816717
+     ]
+    }
+   },
+   "causal_sign_agreement": 1.0,
+   "causal_sign_agreement_conditional": 1.0,
+   "causal_flat_frac": 0.0,
+   "causal_mono_row_viol": 0.0,
+   "causal_mono_excursion_sd": 0.0,
+   "causal_mono_tv_ratio": 0.0,
+   "causal_pdp_mono_viol": 0.0,
+   "causal_pdp_masking_gap": 0.0,
+   "causal_abs_effect_sd": 1.2151781610757564,
+   "control_abs_effect_sd": 0.3806429159803988,
+   "nc_linked_abs_effect_sd": null,
+   "nc_unlinked_abs_effect_sd": 0.3806429159803988,
+   "selectivity_index": 0.7614751920167775
+  },
+  "ebm": {
+   "rmse": 1.4325172272935631,
+   "mae": 1.1009856662685675,
+   "r2": 0.3856951883051658,
+   "seconds": 0.64,
+   "rss_gb": 0.28790283203125,
+   "gpu_gb": 0.0,
+   "probes": {
+    "mut_TP53": {
+     "kind": "causal",
+     "sign": 1,
+     "n_rows": 150,
+     "flat_frac": 0.0,
+     "nonflat": 1.0,
+     "effect_sd": 1.090091517374725,
+     "abs_effect_sd": 1.090091517374725,
+     "pdp": [
+      0.0,
+      1.9302727230903232
+     ],
+     "sign_agreement": 1.0,
+     "sign_agreement_all": 1.0,
+     "mono_row_viol": 0.0,
+     "mono_step_viol": 0.0,
+     "mono_worst_step": -1.2321862729849822,
+     "mono_ok": 1.0,
+     "mono_excursion_sd": 0.0,
+     "mono_max_reversal_sd": 0.0,
+     "mono_tv_ratio": 0.0,
+     "pdp_mono_viol": 0.0,
+     "pdp_excursion_sd": 0.0,
+     "pdp_masking_gap": 0.0,
+     "overlap": {
+      "overlap_in_sign": 1.0,
+      "overlap_out_sign": 1.0,
+      "overlap_in_mono_viol": 0.0,
+      "overlap_out_mono_viol": 0.0,
+      "overlap_sign_drop": 0.0,
+      "overlap_dist_in": 0.0,
+      "overlap_dist_out": 0.2005295642561496
+     }
+    },
+    "mut_KRAS": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.02,
+     "nonflat": 0.98,
+     "effect_sd": 0.2319295638432349,
+     "abs_effect_sd": 0.23296525392122952,
+     "pdp": [
+      0.0,
+      0.4106878217372067
+     ]
+    },
+    "mut_PIK3CA": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.04,
+     "nonflat": 0.96,
+     "effect_sd": 0.06161908267614322,
+     "abs_effect_sd": 0.09718660109594753,
+     "pdp": [
+      0.0,
+      0.10911160449909266
+     ]
+    },
+    "mut_APC": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.0,
+     "nonflat": 1.0,
+     "effect_sd": 0.07376681660773478,
+     "abs_effect_sd": 0.19784856837049505,
+     "pdp": [
+      0.0,
+      0.13062212823198158
+     ]
+    },
+    "mut_PTEN": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.14,
+     "nonflat": 0.86,
+     "effect_sd": -0.19780763696363132,
+     "abs_effect_sd": 0.201443992773013,
+     "pdp": [
+      0.0,
+      -0.3502666335477934
+     ]
+    }
+   },
+   "causal_sign_agreement": 1.0,
+   "causal_sign_agreement_conditional": 1.0,
+   "causal_flat_frac": 0.0,
+   "causal_mono_row_viol": 0.0,
+   "causal_mono_excursion_sd": 0.0,
+   "causal_mono_tv_ratio": 0.0,
+   "causal_pdp_mono_viol": 0.0,
+   "causal_pdp_masking_gap": 0.0,
+   "causal_abs_effect_sd": 1.090091517374725,
+   "control_abs_effect_sd": 0.18236110404017125,
+   "nc_linked_abs_effect_sd": null,
+   "nc_unlinked_abs_effect_sd": 0.18236110404017125,
+   "selectivity_index": 0.8566853484592645
+  },
+  "tabm": {
+   "rmse": 1.449013369248144,
+   "mae": 1.1086992324108018,
+   "r2": 0.37146568205672736,
+   "seconds": 1.91,
+   "rss_gb": 1.1919097900390625,
+   "gpu_gb": 0.0207061767578125,
+   "probes": {
+    "mut_TP53": {
+     "kind": "causal",
+     "sign": 1,
+     "n_rows": 150,
+     "flat_frac": 0.0,
+     "nonflat": 1.0,
+     "effect_sd": 1.1335093407126842,
+     "abs_effect_sd": 1.1335093407126842,
+     "pdp": [
+      0.0,
+      2.0071545616785684
+     ],
+     "sign_agreement": 1.0,
+     "sign_agreement_all": 1.0,
+     "mono_row_viol": 0.0,
+     "mono_step_viol": 0.0,
+     "mono_worst_step": -0.7105221748352051,
+     "mono_ok": 1.0,
+     "mono_excursion_sd": 0.0,
+     "mono_max_reversal_sd": 0.0,
+     "mono_tv_ratio": 0.0,
+     "pdp_mono_viol": 0.0,
+     "pdp_excursion_sd": 0.0,
+     "pdp_masking_gap": 0.0,
+     "overlap": {
+      "overlap_in_sign": 1.0,
+      "overlap_out_sign": 1.0,
+      "overlap_in_mono_viol": 0.0,
+      "overlap_out_mono_viol": 0.0,
+      "overlap_sign_drop": 0.0,
+      "overlap_dist_in": 0.0,
+      "overlap_dist_out": 0.2005295642561496
+     }
+    },
+    "mut_KRAS": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.04666666666666667,
+     "nonflat": 0.9533333333333334,
+     "effect_sd": 0.14211497069535975,
+     "abs_effect_sd": 0.1483748089130167,
+     "pdp": [
+      0.0,
+      0.2516491937637329
+     ]
+    },
+    "mut_PIK3CA": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.006666666666666667,
+     "nonflat": 0.9933333333333333,
+     "effect_sd": 0.1281734505392745,
+     "abs_effect_sd": 0.142862544675222,
+     "pdp": [
+      0.0,
+      0.22696233431498208
+     ]
+    },
+    "mut_APC": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.06,
+     "nonflat": 0.94,
+     "effect_sd": -0.0883554765849897,
+     "abs_effect_sd": 0.20495972925832623,
+     "pdp": [
+      0.0,
+      -0.15645490646362303
+     ]
+    },
+    "mut_PTEN": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.06666666666666667,
+     "nonflat": 0.9333333333333333,
+     "effect_sd": -0.24975256250879085,
+     "abs_effect_sd": 0.24975256250879085,
+     "pdp": [
+      0.0,
+      -0.4422477849324544
+     ]
+    }
+   },
+   "causal_sign_agreement": 1.0,
+   "causal_sign_agreement_conditional": 1.0,
+   "causal_flat_frac": 0.0,
+   "causal_mono_row_viol": 0.0,
+   "causal_mono_excursion_sd": 0.0,
+   "causal_mono_tv_ratio": 0.0,
+   "causal_pdp_mono_viol": 0.0,
+   "causal_pdp_masking_gap": 0.0,
+   "causal_abs_effect_sd": 1.1335093407126842,
+   "control_abs_effect_sd": 0.18648741133883895,
+   "nc_linked_abs_effect_sd": null,
+   "nc_unlinked_abs_effect_sd": 0.18648741133883895,
+   "selectivity_index": 0.858721310450952
+  },
+  "ccpfn": {
+   "rmse": 1.4320560412270946,
+   "mae": 1.1052557064241835,
+   "r2": 0.38609066447809426,
+   "seconds": 2.07,
+   "rss_gb": 2.065948486328125,
+   "gpu_gb": 0.0437164306640625,
+   "probes": {
+    "mut_TP53": {
+     "kind": "causal",
+     "sign": 1,
+     "n_rows": 150,
+     "flat_frac": 0.0,
+     "nonflat": 1.0,
+     "effect_sd": 0.9850158869163993,
+     "abs_effect_sd": 0.9850158869163993,
+     "pdp": [
+      0.0,
+      1.7442107089360555
+     ],
+     "sign_agreement": 1.0,
+     "sign_agreement_all": 1.0,
+     "mono_row_viol": 0.0,
+     "mono_step_viol": 0.0,
+     "mono_worst_step": -1.1967458724975586,
+     "mono_ok": 1.0,
+     "mono_excursion_sd": 0.0,
+     "mono_max_reversal_sd": 0.0,
+     "mono_tv_ratio": 0.0,
+     "pdp_mono_viol": 0.0,
+     "pdp_excursion_sd": 0.0,
+     "pdp_masking_gap": 0.0,
+     "overlap": {
+      "overlap_in_sign": 1.0,
+      "overlap_out_sign": 1.0,
+      "overlap_in_mono_viol": 0.0,
+      "overlap_out_mono_viol": 0.0,
+      "overlap_sign_drop": 0.0,
+      "overlap_dist_in": 0.0,
+      "overlap_dist_out": 0.2005295642561496
+     }
+    },
+    "mut_KRAS": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.02,
+     "nonflat": 0.98,
+     "effect_sd": 0.15354188482254882,
+     "abs_effect_sd": 0.15354188482254882,
+     "pdp": [
+      0.0,
+      0.27188333034515383
+     ]
+    },
+    "mut_PIK3CA": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.08666666666666667,
+     "nonflat": 0.9133333333333333,
+     "effect_sd": -0.01190378528729996,
+     "abs_effect_sd": 0.0705825678602082,
+     "pdp": [
+      0.0,
+      -0.021078553199768067
+     ]
+    },
+    "mut_APC": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.02,
+     "nonflat": 0.98,
+     "effect_sd": 0.032068837574555455,
+     "abs_effect_sd": 0.07804530471747911,
+     "pdp": [
+      0.0,
+      0.056785693168640135
+     ]
+    },
+    "mut_PTEN": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.0,
+     "nonflat": 1.0,
+     "effect_sd": -0.13282050663546027,
+     "abs_effect_sd": 0.13282050663546027,
+     "pdp": [
+      0.0,
+      -0.23519107977549236
+     ]
+    }
+   },
+   "causal_sign_agreement": 1.0,
+   "causal_sign_agreement_conditional": 1.0,
+   "causal_flat_frac": 0.0,
+   "causal_mono_row_viol": 0.0,
+   "causal_mono_excursion_sd": 0.0,
+   "causal_mono_tv_ratio": 0.0,
+   "causal_pdp_mono_viol": 0.0,
+   "causal_pdp_masking_gap": 0.0,
+   "causal_abs_effect_sd": 0.9850158869163993,
+   "control_abs_effect_sd": 0.1087475660089241,
+   "nc_linked_abs_effect_sd": null,
+   "nc_unlinked_abs_effect_sd": 0.1087475660089241,
+   "selectivity_index": 0.9005748768455615
+  },
+  "dowhy_gcm": {
+   "rmse": 1.4379714186895243,
+   "mae": 1.1054458912456886,
+   "r2": 0.38100845309598885,
+   "seconds": 0.23,
+   "rss_gb": 0.3861083984375,
+   "gpu_gb": 0.0,
+   "probes": {
+    "mut_TP53": {
+     "kind": "causal",
+     "sign": 1,
+     "n_rows": 150,
+     "flat_frac": 0.0,
+     "nonflat": 1.0,
+     "effect_sd": 1.1530621208350906,
+     "abs_effect_sd": 1.1530621208350906,
+     "pdp": [
+      0.0,
+      2.041777524548476
+     ],
+     "sign_agreement": 1.0,
+     "sign_agreement_all": 1.0,
+     "mono_row_viol": 0.0,
+     "mono_step_viol": 0.0,
+     "mono_worst_step": -1.2891149128556876,
+     "mono_ok": 1.0,
+     "mono_excursion_sd": 0.0,
+     "mono_max_reversal_sd": 0.0,
+     "mono_tv_ratio": 0.0,
+     "pdp_mono_viol": 0.0,
+     "pdp_excursion_sd": 0.0,
+     "pdp_masking_gap": 0.0,
+     "overlap": {
+      "overlap_in_sign": 1.0,
+      "overlap_out_sign": 1.0,
+      "overlap_in_mono_viol": 0.0,
+      "overlap_out_mono_viol": 0.0,
+      "overlap_sign_drop": 0.0,
+      "overlap_dist_in": 0.0,
+      "overlap_dist_out": 0.2005295642561496
+     }
+    },
+    "mut_KRAS": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 1.0,
+     "nonflat": 0.0,
+     "effect_sd": 0.0,
+     "abs_effect_sd": 0.0,
+     "pdp": [
+      0.0,
+      0.0
+     ]
+    },
+    "mut_PIK3CA": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 1.0,
+     "nonflat": 0.0,
+     "effect_sd": 0.0,
+     "abs_effect_sd": 0.0,
+     "pdp": [
+      0.0,
+      0.0
+     ]
+    },
+    "mut_APC": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 1.0,
+     "nonflat": 0.0,
+     "effect_sd": 0.0,
+     "abs_effect_sd": 0.0,
+     "pdp": [
+      0.0,
+      0.0
+     ]
+    },
+    "mut_PTEN": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 1.0,
+     "nonflat": 0.0,
+     "effect_sd": 0.0,
+     "abs_effect_sd": 0.0,
+     "pdp": [
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "causal_sign_agreement": 1.0,
+   "causal_sign_agreement_conditional": 1.0,
+   "causal_flat_frac": 0.0,
+   "causal_mono_row_viol": 0.0,
+   "causal_mono_excursion_sd": 0.0,
+   "causal_mono_tv_ratio": 0.0,
+   "causal_pdp_mono_viol": 0.0,
+   "causal_pdp_masking_gap": 0.0,
+   "causal_abs_effect_sd": 1.1530621208350906,
+   "control_abs_effect_sd": 0.0,
+   "nc_linked_abs_effect_sd": null,
+   "nc_unlinked_abs_effect_sd": 0.0,
+   "selectivity_index": 1.0
+  },
+  "econml_dml": {
+   "rmse": 1.4684690136610337,
+   "mae": 1.1155383466362254,
+   "r2": 0.3544739335084037,
+   "seconds": 9.42,
+   "rss_gb": 0.3861083984375,
+   "gpu_gb": 0.0,
+   "probes": {
+    "mut_TP53": {
+     "kind": "causal",
+     "sign": 1,
+     "n_rows": 150,
+     "flat_frac": 0.0,
+     "nonflat": 1.0,
+     "effect_sd": 1.1047953790557687,
+     "abs_effect_sd": 1.1047953790557687,
+     "pdp": [
+      0.0,
+      1.9563094940170147
+     ],
+     "sign_agreement": 1.0,
+     "sign_agreement_all": 1.0,
+     "mono_row_viol": 0.0,
+     "mono_step_viol": 0.0,
+     "mono_worst_step": -0.35137477487771385,
+     "mono_ok": 1.0,
+     "mono_excursion_sd": 0.0,
+     "mono_max_reversal_sd": 0.0,
+     "mono_tv_ratio": 0.0,
+     "pdp_mono_viol": 0.0,
+     "pdp_excursion_sd": 0.0,
+     "pdp_masking_gap": 0.0,
+     "overlap": {
+      "overlap_in_sign": 1.0,
+      "overlap_out_sign": 1.0,
+      "overlap_in_mono_viol": 0.0,
+      "overlap_out_mono_viol": 0.0,
+      "overlap_sign_drop": 0.0,
+      "overlap_dist_in": 0.0,
+      "overlap_dist_out": 0.2005295642561496
+     }
+    },
+    "mut_KRAS": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.0,
+     "nonflat": 1.0,
+     "effect_sd": 0.3062130062530314,
+     "abs_effect_sd": 0.4897687370529992,
+     "pdp": [
+      0.0,
+      0.5422247618706386
+     ]
+    },
+    "mut_PIK3CA": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.18,
+     "nonflat": 0.82,
+     "effect_sd": 0.14295120722455157,
+     "abs_effect_sd": 0.40594209856169855,
+     "pdp": [
+      0.0,
+      0.25312995435733704
+     ]
+    },
+    "mut_APC": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.06,
+     "nonflat": 0.94,
+     "effect_sd": -0.5711010089648232,
+     "abs_effect_sd": 0.8060003971717531,
+     "pdp": [
+      0.0,
+      -1.011273532692955
+     ]
+    },
+    "mut_PTEN": {
+     "kind": "nc_unlinked",
+     "sign": 0,
+     "n_rows": 150,
+     "flat_frac": 0.0,
+     "nonflat": 1.0,
+     "effect_sd": -0.1468110582795297,
+     "abs_effect_sd": 0.35379302861782974,
+     "pdp": [
+      0.0,
+      -0.2599647614243245
+     ]
+    }
+   },
+   "causal_sign_agreement": 1.0,
+   "causal_sign_agreement_conditional": 1.0,
+   "causal_flat_frac": 0.0,
+   "causal_mono_row_viol": 0.0,
+   "causal_mono_excursion_sd": 0.0,
+   "causal_mono_tv_ratio": 0.0,
+   "causal_pdp_mono_viol": 0.0,
+   "causal_pdp_masking_gap": 0.0,
+   "causal_abs_effect_sd": 1.1047953790557687,
+   "control_abs_effect_sd": 0.5138760653510702,
+   "nc_linked_abs_effect_sd": null,
+   "nc_unlinked_abs_effect_sd": 0.5138760653510702,
+   "selectivity_index": 0.6825321981636738
   }
  }
 }

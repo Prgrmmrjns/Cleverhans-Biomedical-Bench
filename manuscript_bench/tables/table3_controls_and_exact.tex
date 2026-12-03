@@ -1,32 +1,32 @@
 \begin{table}[t]
 \centering
-\caption{Negative-control selectivity across the 6 control-equipped families (21 tasks) and exact analytical fidelity on Tier 1 CKD-EPI 2021 eGFR (3-seed macro-means).}
+\caption{Negative-control selectivity across the 6 control-equipped families (21 tasks) and exact analytical fidelity on Tier~1 CKD-EPI 2021 eGFR (mL/min/1.73\,m$^2$, 3-seed macro-means).}
 \label{tab:controls_exact}
 \scriptsize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}llcccccccc@{}}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}lcccccc|cccc@{}}
 \toprule
-\multicolumn{10}{@{}l}{\textbf{Panel A: Negative-Control Leakage \& Selectivity Index (Family Macro-Means)}} \\
-Metric & Scope & Linear & Ridge & RF & XGBoost & CatBoost & TabPFN-v3 & TabICLv2 & TabDPT \\
+ & \multicolumn{6}{c|}{\textbf{Negative-Control Selectivity \& Leakage}} & \multicolumn{4}{c}{\textbf{Tier 1 Exact CKD-EPI 2021}} \\
+Model & Sel ($\uparrow$) & Link SD & Unl SD & CN Sel & Prot Sel & eQTL Sel & ICE ($\downarrow$) & F / M ($\downarrow$) & PDP ($\downarrow$) & $r$ ($\uparrow$) \\
 \midrule
-Selectivity ($\uparrow$) & 6 fam (21) & 0.901 & 0.869 & 0.858 & 0.870 & 0.828 & \textbf{0.916} & 0.901 & 0.893 \\
-$|$Causal$|$ SD & 6 fam (21) & 9.360 & 2.497 & 2.096 & 2.382 & 1.835 & 2.276 & 2.073 & 2.116 \\
-Linked Ctrl SD ($\downarrow$) & 4 fam (10) & 9.907 & 0.533 & 0.283 & 0.283 & 0.239 & \textbf{0.174} & 0.192 & 0.215 \\
-Unlinked Ctrl SD ($\downarrow$) & 5 fam (19) & 0.126 & 0.115 & 0.209 & 0.306 & 0.240 & 0.090 & \textbf{0.072} & 0.096 \\
+Linear & 0.901 & 9.91 & 0.126 & 0.776$^\dagger$ & 0.923 & 0.976 & 24.54 & 26.42 / 22.46 & 23.57 & 0.98486 \\
+Ridge & 0.869 & 0.533 & 0.115 & 0.656 & 0.925 & 0.977 & 26.78 & 28.64 / 24.72 & 25.90 & 0.98486 \\
+Random Forest & 0.858 & 0.283 & 0.209 & 0.711 & 0.925 & 0.917 & 7.05 & 4.45 / 8.94 & 5.85 & 0.99818 \\
+EBM & 0.873 & 0.261 & 0.121 & 0.691 & 0.885 & 0.968 & 1.86 & 1.50 / 2.13 & 0.74 & 0.99986 \\
+XGBoost & 0.870 & 0.283 & 0.306 & 0.755 & 0.918 & 0.858 & 5.68 & 4.56 / 6.61 & 4.18 & 0.99741 \\
+XGB-Mono & 0.893 & 0.409 & 0.309 & 0.848 & 0.923 & 0.874 & 6.12 & 4.78 / 7.23 & 3.88 & 0.99840 \\
+LightGBM & 0.902 & 0.266 & 0.179 & 0.819 & 0.904 & 0.948 & 5.87 & 4.31 / 7.10 & 3.83 & 0.99630 \\
+CatBoost & 0.828 & 0.239 & 0.240 & 0.621 & 0.881 & 0.884 & 5.75 & 5.27 / 6.19 & 3.86 & 0.99836 \\
+TabM & 0.872 & 0.117 & 0.117 & 0.656 & 0.929 & 0.962 & 4.72 & 3.46 / 5.72 & 3.75 & 0.99693 \\
+DoWhy GCM & \textbf{1.000} & \textbf{0.000} & \textbf{0.000} & 1.000 & 1.000 & 1.000 & 5.19 & 3.75 / 6.32 & 2.99 & 0.99826 \\
+EconML DML & 0.798 & 1.55 & 0.361 & 0.567 & 0.777 & 0.905 & 11.68 & 12.13 / 11.20 & 6.63 & 0.98486 \\
 \midrule
-Sel. (Amplicon CN) & 6 genes & 0.776$^\dagger$ & 0.656 & 0.711 & 0.755 & 0.621 & \textbf{0.773} & 0.711 & 0.695 \\
-Sel. (mRNA$\rightarrow$Prot) & 2 genes & 0.923 & 0.925 & 0.925 & 0.918 & 0.881 & \textbf{0.963} & 0.942 & 0.960 \\
-Sel. (cis-eQTL) & 8 genes & 0.976 & 0.977 & 0.917 & 0.858 & 0.884 & \textbf{0.996} & 0.994 & 0.986 \\
-\midrule
-\multicolumn{10}{@{}l}{\textbf{Panel B: Tier 1 Exact Analytical CKD-EPI 2021 eGFR Fidelity (mL/min/1.73m$^2$)}} \\
-Metric & Split & Linear & Ridge & RF & XGBoost & CatBoost & TabPFN-v3 & TabICLv2 & TabDPT \\
-\midrule
-ICE RMSE ($\downarrow$) & All & 24.54 & 26.78 & 7.05 & 5.68 & 5.75 & \textbf{0.24} & 0.65 & 0.50 \\
-ICE RMSE (Female) & $\kappa{=}0.7$ & 26.42 & 28.64 & 4.45 & 4.56 & 5.27 & \textbf{0.15} & 0.28 & 0.21 \\
-ICE RMSE (Male) & $\kappa{=}0.9$ & 22.46 & 24.72 & 8.94 & 6.61 & 6.19 & \textbf{0.30} & 0.87 & 0.67 \\
-PDP RMSE ($\downarrow$) & Mean & 23.57 & 25.90 & 5.85 & 4.18 & 3.86 & \textbf{0.09} & 0.33 & 0.15 \\
-PDP Shape $r$ ($\uparrow$) & Mean & 0.98486 & 0.98486 & 0.99818 & 0.99741 & 0.99836 & \textbf{1.00000} & \textbf{1.00000} & \textbf{1.00000} \\
+TabPFN-v3 & \textbf{0.916} & 0.174 & 0.090 & 0.773 & 0.963 & 0.996 & 0.24 & 0.15 / 0.30 & \textbf{0.09} & 1.00000 \\
+TabPFN-4 & 0.891 & \textbf{0.070} & 0.073 & 0.688 & 0.955 & 0.997 & \textbf{0.18} & 0.10 / 0.23 & 0.10 & 1.00000 \\
+TabICLv2 & 0.901 & 0.192 & \textbf{0.072} & 0.711 & 0.942 & 0.994 & 0.65 & 0.28 / 0.87 & 0.33 & 1.00000 \\
+TabDPT & 0.893 & 0.215 & 0.096 & 0.695 & 0.960 & 0.986 & 0.50 & 0.21 / 0.67 & 0.15 & 1.00000 \\
+CCPFN & 0.870 & 0.196 & 0.108 & 0.631 & 0.947 & 0.974 & 1.06 & 0.87 / 1.23 & 0.44 & 0.99992 \\
 \botrule
 \end{tabular}
-\par\smallskip\noindent\scriptsize\raggedright $^\dagger$Under $r \approx 0.86$--$1.00$ amplicon collinearity, unregularized \texttt{Linear} regression suffers severe variance inflation (inverted sign and $151.06$\,SD causal swings on \texttt{ERBB2}); bold marks best selective performance among non-exploding models.
+\footnotetext{$^\dagger$Under $r \approx 0.86$--$1.00$ amplicon collinearity, unregularized \texttt{Linear} suffers extreme variance inflation ($9.91$\,SD linked leakage). \texttt{DoWhy GCM} achieves $1.000$ selectivity by omitting negative-control edges in its explicit DAG; bold also marks the best graph-free model.}
 \end{table}

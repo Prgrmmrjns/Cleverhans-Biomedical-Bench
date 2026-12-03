@@ -49,62 +49,102 @@ MAIN_MODELS = [
     "linear",
     "ridge",
     "rf",
+    "ebm",
     "xgboost",
+    "xgb_mono",
+    "lightgbm",
     "catboost",
+    "tabm",
+    "dowhy_gcm",
+    "econml_dml",
     "tabpfn3_local",
+    "tabpfn4_api",
     "tabicl",
     "tabdpt",
+    "ccpfn",
 ]
 ALL_MODELS = MAIN_MODELS + ["tabicl_ft"]
-FM_MODELS = ["tabpfn3_local", "tabicl", "tabdpt"]
+FM_MODELS = ["tabpfn3_local", "tabpfn4_api", "tabicl", "tabdpt", "ccpfn"]
 COMP_BASELINES = ["catboost", "xgboost", "ridge"]
 
 MODEL_LABELS = {
     "linear": "Linear",
     "ridge": "Ridge",
     "rf": "Random Forest",
+    "ebm": "EBM",
     "xgboost": "XGBoost",
+    "xgb_mono": "XGB-Mono",
+    "lightgbm": "LightGBM",
     "catboost": "CatBoost",
+    "tabm": "TabM",
+    "dowhy_gcm": "DoWhy GCM",
+    "econml_dml": "EconML DML",
     "tabpfn3_local": "TabPFN-v3",
+    "tabpfn4_api": "TabPFN-4",
     "tabicl": "TabICLv2",
     "tabicl_ft": "TabICLv2-FT",
     "tabdpt": "TabDPT",
+    "ccpfn": "CCPFN",
 }
 
 MODEL_SHORT = {
     "linear": "Linear",
     "ridge": "Ridge",
     "rf": "RF",
-    "xgboost": "XGBoost",
-    "catboost": "CatBoost",
-    "tabpfn3_local": "TabPFN-v3",
-    "tabicl": "TabICLv2",
-    "tabicl_ft": "TabICLv2-FT",
+    "ebm": "EBM",
+    "xgboost": "XGB",
+    "xgb_mono": "XGB-M",
+    "lightgbm": "LGBM",
+    "catboost": "CatB",
+    "tabm": "TabM",
+    "dowhy_gcm": "DoWhy",
+    "econml_dml": "DML",
+    "tabpfn3_local": "PFN-v3",
+    "tabpfn4_api": "PFN-4",
+    "tabicl": "TabICL",
+    "tabicl_ft": "TabICL-FT",
     "tabdpt": "TabDPT",
+    "ccpfn": "CCPFN",
 }
 
-# Okabe-Ito colorblind-safe palette assigned consistently per model
+# Okabe-Ito + extended colorblind-safe palette assigned consistently per model
 MODEL_COLORS = {
     "linear": "#6C757D",        # neutral grey
     "ridge": "#2B2D42",         # dark charcoal
     "rf": "#E69F00",            # orange
+    "ebm": "#14B8A6",           # teal
     "xgboost": "#D55E00",       # vermilion
+    "xgb_mono": "#F43F5E",      # rose red
+    "lightgbm": "#84CC16",      # lime green
     "catboost": "#CC79A7",      # reddish purple
+    "tabm": "#A16207",          # warm ochre
+    "dowhy_gcm": "#06B6D4",     # cyan (explicit DAG SCM)
+    "econml_dml": "#EC4899",    # magenta (Double ML)
     "tabpfn3_local": "#0072B2", # blue
+    "tabpfn4_api": "#1D4ED8",   # royal blue
     "tabicl": "#009E73",        # bluish green
     "tabicl_ft": "#56B4E9",     # sky blue
     "tabdpt": "#8B5CF6",        # distinct violet
+    "ccpfn": "#0F172A",         # deep ink navy
 }
 
 MODEL_MARKERS = {
     "linear": "s",
     "ridge": "D",
     "rf": "^",
+    "ebm": "h",
     "xgboost": "v",
+    "xgb_mono": "<",
+    "lightgbm": ">",
     "catboost": "P",
+    "tabm": "p",
+    "dowhy_gcm": "8",
+    "econml_dml": (4, 1, 45),
     "tabpfn3_local": "o",
+    "tabpfn4_api": "H",
     "tabicl": "*",
     "tabdpt": "X",
+    "ccpfn": "d",
 }
 
 # 14 distinct biomedical task families in canonical Tier order
@@ -963,7 +1003,7 @@ def compute_pdp_masking_diagnostics(df_task_main: pd.DataFrame, df_probe: pd.Dat
         }
 
     # Overall across nonlinear models (RF, XGBoost, CatBoost, TabPFN-v3, TabICLv2, TabDPT)
-    nonlin = mp_probe[mp_probe["model"].isin(["rf", "xgboost", "catboost", "tabpfn3_local", "tabicl", "tabdpt"])]
+    nonlin = mp_probe[mp_probe["model"].isin([m for m in MAIN_MODELS if m not in ("linear", "ridge")])]
     nonlin_9 = nonlin[nonlin["n_grid"] >= 9]
     pdp0_nl = nonlin["pdp_mono_viol"] == 0.0
     pdp0_nl9 = nonlin_9["pdp_mono_viol"] == 0.0
@@ -1525,196 +1565,123 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
     lines1.extend([r"\botrule", r"\end{tabular}", r"\end{table}"])
     (TABLES_DIR / "table1_tasks.tex").write_text("\n".join(lines1) + "\n", encoding="utf-8")
 
-    # --- Table 2: Tier Macro-Means across 8 Main Models ---
-    lines2 = [
-        r"\begin{table}[t]",
-        r"\centering",
-        r"\caption{Tier macro-mean held-out $R^2$ and causal conformance across the 14 biomedical task families (3-seed mean; ICE monotonicity violation rate and wrong-way excursion evaluated on multi-point probes with $n_{\text{grid}} \ge 3$ across 13 families / 29 tasks, with all-family averages in parentheses whenever binary two-point probes differ in Tier~3, Tier~4, and Overall).}",
-        r"\label{tab:tier_summary}",
-        r"\scriptsize",
-        r"\setlength{\tabcolsep}{3.5pt}",
-        r"\begin{tabular}{@{}llcccccccc@{}}",
-        r"\toprule",
-        r"Tier & Metric & Linear & Ridge & RF & XGBoost & CatBoost & TabPFN-v3 & TabICLv2 & TabDPT \\",
-        r"\midrule",
-    ]
-
+    # --- Table 2: Model-by-Tier Summary (Portrait: 16 models as rows) ---
     tm_all = summary["tier_macro_means"]
     tm_mp = summary["tier_multipoint_macro_means"]
     ov_all = summary["overall_macro_means"]["all_14_families"]
     ov_mp = summary["overall_macro_means"]["multipoint_13_families"]
+    nl_models = [m for m in MAIN_MODELS if m not in ("linear", "ridge")]
 
-    for tier in [1, 2, 3, 4]:
-        tkey = f"tier_{tier}"
-        tlabel = f"T{tier}"
-        # R2 row
-        r2_vals = [tm_all[tkey][m]["r2_mean"] for m in MAIN_MODELS]
-        best_r2 = max(r2_vals)
-        r2_cells = [f"\\textbf{{{v:.3f}}}" if abs(v - best_r2) < 5e-4 else f"{v:.3f}" for v in r2_vals]
-        lines2.append(f"{tlabel} & $R^2$ ($\\uparrow$) & " + " & ".join(r2_cells) + r" \\")
+    best_ov_r2 = max(ov_all[m]["r2_mean"] for m in MAIN_MODELS)
+    best_ov_sign = max(ov_all[m]["causal_sign_agreement_mean"] for m in MAIN_MODELS)
+    best_ov_mv = min(ov_mp[m]["causal_mono_row_viol_mean"] for m in nl_models)
+    best_ov_ex = min(ov_mp[m]["causal_mono_excursion_sd_mean"] for m in nl_models)
+    best_t2_r2 = max(tm_all["tier_2"][m]["r2_mean"] for m in MAIN_MODELS)
+    best_t3_r2 = max(tm_all["tier_3"][m]["r2_mean"] for m in MAIN_MODELS)
+    best_t4_r2 = max(tm_all["tier_4"][m]["r2_mean"] for m in MAIN_MODELS)
+    best_t4_s = max(tm_all["tier_4"][m]["causal_sign_agreement_mean"] for m in MAIN_MODELS)
 
-        # Sign agreement row
-        s_vals = [tm_all[tkey][m]["causal_sign_agreement_mean"] for m in MAIN_MODELS]
-        best_s = max(s_vals)
-        s_cells = [f"\\textbf{{{v:.3f}}}" if abs(v - best_s) < 5e-4 else f"{v:.3f}" for v in s_vals]
-        lines2.append(f" & Sign Agr. ($\\uparrow$) & " + " & ".join(s_cells) + r" \\")
+    def _b(val: float, best: float, fmt: str = ".3f", allow: bool = True, tol: float = 5e-4) -> str:
+        s = f"{val:{fmt}}"
+        return f"\\textbf{{{s}}}" if (allow and abs(val - best) < tol) else s
 
-        # Mono viol row (multipoint, with all-family in parentheses if differs)
-        mv_mp_vals = [tm_mp[tkey][m]["causal_mono_row_viol_mean"] for m in MAIN_MODELS]
-        mv_all_vals = [tm_all[tkey][m]["causal_mono_row_viol_mean"] for m in MAIN_MODELS]
-        # Highlight lowest among nonlinear models (rf..tabdpt)
-        best_nl_mv = min(mv_mp_vals[2:])
-        mv_cells = []
-        for idx, (v_mp, v_a) in enumerate(zip(mv_mp_vals, mv_all_vals)):
-            s_v = f"\\textbf{{{v_mp:.3f}}}" if (idx >= 2 and abs(v_mp - best_nl_mv) < 5e-4) else f"{v_mp:.3f}"
-            if abs(v_mp - v_a) > 5e-4:
-                s_v += f" ({v_a:.3f})"
-            mv_cells.append(s_v)
-        lines2.append(f" & Mono Viol. ($\\downarrow$) & " + " & ".join(mv_cells) + r" \\")
-
-        # Excursion row
-        ex_mp_vals = [tm_mp[tkey][m]["causal_mono_excursion_sd_mean"] for m in MAIN_MODELS]
-        ex_all_vals = [tm_all[tkey][m]["causal_mono_excursion_sd_mean"] for m in MAIN_MODELS]
-        best_nl_ex = min(ex_mp_vals[2:])
-        ex_cells = []
-        for idx, (v_mp, v_a) in enumerate(zip(ex_mp_vals, ex_all_vals)):
-            s_v = f"\\textbf{{{v_mp:.3f}}}" if (idx >= 2 and abs(v_mp - best_nl_ex) < 5e-4) else f"{v_mp:.3f}"
-            if abs(v_mp - v_a) > 5e-4:
-                s_v += f" ({v_a:.2f})" if v_a >= 1.0 else f" ({v_a:.3f})"
-            ex_cells.append(s_v)
-        lines2.append(f" & Excursion SD ($\\downarrow$) & " + " & ".join(ex_cells) + r" \\")
-        lines2.append(r"\midrule")
-
-    # Overall macro-mean across all 14 (13) families
-    for m_label, key, fmt, higher, nl_only in [
-        ("$R^2$ ($\\uparrow$)", "r2_mean", ".3f", True, False),
-        ("Sign Agr. ($\\uparrow$)", "causal_sign_agreement_mean", ".3f", True, False),
-        ("Mono Viol.$^*$ ($\\downarrow$)", "causal_mono_row_viol_mean", ".3f", False, True),
-        ("Excursion SD$^*$ ($\\downarrow$)", "causal_mono_excursion_sd_mean", ".3f", False, True),
-    ]:
-        if "Mono" in m_label or "Excursion" in m_label:
-            vals = [ov_mp[m][key] for m in MAIN_MODELS]
-            vals_all = [ov_all[m][key] for m in MAIN_MODELS]
-            best = min(vals[2:]) if nl_only else min(vals)
-            cells = []
-            for idx, (v, va) in enumerate(zip(vals, vals_all)):
-                s_v = f"\\textbf{{{v:{fmt}}}}" if ((not nl_only or idx >= 2) and abs(v - best) < 5e-4) else f"{v:{fmt}}"
-                s_v += f" ({va:{'.2f' if va >= 1.0 else fmt}})"
-                cells.append(s_v)
-        else:
-            vals = [ov_all[m][key] for m in MAIN_MODELS]
-            best = max(vals) if higher else min(vals)
-            cells = [f"\\textbf{{{v:{fmt}}}}" if abs(v - best) < 5e-4 else f"{v:{fmt}}" for v in vals]
-        tag = "All" if "$R^2$" in m_label else ""
-        lines2.append(f"{tag} & {m_label} & " + " & ".join(cells) + r" \\")
+    lines2 = [
+        r"\begin{table}[t]",
+        r"\centering",
+        r"\caption{Cross-tier macro-mean held-out $R^2$ and ICE causal conformance across the 14 biomedical task families (3-seed means; 16 primary models). Multi-point monotonicity violation rate (MV$^*$) and wrong-way excursion SD (Exc$^*$) are averaged over the 13 multi-point families ($n_{\text{grid}}\ge 3$, 29 tasks).}",
+        r"\label{tab:tier_summary}",
+        r"\scriptsize",
+        r"\setlength{\tabcolsep}{3.2pt}",
+        r"\begin{tabular}{@{}lcccc|cc|cc|ccc@{}}",
+        r"\toprule",
+        r" & \multicolumn{4}{c|}{\textbf{Overall (14 / 13$^*$ fam.)}} & \multicolumn{2}{c|}{\textbf{Tier 2}} & \multicolumn{2}{c|}{\textbf{Tier 3}} & \multicolumn{3}{c}{\textbf{Tier 4 (Traps)}} \\",
+        r"Model & $R^2$ ($\uparrow$) & Sign ($\uparrow$) & MV$^*$ ($\downarrow$) & Exc$^*$ ($\downarrow$) & $R^2$ & MV & $R^2$ & MV & $R^2$ & Sign & MV \\",
+        r"\midrule",
+    ]
+    for m in MAIN_MODELS:
+        is_nl = m in nl_models
+        if m == "tabpfn3_local":
+            lines2.append(r"\midrule")
+        r2_o = _b(ov_all[m]["r2_mean"], best_ov_r2)
+        sg_o = _b(ov_all[m]["causal_sign_agreement_mean"], best_ov_sign)
+        mv_o = _b(ov_mp[m]["causal_mono_row_viol_mean"], best_ov_mv, allow=is_nl)
+        ex_v = ov_mp[m]["causal_mono_excursion_sd_mean"]
+        ex_o = f"{ex_v:.2f}" if ex_v >= 1.0 else _b(ex_v, best_ov_ex, allow=is_nl)
+        t2_r2 = _b(tm_all["tier_2"][m]["r2_mean"], best_t2_r2)
+        t2_mv = f"{tm_mp['tier_2'][m]['causal_mono_row_viol_mean']:.3f}"
+        t3_r2 = _b(tm_all["tier_3"][m]["r2_mean"], best_t3_r2)
+        t3_mv = f"{tm_mp['tier_3'][m]['causal_mono_row_viol_mean']:.3f}"
+        t4_r2 = _b(tm_all["tier_4"][m]["r2_mean"], best_t4_r2)
+        t4_s = _b(tm_all["tier_4"][m]["causal_sign_agreement_mean"], best_t4_s)
+        t4_mv = f"{tm_mp['tier_4'][m]['causal_mono_row_viol_mean']:.3f}"
+        lines2.append(
+            f"{MODEL_LABELS[m]} & {r2_o} & {sg_o} & {mv_o} & {ex_o} & "
+            f"{t2_r2} & {t2_mv} & {t3_r2} & {t3_mv} & {t4_r2} & {t4_s} & {t4_mv} \\\\"
+        )
 
     lines2.extend([
         r"\botrule",
         r"\end{tabular}",
-        r"\footnotetext{Bold marks the best value per row (for Mono Viol.\ and Excursion SD, best among nonlinear models). $^*$Overall Mono Viol.\ and Excursion SD report the 13 multi-point families ($n_{\text{grid}}\ge 3$, 29 tasks) first, followed in parentheses by all 14 families (including binary two-point probes).}",
+        r"\footnotetext{Top block: non-FM baselines, deep tabular (\texttt{TabM}), and explicit causal frameworks (\texttt{DoWhy GCM}, \texttt{EconML DML}); bottom block: foundation models. Bold marks the best value per column (for MV$^*$ and Exc$^*$, best among nonlinear models). Tier~1 exact metrics are reported in Table~\ref{tab:controls_exact}.}",
         r"\end{table}",
     ])
     (TABLES_DIR / "table2_tier_summary.tex").write_text("\n".join(lines2) + "\n", encoding="utf-8")
 
-    # --- Table 3: Negative-Control Selectivity & Tier 1 Exact CKD-EPI Fidelity ---
+    # --- Table 3: Negative-Control Selectivity & Tier 1 Exact CKD-EPI Fidelity (Portrait: 16 models as rows) ---
     nc = summary["negative_controls_and_multicollinearity"]
     t1x = summary["tier1_exact_ckdepi"]
+    best_sel_ng = max(nc["overall_by_model"][m]["family_macro_selectivity_index"] for m in MAIN_MODELS if m != "dowhy_gcm")
+    best_lnk = min(nc["overall_by_model"][m]["family_macro_nc_linked_abs_sd"] for m in MAIN_MODELS if m != "dowhy_gcm")
+    best_unl = min(nc["overall_by_model"][m]["family_macro_nc_unlinked_abs_sd"] for m in MAIN_MODELS if m != "dowhy_gcm")
+    best_t1_all = min(t1x[m]["exact_ice_rmse_mean"] for m in MAIN_MODELS)
+    best_t1_pdp = min(t1x[m]["exact_pdp_rmse_mean"] for m in MAIN_MODELS)
+
     lines3 = [
         r"\begin{table}[t]",
         r"\centering",
-        r"\caption{Negative-control selectivity across the 6 control-equipped families (21 tasks) and exact analytical fidelity on Tier 1 CKD-EPI 2021 eGFR (3-seed macro-means).}",
+        r"\caption{Negative-control selectivity across the 6 control-equipped families (21 tasks) and exact analytical fidelity on Tier~1 CKD-EPI 2021 eGFR (mL/min/1.73\,m$^2$, 3-seed macro-means).}",
         r"\label{tab:controls_exact}",
         r"\scriptsize",
-        r"\setlength{\tabcolsep}{3.5pt}",
-        r"\begin{tabular}{@{}llcccccccc@{}}",
+        r"\setlength{\tabcolsep}{3.0pt}",
+        r"\begin{tabular}{@{}lcccccc|cccc@{}}",
         r"\toprule",
-        r"\multicolumn{10}{@{}l}{\textbf{Panel A: Negative-Control Leakage \& Selectivity Index (Family Macro-Means)}} \\",
-        r"Metric & Scope & Linear & Ridge & RF & XGBoost & CatBoost & TabPFN-v3 & TabICLv2 & TabDPT \\",
+        r" & \multicolumn{6}{c|}{\textbf{Negative-Control Selectivity \& Leakage}} & \multicolumn{4}{c}{\textbf{Tier 1 Exact CKD-EPI 2021}} \\",
+        r"Model & Sel ($\uparrow$) & Link SD & Unl SD & CN Sel & Prot Sel & eQTL Sel & ICE ($\downarrow$) & F / M ($\downarrow$) & PDP ($\downarrow$) & $r$ ($\uparrow$) \\",
         r"\midrule",
     ]
-    for label, metric, scope, fmt, higher in [
-        ("Selectivity ($\\uparrow$)", "selectivity_index", "6 fam (21)", ".3f", True),
-        ("$|$Causal$|$ SD", "causal_abs_effect_sd", "6 fam (21)", ".3f", True),
-        ("Linked Ctrl SD ($\\downarrow$)", "nc_linked_abs_effect_sd", "4 fam (10)", ".3f", False),
-        ("Unlinked Ctrl SD ($\\downarrow$)", "nc_unlinked_abs_effect_sd", "5 fam (19)", ".3f", False),
-    ]:
-        key_map = {
-            "selectivity_index": "family_macro_selectivity_index",
-            "causal_abs_effect_sd": "family_macro_causal_abs_sd",
-            "nc_linked_abs_effect_sd": "family_macro_nc_linked_abs_sd",
-            "nc_unlinked_abs_effect_sd": "family_macro_nc_unlinked_abs_sd",
-        }
-        vals = [nc["overall_by_model"][m][key_map[metric]] for m in MAIN_MODELS]
-        best = max(vals) if higher else min(vals)
-        cells = []
-        for v in vals:
-            s_v = f"{v:.2f}" if v >= 10 else f"{v:{fmt}}"
-            if abs(v - best) < 5e-4 and metric != "causal_abs_effect_sd":
-                s_v = f"\\textbf{{{s_v}}}"
-            cells.append(s_v)
-        lines3.append(f"{label} & {scope} & " + " & ".join(cells) + r" \\")
-
-    lines3.extend([
-        r"\midrule",
-        r"Sel. (Amplicon CN) & 6 genes & " + " & ".join(
-            f"\\textbf{{{nc['by_family']['omics_cn_mrna'][m]['selectivity_index']:.3f}}}"
-            if m == "tabpfn3_local" else (
-                f"{nc['by_family']['omics_cn_mrna'][m]['selectivity_index']:.3f}$^\\dagger$"
-                if m == "linear" else f"{nc['by_family']['omics_cn_mrna'][m]['selectivity_index']:.3f}"
-            )
-            for m in MAIN_MODELS
-        ) + r" \\",
-        r"Sel. (mRNA$\rightarrow$Prot) & 2 genes & " + " & ".join(
-            f"\\textbf{{{nc['by_family']['omics_mrna_protein'][m]['selectivity_index']:.3f}}}"
-            if m == "tabpfn3_local" else f"{nc['by_family']['omics_mrna_protein'][m]['selectivity_index']:.3f}"
-            for m in MAIN_MODELS
-        ) + r" \\",
-        r"Sel. (cis-eQTL) & 8 genes & " + " & ".join(
-            f"\\textbf{{{nc['by_family']['cis_eqtl'][m]['selectivity_index']:.3f}}}"
-            if m == "tabpfn3_local" else f"{nc['by_family']['cis_eqtl'][m]['selectivity_index']:.3f}"
-            for m in MAIN_MODELS
-        ) + r" \\",
-        r"\midrule",
-        r"\multicolumn{10}{@{}l}{\textbf{Panel B: Tier 1 Exact Analytical CKD-EPI 2021 eGFR Fidelity (mL/min/1.73m$^2$)}} \\",
-        r"Metric & Split & Linear & Ridge & RF & XGBoost & CatBoost & TabPFN-v3 & TabICLv2 & TabDPT \\",
-        r"\midrule",
-    ])
-    for label, split_lbl, key, fmt, is_min in [
-        ("ICE RMSE ($\\downarrow$)", "All", "exact_ice_rmse_mean", ".2f", True),
-        ("ICE RMSE (Female)", "$\\kappa{=}0.7$", "ice_rmse_female_mean", ".2f", True),
-        ("ICE RMSE (Male)", "$\\kappa{=}0.9$", "ice_rmse_male_mean", ".2f", True),
-        ("PDP RMSE ($\\downarrow$)", "Mean", "exact_pdp_rmse_mean", ".2f", True),
-        ("PDP Shape $r$ ($\\uparrow$)", "Mean", "exact_pdp_shape_corr_mean", ".5f", False),
-    ]:
-        vals = [t1x[m][key] for m in MAIN_MODELS]
-        best = min(vals) if is_min else max(vals)
-        cells = [
-            f"\\textbf{{{v:{fmt}}}}" if abs(v - best) < (1e-5 if fmt == ".5f" else 5e-3) else f"{v:{fmt}}"
-            for v in vals
-        ]
-        lines3.append(f"{label} & {split_lbl} & " + " & ".join(cells) + r" \\")
+    for m in MAIN_MODELS:
+        if m == "tabpfn3_local":
+            lines3.append(r"\midrule")
+        o = nc["overall_by_model"][m]
+        sel_s = f"\\textbf{{{o['family_macro_selectivity_index']:.3f}}}" if (m == "dowhy_gcm" or abs(o["family_macro_selectivity_index"] - best_sel_ng) < 5e-4) else f"{o['family_macro_selectivity_index']:.3f}"
+        lv = o["family_macro_nc_linked_abs_sd"]
+        lnk_s = f"{lv:.2f}" if lv >= 1.0 else (_b(lv, best_lnk) if m != "dowhy_gcm" else f"\\textbf{{{lv:.3f}}}")
+        uv = o["family_macro_nc_unlinked_abs_sd"]
+        unl_s = _b(uv, best_unl) if m != "dowhy_gcm" else f"\\textbf{{{uv:.3f}}}"
+        cn_s = f"{nc['by_family']['omics_cn_mrna'][m]['selectivity_index']:.3f}" + ("$^\\dagger$" if m == "linear" else "")
+        pr_s = f"{nc['by_family']['omics_mrna_protein'][m]['selectivity_index']:.3f}"
+        eq_s = f"{nc['by_family']['cis_eqtl'][m]['selectivity_index']:.3f}"
+        t1_ice = _b(t1x[m]["exact_ice_rmse_mean"], best_t1_all, fmt=".2f", tol=5e-3)
+        t1_fm = f"{t1x[m]['ice_rmse_female_mean']:.2f} / {t1x[m]['ice_rmse_male_mean']:.2f}"
+        t1_pdp = _b(t1x[m]["exact_pdp_rmse_mean"], best_t1_pdp, fmt=".2f", tol=5e-3)
+        t1_r = f"{t1x[m]['exact_pdp_shape_corr_mean']:.5f}"
+        lines3.append(
+            f"{MODEL_LABELS[m]} & {sel_s} & {lnk_s} & {unl_s} & {cn_s} & {pr_s} & {eq_s} & "
+            f"{t1_ice} & {t1_fm} & {t1_pdp} & {t1_r} \\\\"
+        )
 
     lines3.extend([
         r"\botrule",
         r"\end{tabular}",
-        r"\par\smallskip\noindent\scriptsize\raggedright $^\dagger$Under $r \approx 0.86$--$1.00$ amplicon collinearity, unregularized \texttt{Linear} regression suffers severe variance inflation (inverted sign and $151.06$\,SD causal swings on \texttt{ERBB2}); bold marks best selective performance among non-exploding models.",
+        r"\footnotetext{$^\dagger$Under $r \approx 0.86$--$1.00$ amplicon collinearity, unregularized \texttt{Linear} suffers extreme variance inflation ($9.91$\,SD linked leakage). \texttt{DoWhy GCM} achieves $1.000$ selectivity by omitting negative-control edges in its explicit DAG; bold also marks the best graph-free model.}",
         r"\end{table}",
     ])
     (TABLES_DIR / "table3_controls_and_exact.tex").write_text("\n".join(lines3) + "\n", encoding="utf-8")
 
-    # --- Supplementary Table: All 32 Individual Tasks ---
-    lines_s = [
-        r"\begin{table*}[p]",
-        r"\centering",
-        r"\caption{Per-task 3-seed mean held-out $R^2$, causal sign agreement (Sign), and ICE monotonicity violation rate (MV) across all 32 tasks. Binary probes ($n_{\text{grid}}=2$) are marked with $^\dagger$.}",
-        r"\label{tab:supp_all_tasks}",
-        r"\tiny",
-        r"\setlength{\tabcolsep}{2.2pt}",
-        r"\begin{tabular}{@{}llcccccccc@{}}",
-        r"\toprule",
-        r"Tier / Task & Metric & Linear & Ridge & RF & XGBoost & CatBoost & TabPFN-v3 & TabICLv2 & TabDPT \\",
-        r"\midrule",
-    ]
+    # --- Supplementary Tables (Portrait): Split cleanly into A1a (R2) and A1b (Sign / MV) ---
+    n_m = len(MAIN_MODELS)
+    col_spec_s = "@{}l" + ("c" * n_m) + "@{}"
+    hdr_models = " & ".join(MODEL_SHORT[m] for m in MAIN_MODELS)
     ordered_tasks = sorted(
         inv["tasks"],
         key=lambda t: (
@@ -1727,16 +1694,49 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
     def _f2(v: float) -> str:
         s = f"{v:.2f}"
         return "0.00" if s == "-0.00" else s
+
+    lines_s = [
+        r"\begin{table}[t]",
+        r"\centering",
+        r"\caption{Per-task 3-seed mean held-out $R^2$ across all 32 tasks and 16 primary models. Binary probes ($n_{\text{grid}}=2$) are marked with $^\dagger$.}",
+        r"\label{tab:supp_all_tasks}",
+        r"\tiny",
+        r"\setlength{\tabcolsep}{2.0pt}",
+        f"\\begin{{tabular}}{{{col_spec_s}}}",
+        r"\toprule",
+        f"Tier / Task & {hdr_models} \\\\",
+        r"\midrule",
+    ]
     for tmeta in ordered_tasks:
         tname = tmeta["name"]
         info = pt[tname]
         dag = "" if info["is_multipoint"] else "$^\\dagger$"
         tdisp = f"T{info['tier']} \\texttt{{{_tex_esc(tname)}}}{dag}"
         r2s = [_f2(info['models'][m]['r2_mean']) for m in MAIN_MODELS]
+        lines_s.append(f"{tdisp} & " + " & ".join(r2s) + r" \\")
+    lines_s.extend([r"\botrule", r"\end{tabular}", r"\end{table}", ""])
+
+    lines_s.extend([
+        r"\begin{table}[t]",
+        r"\centering",
+        r"\caption{Per-task 3-seed mean causal sign agreement / ICE monotonicity violation rate (Sign/MV) across all 32 tasks and 16 primary models.}",
+        r"\label{tab:supp_all_tasks_conf}",
+        r"\tiny",
+        r"\setlength{\tabcolsep}{1.6pt}",
+        f"\\begin{{tabular}}{{{col_spec_s}}}",
+        r"\toprule",
+        f"Tier / Task & {hdr_models} \\\\",
+        r"\midrule",
+    ])
+    for tmeta in ordered_tasks:
+        tname = tmeta["name"]
+        info = pt[tname]
+        dag = "" if info["is_multipoint"] else "$^\\dagger$"
+        tdisp = f"T{info['tier']} \\texttt{{{_tex_esc(tname)}}}{dag}"
         signs = [_f2(info['models'][m]['causal_sign_agreement_mean']) for m in MAIN_MODELS]
         mvs = [_f2(info['models'][m]['causal_mono_row_viol_mean']) for m in MAIN_MODELS]
-        lines_s.append(f"{tdisp} & $R^2$ / Sign / MV & " + " & ".join(f"{a} / {b} / {c}" for a, b, c in zip(r2s, signs, mvs)) + r" \\")
-    lines_s.extend([r"\botrule", r"\end{tabular}", r"\end{table*}"])
+        lines_s.append(f"{tdisp} & " + " & ".join(f"{a}/{b}" for a, b in zip(signs, mvs)) + r" \\")
+    lines_s.extend([r"\botrule", r"\end{tabular}", r"\end{table}"])
     (TABLES_DIR / "supp_all_tasks.tex").write_text("\n".join(lines_s) + "\n", encoding="utf-8")
 
 
@@ -1958,8 +1958,8 @@ def plot_fig2(summary: dict[str, Any]) -> None:
             mat_mv[i, j] = md["causal_mono_row_viol_mean"]
             mat_exc[i, j] = md["causal_mono_excursion_sd_mean"]
 
-    fig = plt.figure(figsize=(16.0, 8.2))
-    gs = gridspec.GridSpec(1, 4, figure=fig, wspace=0.12)
+    fig = plt.figure(figsize=(21.5, 8.2))
+    gs = gridspec.GridSpec(1, 4, figure=fig, wspace=0.10)
     axes = [fig.add_subplot(gs[0, k]) for k in range(4)]
 
     # Custom colormaps / bounds for clear visual encoding
@@ -1975,14 +1975,15 @@ def plot_fig2(summary: dict[str, Any]) -> None:
         if tiers[i] != tiers[i - 1]:
             tier_dividers.append(i - 0.5)
 
+    n_base = sum(1 for m in models if m not in FM_MODELS)
     for p_idx, (title, disp_mat, cmap, vmin, vmax, fmt) in enumerate(panels):
         ax = axes[p_idx]
         raw_mat = [mat_r2, mat_sign, mat_mv, mat_exc][p_idx]
         im = ax.imshow(disp_mat, cmap=cmap, vmin=vmin, vmax=vmax, aspect="auto")
 
-        # Divider between Baselines (5) and Local FMs (3)
-        ax.axvline(4.5, color="#FFFFFF", lw=2.2, zorder=4)
-        ax.axvline(4.5, color="#222222", lw=0.9, ls="--", zorder=5)
+        # Divider between Baselines/Deep Tabular and Foundation Models
+        ax.axvline(n_base - 0.5, color="#FFFFFF", lw=2.2, zorder=4)
+        ax.axvline(n_base - 0.5, color="#222222", lw=0.9, ls="--", zorder=5)
         for ydiv in tier_dividers:
             ax.axhline(ydiv, color="#FFFFFF", lw=2.2, zorder=4)
             ax.axhline(ydiv, color="#222222", lw=0.8, zorder=5)
@@ -2003,14 +2004,14 @@ def plot_fig2(summary: dict[str, Any]) -> None:
                     s_txt = f"{val:{fmt}}*"
                 else:
                     s_txt = f"{val:{fmt}}"
-                ax.text(j, i, s_txt, ha="center", va="center", color=txt_col, fontsize=7.6,
+                ax.text(j, i, s_txt, ha="center", va="center", color=txt_col, fontsize=6.0,
                         fontweight="bold" if (p_idx == 3 and val >= 1.0) else "normal")
 
         ax.set_xticks(range(len(models)))
-        ax.set_xticklabels([MODEL_SHORT[m] for m in models], rotation=35, ha="right", fontsize=8.4)
-        ax.set_title(title, fontsize=10.0, pad=24)
-        ax.text(2.0, -0.82, "Baselines", ha="center", va="bottom", fontsize=7.8, color="#444444", fontweight="bold")
-        ax.text(6.0, -0.82, "Local FMs", ha="center", va="bottom", fontsize=7.8, color="#0072B2", fontweight="bold")
+        ax.set_xticklabels([MODEL_SHORT[m] for m in models], rotation=40, ha="right", fontsize=7.6)
+        ax.set_title(title, fontsize=10.5, pad=24)
+        ax.text((n_base - 1) / 2.0, -0.82, "Baselines & Deep", ha="center", va="bottom", fontsize=7.8, color="#444444", fontweight="bold")
+        ax.text(n_base + (len(models) - n_base - 1) / 2.0, -0.82, "Foundation Models", ha="center", va="bottom", fontsize=7.8, color="#0072B2", fontweight="bold")
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
         ax.spines["left"].set_visible(False)

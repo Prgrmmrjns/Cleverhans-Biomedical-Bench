@@ -40,7 +40,7 @@ from conformance.batch import QueryBatch
 from tasks import bench as B
 from tasks.eicu import group_split
 
-LOCAL_FM = {"tabicl", "tabicl_ft", "tabdpt", "mitra", "mitra_ft", "limix", "tabpfn3_local"}
+LOCAL_FM = {"tabicl", "tabicl_ft", "tabdpt", "mitra", "mitra_ft", "limix", "tabpfn3_local", "tabm", "ccpfn"}
 
 
 def _json_default(obj: Any):
@@ -427,11 +427,12 @@ def _evaluate_model_on_cached_task(
     fill = (lambda X: X) if model_name in Z.NATIVE_MISSING else (lambda X: np.where(np.isfinite(X), X, med))
 
     t0 = time.time()
-    mdl = Z.build(model_name, model_seed).fit(fill(Xtr), ytr)
-    q = QueryBatch()
-    q.add("test", fill(Xte), (len(Xte),))
+    Xtr_f = fill(Xtr)
+    Xte_f = fill(Xte)
+    mdl = Z.build(model_name, model_seed, task_meta=task_meta)
 
     probe_arrays: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+    probe_sweeps: dict[str, tuple[np.ndarray, tuple[int, int]]] = {}
     for ps in task_meta["probes"]:
         col = ps["col"]
         rows_p = np.asarray(cache[f"rows_{col}"], float)
@@ -445,9 +446,34 @@ def _evaluate_model_on_cached_task(
             sweep[:, j] = sweep[:, j] + np.tile(grid_p, len(rows_p))
         else:
             sweep[:, j] = np.tile(grid_p, len(rows_p))
-        q.add(col, fill(sweep), (len(rows_p), len(grid_p)))
+        probe_sweeps[col] = (fill(sweep), (len(rows_p), len(grid_p)))
 
-    res = q.run(mdl.predict, max_rows=chunk if model_name in LOCAL_FM else 18000)
+    max_rows = chunk if model_name in LOCAL_FM else 18000
+    if model_name in Z.TREATMENT_MODELS:
+        res: dict[str, np.ndarray] = {}
+        primary = next((ps for ps in task_meta["probes"] if int(ps["sign"]) != 0), task_meta["probes"][0])
+        for ps in task_meta["probes"]:
+            col = ps["col"]
+            is_primary = col == primary["col"]
+            if not is_primary and col not in probe_sweeps:
+                continue
+            mdl.inner.set_treatment_col(int(ps["col_idx"]))
+            mdl.fit(Xtr_f, ytr)
+            q_p = QueryBatch()
+            if is_primary:
+                q_p.add("test", Xte_f, (len(Xte_f),))
+            if col in probe_sweeps:
+                sw, shape = probe_sweeps[col]
+                q_p.add(col, sw, shape)
+            res.update(q_p.run(mdl.predict, max_rows=max_rows))
+        q = None
+    else:
+        mdl.fit(Xtr_f, ytr)
+        q = QueryBatch()
+        q.add("test", Xte_f, (len(Xte_f),))
+        for col, (sw, shape) in probe_sweeps.items():
+            q.add(col, sw, shape)
+        res = q.run(mdl.predict, max_rows=max_rows)
     seconds = round(time.time() - t0, 2)
 
     pred = np.asarray(res["test"], float).ravel()

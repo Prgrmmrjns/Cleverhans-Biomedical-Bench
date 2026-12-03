@@ -5,7 +5,7 @@ __pycache__/
 .DS_Store
 
 # raw data: downloaded from VitalDB/NHANES/PhysioNet or held under data use agreements; never commit
-data/
+/data/
 
 # LaTeX build files
 manuscript/*.aux

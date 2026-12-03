@@ -9,7 +9,7 @@ authors:
   - given-names: "Andreas"
     family-names: "Schuppert"
     affiliation: "Joint Research Center for Computational Biomedicine, RWTH Aachen University"
-repository-code: "https://github.com/Prgrmmrjns/fm-conformance"
+repository-code: "https://github.com/Prgrmmrjns/Cleverhans-Biomedical-Bench"
 license: MIT
 keywords:
   - tabular foundation models

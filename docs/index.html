@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clever Hans Biomedical Bench — Physiological Conformance Benchmark</title>
+  <meta name="description" content="Open-access 4-tier causal identifiability benchmark evaluating physiological conformance of tabular foundation models, causal frameworks, and classical ML across 32 biomedical tasks." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <span class="brand-dot"></span>
+        <span>Clever Hans Biomedical Bench</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#leaderboard">Leaderboard</a>
+        <a href="#tiers">4-Tier Ladder</a>
+        <a href="#findings">Visuals</a>
+        <a href="#quickstart">Download &amp; Run</a>
+        <a href="#cite">Cite</a>
+        <a class="nav-cta" href="https://github.com/Prgrmmrjns/Cleverhans-Biomedical-Bench" target="_blank" rel="noopener">GitHub →</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="border-top:none;">
+      <div class="container">
+        <div class="hero-badge">Open-Access · 32 Tasks · 14 Families · 16 Models · Zero DUA</div>
+        <h1>Clever Hans Biomedical Bench</h1>
+        <p class="hero-sub">
+          High held-out <em>R</em>² does not guarantee that a tabular foundation model obeys physiology.
+          Audit counterfactual sign, per-row ICE monotonicity, negative-control selectivity, and confounding by indication across four causal identifiability tiers.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#quickstart">Download &amp; Run Benchmark</a>
+          <a class="btn btn-secondary" href="#leaderboard">Explore 16-Model Leaderboard</a>
+          <a class="btn btn-secondary" href="https://github.com/Prgrmmrjns/Cleverhans-Biomedical-Bench" target="_blank" rel="noopener">GitHub Repository</a>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-val">32 Tasks</div><div class="kpi-lbl">14 biomedical domains · 3 grouped splits</div></div>
+          <div class="kpi"><div class="kpi-val">16 Models</div><div class="kpi-lbl">FMs, Causal PFN, DAG SCM, DML &amp; GBDTs</div></div>
+          <div class="kpi"><div class="kpi-val">4 Tiers</div><div class="kpi-lbl">Exact law → Randomized → Clinical traps</div></div>
+          <div class="kpi"><div class="kpi-val">0 DUA</div><div class="kpi-lbl">100% open-access public datasets</div></div>
+        </div>
+
+        <div class="hero-banner">
+          <img src="assets/banner.png" alt="Clever Hans Biomedical Bench hero banner" />
+        </div>
+      </div>
+    </section>
+
+    <section id="leaderboard">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-eyebrow">Live Results · 1,536 Cells · 0 Failures</div>
+          <h2>16-Model Conformance Leaderboard</h2>
+          <p class="sec-desc">
+            14-family macro-means across 3 subject-grouped splits (multi-point ICE monotonicity violation rate and excursion SD over the 13 multi-point families; Tier 1 exact CKD-EPI ICE RMSE in mL/min/1.73m²). Click any column header to sort.
+          </p>
+        </div>
+
+        <div class="toolbar">
+          <div class="pills">
+            <button class="pill active" data-group="All">All (16)</button>
+            <button class="pill" data-group="Foundation Models">Foundation Models (5)</button>
+            <button class="pill" data-group="Causal & Constrained">Causal &amp; Constrained (3)</button>
+            <button class="pill" data-group="Deep & GAM">Deep &amp; GAM (2)</button>
+            <button class="pill" data-group="Classical">Classical (6)</button>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="pill" id="dl-csv">Download CSV</button>
+            <a class="pill" href="data/leaderboard.json" download>Download JSON</a>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Paradigm</th>
+                <th data-key="r2" class="sorted">Mean R² ↑</th>
+                <th data-key="sign">Sign Agr ↑</th>
+                <th data-key="mv">ICE Mono Viol ↓</th>
+                <th data-key="exc">Excursion SD ↓</th>
+                <th data-key="sel">Selectivity ↑</th>
+                <th data-key="t1_rmse">T1 ICE RMSE ↓</th>
+                <th data-key="t4_sign">T4 Sign ↑</th>
+              </tr>
+            </thead>
+            <tbody id="lb-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tiers">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-eyebrow">Benchmark Architecture</div>
+          <h2>Four-Tier Causal Identifiability Ladder</h2>
+          <p class="sec-desc">
+            Stratifying tasks by backdoor identifiability prevents conflating algorithmic inductive bias with unidentifiable observational confounding.
+          </p>
+        </div>
+
+        <div class="tier-grid">
+          <div class="tier-card t1">
+            <h3>Tier 1 · Exact Biophysical Law</h3>
+            <p>Deterministic CKD-EPI 2021 eGFR on NHANES 2021–2023 with exact female (κ=0.7) and male (κ=0.9) power-law kinks, plus linked (urea, uric acid) and unlinked (albumin, glucose) controls.</p>
+            <div class="tier-meta">1 family · 1 task · N = 5,650 · Exact ICE RMSE truth</div>
+          </div>
+          <div class="tier-card t2">
+            <h3>Tier 2 · Experimental, Protocol &amp; Genetic Anchors</h3>
+            <p>Unconfounded real physiology: FDA ECGRDVQ 5-arm randomized drug→QTc trial, graded treadmill &amp; cycle ergometer ramps (with elapsed-time collinearity stress test), and 8 GEUVADIS Mendelian <em>cis</em>-eQTLs.</p>
+            <div class="tier-meta">3 families · 12 tasks · Randomized / Protocol / Genetic</div>
+          </div>
+          <div class="tier-card t3">
+            <h3>Tier 3 · Observational Panels &amp; Collinear Proxies</h3>
+            <p>Measured observational biology: CGMacros postprandial glucose, DepMap 24Q4 amplicon CN→mRNA (with 17q12 co-amplified neighbours), CCLE mRNA→protein, and GDSC2 pharmacogenomic IC50.</p>
+            <div class="tier-meta">4 families · 12 tasks · Linked &amp; Unlinked negative controls</div>
+          </div>
+          <div class="tier-card t4">
+            <h3>Tier 4 · Closed-Loop Clinical Traps</h3>
+            <p>High-stakes clinical confounding by indication: MetaboNet T1D closed-loop CGM (insulin bolus / carbs), VitalDB intraoperative propofol, volatile agents, ventilation &amp; phenylephrine, and the NHANES BP medication trap.</p>
+            <div class="tier-meta">6 families · 7 tasks · Unmeasured indication stress test</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="findings">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-eyebrow">Key Findings &amp; Publication Visuals</div>
+          <h2>Why Observational Accuracy Isn't Enough</h2>
+        </div>
+
+        <div class="findings-grid">
+          <div class="finding">
+            <h4>1. Foundation Models &amp; Causal PFNs Cut Staircase Reversals 3–7×</h4>
+            <p><code>TabPFN-4</code> leads R² (<strong>0.476</strong>) and exact Tier 1 RMSE (<strong>0.18</strong>), while continuous-treatment <code>CCPFN</code> cuts multi-point ICE monotonicity violations to <strong>0.089</strong> vs. <strong>0.513–0.676</strong> for GBDTs.</p>
+          </div>
+          <div class="finding">
+            <h4>2. Accuracy Decouples from Conformance (and Inverts in T1D)</h4>
+            <p>Within identifiable Tiers 2–3, held-out R² is uncorrelated with ICE monotonicity (τ<sub>b</sub> = +0.054 and −0.027). In closed-loop T1D glucose, higher R² correlates <em>negatively</em> with causal sign (τ<sub>b</sub> = −0.728, p = 8.8×10⁻⁵).</p>
+          </div>
+          <div class="finding">
+            <h4>3. Population PDPs Mask 45–58% of Patient-Level ICE Reversals</h4>
+            <p>Across 14 nonlinear models, 44.7% of seemingly monotone PDPs (58.1% on 9-point grids) conceal non-zero per-row ICE violations. Even <code>CCPFN</code> hides 0.089 ICE violations behind a 0.000 PDP rate.</p>
+          </div>
+          <div class="finding">
+            <h4>4. Explicit DAGs Fix Proxy Leakage; Only Constraints Fix Tier 4</h4>
+            <p><code>DoWhy GCM</code> hits <strong>1.000</strong> selectivity via explicit DAGs, yet still fails Tier 4 traps alongside <code>TabPFN-4</code>, <code>CCPFN</code>, and <code>EconML DML</code>. Only explicit monotonic constraints (<code>XGB-Mono</code>) enforce 0.000 violations and 0.833 Tier 4 sign.</p>
+          </div>
+        </div>
+
+        <div class="fig-tabs">
+          <button class="pill active" data-fig="fig2">Fig 2 · 16-Model Heatmap</button>
+          <button class="pill" data-fig="fig1">Fig 1 · 4-Tier ICE Curves</button>
+          <button class="pill" data-fig="fig3">Fig 3 · Accuracy vs. Conformance</button>
+        </div>
+        <div class="fig-frame">
+          <img id="fig-img" src="assets/fig2_conformance_heatmap.png" alt="Benchmark publication figure" />
+        </div>
+        <p id="fig-cap" class="fig-cap">
+          Figure 2 — 16-model × 14-family conformance heatmap (held-out R², sign agreement, ICE monotonicity violation rate, and wrong-way excursion SD across 3 subject-grouped splits).
+        </p>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-eyebrow">Download &amp; Run in 5 Minutes</div>
+          <h2>Benchmark Your Model</h2>
+          <p class="sec-desc">
+            Zero credentialed databases required. Clone the repo, build the deterministic splits, and evaluate any scikit-learn–compatible regressor or foundation model with one command.
+          </p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="code-card">
+            <div class="code-head">
+              <span>1 · Clone &amp; Install</span>
+              <button class="copy-btn">Copy</button>
+            </div>
+            <pre>git clone https://github.com/Prgrmmrjns/Cleverhans-Biomedical-Bench.git
+cd Cleverhans-Biomedical-Bench
+uv venv --python 3.12 && source .venv/bin/activate
+uv pip install numpy scipy pandas scikit-learn xgboost lightgbm catboost interpret dowhy econml</pre>
+          </div>
+
+          <div class="code-card">
+            <div class="code-head">
+              <span>2 · Prepare Deterministic Splits &amp; Run Any Model</span>
+              <button class="copy-btn">Copy</button>
+            </div>
+            <pre>cd conformance-bench
+python test_paper_metrics.py
+python run_paper_benchmark.py --prepare-cache --seeds 0 1 2 --out results/paper_v1
+python run_paper_benchmark.py --model tabpfn3_local --seeds 0 1 2 --out results/paper_v1
+python analyze_paper.py</pre>
+          </div>
+
+          <div class="code-card">
+            <div class="code-head">
+              <span>3 · Plug In Your Own Model (5 Lines in conformance/models.py)</span>
+              <button class="copy-btn">Copy</button>
+            </div>
+            <pre>def _my_model(seed: int):
+    from my_pkg import MyTabularRegressor
+    return MyTabularRegressor(random_state=seed)
+
+FACTORIES["my_model"] = _my_model
+# Then run: python run_paper_benchmark.py --model my_model --seeds 0 1 2 --out results/paper_v1</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cite">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-eyebrow">Citation &amp; License</div>
+          <h2>Cite Clever Hans Biomedical Bench</h2>
+        </div>
+        <div class="code-card">
+          <div class="code-head">
+            <span>BibTeX</span>
+            <button class="copy-btn">Copy</button>
+          </div>
+          <pre>@article{wolber2026cleverhans,
+  author  = {Wolber, Jonas C. and Schuppert, Andreas},
+  title   = {Clever Hans Biomedical Bench: a multi-tier causal identifiability benchmark
+             for evaluating physiological conformance of tabular foundation models},
+  journal = {BMC Medical Research Methodology (submitted)},
+  year    = {2026},
+  url     = {https://github.com/Prgrmmrjns/Cleverhans-Biomedical-Bench}
+}</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Joint Research Center for Computational Biomedicine · RWTH Aachen University · Code released under MIT License ·
+      <a href="https://github.com/Prgrmmrjns/Cleverhans-Biomedical-Bench" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

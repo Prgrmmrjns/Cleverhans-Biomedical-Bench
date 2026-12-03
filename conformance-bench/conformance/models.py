@@ -34,7 +34,10 @@ def _digest(*parts) -> str:
 API_RETRIES = 3     # pre-registered: failures are retried up to three times
 
 #: models that receive missing covariates as NaN; all others get training-split medians
-NATIVE_MISSING = {"catboost", "xgboost", "tabpfn35_api", "tabpfn4_api", "tabicl", "tabicl_ft", "tabdpt", "mitra"}
+NATIVE_MISSING = {
+    "catboost", "xgboost", "xgb_mono", "lightgbm", "ebm",
+    "tabpfn35_api", "tabpfn4_api", "tabicl", "tabicl_ft", "tabdpt", "mitra",
+}
 
 USAGE: dict[str, dict[str, int]] = {}
 
@@ -112,6 +115,233 @@ def _catboost(seed: int):
 def _xgboost(seed: int):
     from xgboost import XGBRegressor
     return XGBRegressor(random_state=seed, n_jobs=-1)
+
+
+def _xgb_mono(seed: int, monotone_constraints=None):
+    from xgboost import XGBRegressor
+    kw = dict(random_state=seed, n_jobs=-1)
+    if monotone_constraints is not None:
+        kw["monotone_constraints"] = tuple(int(v) for v in monotone_constraints)
+    return XGBRegressor(**kw)
+
+
+def _lightgbm(seed: int):
+    from lightgbm import LGBMRegressor
+    return LGBMRegressor(random_state=seed, n_jobs=-1, verbosity=-1)
+
+
+def _ebm(seed: int):
+    from interpret.glassbox import ExplainableBoostingRegressor
+    return ExplainableBoostingRegressor(random_state=seed, n_jobs=-1)
+
+
+def _tabm(seed: int):
+    from pytabkit import TabM_D_Regressor
+    return TabM_D_Regressor(device=_device(), random_state=seed, verbosity=0)
+
+
+class _CCPFN:
+    """Continuous Causal PFN (Layer 6 AI, arXiv:2605.15133) with designated treatment column T.
+
+    Because CEPOEstimator requires (X_covariates, T_treatment, Y_outcome), fit/predict
+    take the treatment column index via set_treatment_col(j) before fitting on full X.
+    """
+
+    def __init__(self, seed: int):
+        import torch
+        from ccpfn import CEPOEstimator
+        self.seed = seed
+        self.device = torch.device(_device())
+        self._col: int = 0
+        self.m = CEPOEstimator(device=self.device)
+
+    def set_treatment_col(self, col_idx: int) -> "_CCPFN":
+        self._col = int(col_idx)
+        return self
+
+    def _split(self, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        X = np.asarray(X, np.float32)
+        T = X[:, self._col]
+        Xc = np.delete(X, self._col, axis=1)
+        if Xc.shape[1] == 0:
+            Xc = np.zeros((len(X), 1), dtype=np.float32)
+        return Xc, T
+
+    def fit(self, X, y):
+        import torch
+        np.random.seed(self.seed)
+        torch.manual_seed(self.seed)
+        Xc, T = self._split(X)
+        self.m.fit(Xc, T, np.asarray(y, np.float32))
+        return self
+
+    def predict(self, X):
+        Xc, T = self._split(X)
+        out = self.m.estimate_cepo(Xc, T)
+        return out.detach().float().cpu().numpy() if hasattr(out, "detach") else np.asarray(out, float)
+
+
+def _ccpfn(seed: int):
+    return _CCPFN(seed)
+
+
+class _DoWhyGCM:
+    """Explicit DAG-based Structural Causal Model using DoWhy GCM (dowhy.gcm).
+
+    Encodes the task's domain causal DAG:
+      - Causal probes and measured covariates have directed edges into Y
+      - Linked negative controls are modelled as co-varying children of the primary
+        causal driver (no edge into Y); unlinked negative controls are isolated roots.
+    """
+
+    def __init__(self, seed: int, task_meta: dict | None = None):
+        self.seed = seed
+        self.task_meta = task_meta or {}
+        self.scm = None
+        self.parent_indices: list[int] = []
+        self.parent_names: list[str] = []
+
+    def fit(self, X, y):
+        import networkx as nx
+        import pandas as pd
+        from dowhy import gcm
+
+        X = np.asarray(X, float)
+        y = np.asarray(y, float).ravel()
+        n_feat = X.shape[1]
+        feats = list(self.task_meta.get("features") or [f"f{i}" for i in range(n_feat)])
+        probes = self.task_meta.get("probes") or []
+
+        causal_cols = [p["col"] for p in probes if int(p.get("sign", 0)) != 0]
+        linked_nc = [p["col"] for p in probes if int(p.get("sign", 0)) == 0 and p.get("kind") == "nc_linked"]
+        unlinked_nc = [p["col"] for p in probes if int(p.get("sign", 0)) == 0 and p.get("kind") != "nc_linked"]
+        nc_set = set(linked_nc) | set(unlinked_nc)
+
+        G = nx.DiGraph()
+        for f in feats:
+            G.add_node(f)
+        G.add_node("__Y__")
+
+        # Parents of Y: causal probes + measured covariates (excluding negative controls)
+        self.parent_names = [f for f in feats if f not in nc_set]
+        if not self.parent_names:
+            self.parent_names = list(feats)
+        self.parent_indices = [feats.index(f) for f in self.parent_names]
+
+        for p in self.parent_names:
+            G.add_edge(p, "__Y__")
+        # Linked negative controls modelled as co-varying proxies of the primary causal probe
+        if causal_cols:
+            primary = causal_cols[0]
+            for nc in linked_nc:
+                if nc != primary:
+                    G.add_edge(primary, nc)
+
+        df = pd.DataFrame(X, columns=feats)
+        df["__Y__"] = y
+
+        scm = gcm.StructuralCausalModel(G)
+        for node in G.nodes:
+            if node == "__Y__":
+                scm.set_causal_mechanism(
+                    "__Y__",
+                    gcm.AdditiveNoiseModel(
+                        gcm.ml.create_hist_gradient_boost_regressor(random_state=self.seed)
+                    ),
+                )
+            elif len(list(G.predecessors(node))) == 0:
+                scm.set_causal_mechanism(node, gcm.EmpiricalDistribution())
+            else:
+                scm.set_causal_mechanism(
+                    node,
+                    gcm.AdditiveNoiseModel(gcm.ml.create_linear_regressor()),
+                )
+
+        gcm.util.general.set_random_seed(self.seed)
+        gcm.fit(scm, df)
+        self.scm = scm
+        self._y_model = scm.causal_mechanism("__Y__").prediction_model
+        # Preserve the exact parent column order expected by DoWhy's fitted prediction_model
+        from dowhy.graph import get_ordered_predecessors
+        self._y_parents = list(get_ordered_predecessors(scm.graph, "__Y__"))
+        self._y_parent_idx = [feats.index(p) for p in self._y_parents]
+        return self
+
+    def predict(self, X):
+        X = np.asarray(X, float)
+        Xp = X[:, self._y_parent_idx]
+        return np.asarray(self._y_model.predict(Xp), float).ravel()
+
+
+def _dowhy_gcm(seed: int, task_meta: dict | None = None):
+    return _DoWhyGCM(seed, task_meta=task_meta)
+
+
+class _EconMLDML:
+    """Double Machine Learning (EconML LinearDML) with designated treatment column T.
+
+    Estimates Robinson's partially linear model Y - m_Y(X) = theta(X) * (T - m_T(X)) + eps
+    using cross-fitted LightGBM nuisance models, giving both held-out predictive outcomes
+    y_hat(X, T) = m_Y(X) + theta(X) * (T - m_T(X)) and heterogeneous counterfactual ICE curves.
+    """
+
+    def __init__(self, seed: int):
+        self.seed = seed
+        self._col: int = 0
+        self.dml = None
+        self.m_y = None
+        self.m_t = None
+
+    def set_treatment_col(self, col_idx: int) -> "_EconMLDML":
+        self._col = int(col_idx)
+        return self
+
+    def _split(self, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        X = np.asarray(X, float)
+        T = X[:, self._col]
+        Xc = np.delete(X, self._col, axis=1)
+        if Xc.shape[1] == 0:
+            Xc = np.zeros((len(X), 1), dtype=float)
+        return Xc, T
+
+    def fit(self, X, y):
+        from econml.dml import LinearDML
+        from lightgbm import LGBMRegressor
+        from sklearn.linear_model import RidgeCV
+        from sklearn.preprocessing import StandardScaler
+
+        Xc, T = self._split(X)
+        y = np.asarray(y, float).ravel()
+
+        self._scaler = StandardScaler()
+        Xs = self._scaler.fit_transform(Xc)
+
+        lgb_kw = dict(n_estimators=100, random_state=self.seed, n_jobs=-1, verbosity=-1)
+        self.dml = LinearDML(
+            model_y=LGBMRegressor(**lgb_kw),
+            model_t=LGBMRegressor(**lgb_kw),
+            discrete_treatment=False,
+            cv=3,
+            random_state=self.seed,
+        )
+        self.dml.fit(y, T, X=Xs)
+
+        # Fit full-sample nuisance expectations m_Y(X) and m_T(X) for outcome prediction
+        self.m_y = LGBMRegressor(**lgb_kw).fit(Xs, y)
+        self.m_t = LGBMRegressor(**lgb_kw).fit(Xs, T)
+        return self
+
+    def predict(self, X):
+        Xc, T = self._split(X)
+        Xs = self._scaler.transform(Xc)
+        theta = np.asarray(self.dml.const_marginal_effect(Xs), float).ravel()
+        my = np.asarray(self.m_y.predict(Xs), float).ravel()
+        mt = np.asarray(self.m_t.predict(Xs), float).ravel()
+        return my + theta * (T - mt)
+
+
+def _econml_dml(seed: int):
+    return _EconMLDML(seed)
 
 
 def _rf(seed: int):
@@ -348,6 +578,13 @@ FACTORIES = {
     "ridge": _ridge,
     "catboost": _catboost,
     "xgboost": _xgboost,
+    "xgb_mono": _xgb_mono,
+    "lightgbm": _lightgbm,
+    "ebm": _ebm,
+    "tabm": _tabm,
+    "ccpfn": _ccpfn,
+    "dowhy_gcm": _dowhy_gcm,
+    "econml_dml": _econml_dml,
     "rf": _rf,
     "tabpfn35_api": _tabpfn_api,
     "tabpfn4_api": lambda seed: _tabpfn_api(seed, "v4_default"),
@@ -363,6 +600,23 @@ FACTORIES = {
 #: models that cost money / network per call
 API_MODELS = {"tabpfn35_api", "tabpfn4_api"}
 
+#: models that take a designated treatment column per probe (X_cov, T_probe, y)
+TREATMENT_MODELS = {"ccpfn", "econml_dml"}
+
+
+def _monotone_constraints_from_task(task_meta: dict | None) -> tuple[int, ...] | None:
+    if not task_meta:
+        return None
+    feats = task_meta.get("features") or []
+    if not feats:
+        return None
+    mc = [0] * len(feats)
+    for ps in task_meta.get("probes", []):
+        sign = int(ps.get("sign", 0))
+        if sign != 0:
+            mc[int(ps["col_idx"])] = 1 if sign > 0 else -1
+    return tuple(mc)
+
 
 def available(names=None) -> list[str]:
     out = []
@@ -375,7 +629,12 @@ def available(names=None) -> list[str]:
     return out
 
 
-def build(name: str, seed: int = 42) -> Counted:
+def build(name: str, seed: int = 42, task_meta: dict | None = None) -> Counted:
+    if name == "xgb_mono":
+        mc = _monotone_constraints_from_task(task_meta)
+        return Counted(_xgb_mono(seed, monotone_constraints=mc), name, seed)
+    if name == "dowhy_gcm":
+        return Counted(_dowhy_gcm(seed, task_meta=task_meta), name, seed)
     return Counted(FACTORIES[name](seed), name, seed)
 
 
