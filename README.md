@@ -104,7 +104,7 @@ python run_paper_benchmark.py --model my_model --seeds 0 1 2 --out results/paper
 
 - `docs/` — Static GitHub Pages site & interactive 16-model leaderboard (`index.html`, `app.js`, `styles.css`, `data/leaderboard.json`, `assets/`).
 - `conformance-bench/` — Task loaders (`tasks/`), ICE conformance metrics (`conformance/metrics.py`), 16+ model wrappers (`conformance/models.py`), deterministic benchmark runner (`run_paper_benchmark.py`), statistical/figure pipeline (`analyze_paper.py`), unit tests (`test_paper_metrics.py`), and per-seed JSON results (`results/paper_v1/`).
-- `manuscript_bench/` — Target *BMC Medical Research Methodology* manuscript (`main.tex`, `main.pdf`, `cover_letter.md`, `references.bib`, `tables/`, `figs/`).
+- `manuscript_bench/` — Target *BMC Medical Research Methodology* manuscript (`main.tex`, `main.pdf`, `references.bib`, `tables/`, `figs/`).
 - `BENCHMARK_DATASETS.md` — Dataset catalogue, checksums, and upstream open-access download instructions (no raw third-party datasets are redistributed in git).
 
 ---
