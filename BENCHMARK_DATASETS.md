@@ -25,7 +25,10 @@ Conditions per foundation model: in-context (no weight updates) and fine-tuned; 
 | 11 | Exercise physiology | Cycle ergometer, 18 people (`data/cycloergometer`) | power ↑ → oxygen uptake | same | protocol-driven | open, ODC-By |
 | 12 | Nutrition | CGMacros, 45 people, 1,706 logged meals (`data/cgmacros`) | meal carbohydrate ↑ → glucose; fibre ↓ | absorption; fibre slows gastric emptying | observational, known meal contents | open |
 | 13 | Nephrology | NHANES 2021–23 | creatinine ↓ → eGFR | CKD-EPI 2021 formula | formula (control) | open |
-| – | Cardiovascular | NHANES 2021–23 | antihypertensive use → systolic BP | – | **not identifiable** (pre-treatment BP not recorded): trap task or drop | open |
+| 14 | Hepatology | NHANES 2021–23 (`BIOPRO_L`, `CBC_L`) | platelet count ↓ → FIB-4 | Sterling 2006 FIB-4 formula (with correlated ALT proxy) | formula (control) | open |
+| 15 | Hepatology | NHANES 2021–23 (`BIOPRO_L`) | total bilirubin ↑ → ALBI score | Johnson 2015 ALBI formula (with globulin/protein proxies) | formula (control) | open |
+| 16 | Anthropometry | NHANES 2021–23 (`BMX_L`) | body weight ↑ → body surface area | Du Bois & Du Bois 1916 BSA formula (with algebraic BMI proxy) | formula (control) | open |
+| – | Cardiovascular | NHANES 2021–23 | antihypertensive use → systolic BP | – | **not identifiable** (pre-treatment BP not recorded): trap task | open |
 
 Sanity check on task 9 (mean QTcF change from baseline at the peak time point): dofetilide +75 ms, quinidine +76 ms, ranolazine +5 ms, verapamil +1 ms, placebo −2 ms.
 

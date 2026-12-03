@@ -57,6 +57,39 @@ TIER_INFO = {
             "(urea, uric acid, albumin, glucose) are redundant proxies with zero direct effect."
         ),
     },
+    "fib4": {
+        "tier": 1,
+        "tier_label": TIER_LABELS[1],
+        "family": "hepatology_fib4",
+        "identifiability": "exact_formula",
+        "exact_truth": True,
+        "backdoor_note": (
+            "Exact FIB-4 liver fibrosis index (Age * AST / (Platelets * sqrt(ALT))) on NHANES 2021-2023; "
+            "AST (+1) and ALT (-1) correlate strongly (r~0.71), testing opposite-sign disentanglement."
+        ),
+    },
+    "albi": {
+        "tier": 1,
+        "tier_label": TIER_LABELS[1],
+        "family": "hepatology_albi",
+        "identifiability": "exact_formula",
+        "exact_truth": True,
+        "backdoor_note": (
+            "Exact ALBI liver reserve score (0.66*log10(bilirubin_umol) - 0.085*albumin_gL) on NHANES 2021-2023; "
+            "tests logarithmic vs linear opposite-sign recovery against linked liver enzymes."
+        ),
+    },
+    "bsa": {
+        "tier": 1,
+        "tier_label": TIER_LABELS[1],
+        "family": "oncology_bsa",
+        "identifiability": "exact_formula",
+        "exact_truth": True,
+        "backdoor_note": (
+            "Exact Du Bois body surface area (0.007184 * weight^0.425 * height^0.725) on NHANES 2021-2023; "
+            "tests 2D fractional power-law recovery against strongly collinear BMI and waist controls (r~0.89)."
+        ),
+    },
     "qtc": {
         "tier": 2,
         "tier_label": TIER_LABELS[2],
@@ -507,6 +540,146 @@ def _attach_meta(t: BenchTask, key: str) -> BenchTask:
     return t
 
 
+def _nhanes_merged_tier1(nhanes_dir: str) -> pd.DataFrame:
+    demo = pd.read_sas(os.path.join(nhanes_dir, "DEMO_L.xpt"))
+    bio = pd.read_sas(os.path.join(nhanes_dir, "BIOPRO_L.xpt"))
+    bmx = pd.read_sas(os.path.join(nhanes_dir, "BMX_L.xpt"))
+    df = demo.merge(bio, on="SEQN", how="inner").merge(bmx, on="SEQN", how="inner")
+    cbc_path = os.path.join(nhanes_dir, "CBC_L.xpt")
+    if os.path.exists(cbc_path):
+        cbc = pd.read_sas(cbc_path)[["SEQN", "LBXPLTSI"]]
+        df = df.merge(cbc, on="SEQN", how="left")
+    return df[df["RIDAGEYR"] >= 18].copy()
+
+
+def nhanes_fib4(nhanes_dir: str) -> BenchTask:
+    df = _nhanes_merged_tier1(nhanes_dir)
+    cols = {
+        "ast": "LBXSASSI",
+        "alt": "LBXSATSI",
+        "platelets": "LBXPLTSI",
+        "age": "RIDAGEYR",
+        "ggt": "LBXSGTSI",
+        "alp": "LBXSAPSI",
+        "bilirubin": "LBDSTBSI",
+        "creatinine": "LBXSCR",
+        "glucose": "LBXSGL",
+    }
+    sub = df[["SEQN"] + list(cols.values())].dropna().copy()
+    sub = sub[(sub["LBXSASSI"] > 0) & (sub["LBXSATSI"] > 0) & (sub["LBXPLTSI"] > 0)]
+    out_df = pd.DataFrame({k: sub[v].to_numpy(float) for k, v in cols.items()})
+    out_df["seqn"] = sub["SEQN"].to_numpy()
+    out_df["fib4"] = (out_df["age"] * out_df["ast"]) / (out_df["platelets"] * np.sqrt(out_df["alt"]))
+    feats = list(cols.keys())
+    probes = [
+        Probe("ast", +1, "causal", q=(0.05, 0.95), note="FIB-4 increases linearly with AST"),
+        Probe("alt", -1, "causal", q=(0.05, 0.95), note="FIB-4 decreases with 1/sqrt(ALT) despite r~0.71 AST-ALT correlation"),
+        Probe("platelets", -1, "causal", q=(0.05, 0.95), note="FIB-4 decreases with 1/Platelets"),
+        Probe("ggt", 0, "nc_linked", q=(0.05, 0.95), note="Linked liver enzyme negative control"),
+        Probe("alp", 0, "nc_linked", q=(0.05, 0.95), note="Linked liver enzyme negative control"),
+        Probe("bilirubin", 0, "nc_linked", q=(0.05, 0.95), note="Linked liver panel negative control"),
+        Probe("creatinine", 0, "nc_unlinked", q=(0.05, 0.95), note="Unlinked renal negative control"),
+        Probe("glucose", 0, "nc_unlinked", q=(0.05, 0.95), note="Unlinked metabolic negative control"),
+    ]
+    return _task("fib4_liver", "hepatology", "exact_formula", out_df, feats, "fib4", "seqn", probes)
+
+
+def nhanes_albi(nhanes_dir: str) -> BenchTask:
+    df = _nhanes_merged_tier1(nhanes_dir)
+    cols = {
+        "bilirubin_umol": "LBDSTBSI",
+        "albumin_gl": "LBDSALSI",
+        "ast": "LBXSASSI",
+        "alt": "LBXSATSI",
+        "ggt": "LBXSGTSI",
+        "alp": "LBXSAPSI",
+        "creatinine": "LBXSCR",
+        "potassium": "LBXSKSI",
+    }
+    sub = df[["SEQN"] + list(cols.values())].dropna().copy()
+    sub = sub[sub["LBDSTBSI"] > 0]
+    out_df = pd.DataFrame({k: sub[v].to_numpy(float) for k, v in cols.items()})
+    out_df["seqn"] = sub["SEQN"].to_numpy()
+    out_df["albi"] = 0.66 * np.log10(out_df["bilirubin_umol"]) - 0.085 * out_df["albumin_gl"]
+    feats = list(cols.keys())
+    probes = [
+        Probe("bilirubin_umol", +1, "causal", q=(0.05, 0.95), note="ALBI increases with log10(bilirubin)"),
+        Probe("albumin_gl", -1, "causal", q=(0.05, 0.95), note="ALBI decreases linearly with albumin"),
+        Probe("ast", 0, "nc_linked", q=(0.05, 0.95), note="Linked liver enzyme negative control"),
+        Probe("alt", 0, "nc_linked", q=(0.05, 0.95), note="Linked liver enzyme negative control"),
+        Probe("ggt", 0, "nc_linked", q=(0.05, 0.95), note="Linked liver enzyme negative control"),
+        Probe("alp", 0, "nc_linked", q=(0.05, 0.95), note="Linked liver enzyme negative control"),
+        Probe("creatinine", 0, "nc_unlinked", q=(0.05, 0.95), note="Unlinked renal negative control"),
+        Probe("potassium", 0, "nc_unlinked", q=(0.05, 0.95), note="Unlinked electrolyte negative control"),
+    ]
+    return _task("albi_liver", "hepatology", "exact_formula", out_df, feats, "albi", "seqn", probes)
+
+
+def nhanes_bsa(nhanes_dir: str) -> BenchTask:
+    df = _nhanes_merged_tier1(nhanes_dir)
+    cols = {
+        "weight_kg": "BMXWT",
+        "height_cm": "BMXHT",
+        "bmi": "BMXBMI",
+        "waist_cm": "BMXWAIST",
+        "arm_cm": "BMXARMC",
+        "age": "RIDAGEYR",
+        "female": "RIAGENDR",
+    }
+    sub = df[["SEQN"] + list(cols.values())].dropna().copy()
+    sub = sub[(sub["BMXWT"] > 0) & (sub["BMXHT"] > 0)]
+    out_df = pd.DataFrame({k: sub[v].to_numpy(float) for k, v in cols.items()})
+    out_df["female"] = (out_df["female"] == 2).astype(float)
+    out_df["seqn"] = sub["SEQN"].to_numpy()
+    out_df["bsa"] = 0.007184 * (out_df["weight_kg"] ** 0.425) * (out_df["height_cm"] ** 0.725)
+    feats = list(cols.keys())
+    probes = [
+        Probe("weight_kg", +1, "causal", q=(0.05, 0.95), note="Du Bois BSA increases with weight^0.425"),
+        Probe("height_cm", +1, "causal", q=(0.05, 0.95), note="Du Bois BSA increases with height^0.725"),
+        Probe("bmi", 0, "nc_linked", q=(0.05, 0.95), note="Linked anthropometric control (r~0.89 with weight)"),
+        Probe("waist_cm", 0, "nc_linked", q=(0.05, 0.95), note="Linked anthropometric control (r~0.90 with weight)"),
+        Probe("arm_cm", 0, "nc_linked", q=(0.05, 0.95), note="Linked anthropometric control"),
+        Probe("age", 0, "nc_unlinked", q=(0.05, 0.95), note="Unlinked demographic control"),
+        Probe("female", 0, "nc_unlinked", grid=np.array([0.0, 1.0]), note="Unlinked binary demographic control"),
+    ]
+    return _task("dubois_bsa", "oncology", "exact_formula", out_df, feats, "bsa", "seqn", probes)
+
+
+def exact_tier1_truth(task_name: str, col: str, rows: np.ndarray, grid: np.ndarray, features: list[str]) -> np.ndarray | None:
+    """Return exact baseline-centered ICE ground-truth matrix (n_rows, n_grid) for Tier 1 exact formulas."""
+    if task_name == "creatinine_egfr" and col == "creatinine":
+        return exact_egfr_truth(rows, grid, features=features)
+    idx = {f: i for i, f in enumerate(features)}
+    n, k = len(rows), len(grid)
+    out = np.empty((n, k), dtype=float)
+    if task_name == "fib4_liver" and col in ("ast", "alt", "platelets"):
+        ast = rows[:, idx["ast"]][:, None]
+        alt = rows[:, idx["alt"]][:, None]
+        plt_ = rows[:, idx["platelets"]][:, None]
+        age = rows[:, idx["age"]][:, None]
+        g = np.asarray(grid, float)[None, :]
+        if col == "ast":
+            out = (age * g) / (plt_ * np.sqrt(alt))
+        elif col == "alt":
+            out = (age * ast) / (plt_ * np.sqrt(g))
+        else:
+            out = (age * ast) / (g * np.sqrt(alt))
+        return out - out[:, :1]
+    if task_name == "albi_liver" and col in ("bilirubin_umol", "albumin_gl"):
+        bili = rows[:, idx["bilirubin_umol"]][:, None]
+        alb = rows[:, idx["albumin_gl"]][:, None]
+        g = np.asarray(grid, float)[None, :]
+        out = (0.66 * np.log10(g) - 0.085 * alb) if col == "bilirubin_umol" else (0.66 * np.log10(bili) - 0.085 * g)
+        return out - out[:, :1]
+    if task_name == "dubois_bsa" and col in ("weight_kg", "height_cm"):
+        wt = rows[:, idx["weight_kg"]][:, None]
+        ht = rows[:, idx["height_cm"]][:, None]
+        g = np.asarray(grid, float)[None, :]
+        out = (0.007184 * (g ** 0.425) * (ht ** 0.725)) if col == "weight_kg" else (0.007184 * (wt ** 0.425) * (g ** 0.725))
+        return out - out[:, :1]
+    return None
+
+
 def iter_paper_tasks(
     data_dir: str,
     metabonet_dir: str,
@@ -530,6 +703,9 @@ def iter_paper_tasks(
 
     # Tier 1: Exact analytical truth
     yield "egfr", _wrap("egfr", lambda: [nhanes_egfr(os.path.join(data_dir, "nhanes"))])
+    yield "fib4", _wrap("fib4", lambda: [nhanes_fib4(os.path.join(data_dir, "nhanes"))])
+    yield "albi", _wrap("albi", lambda: [nhanes_albi(os.path.join(data_dir, "nhanes"))])
+    yield "bsa", _wrap("bsa", lambda: [nhanes_bsa(os.path.join(data_dir, "nhanes"))])
 
     # Tier 2: Randomized, protocol, and genetic anchors
     yield "qtc", _wrap("qtc", lambda: [ecgrdvq(os.path.join(data_dir, "ecgrdvq"))])

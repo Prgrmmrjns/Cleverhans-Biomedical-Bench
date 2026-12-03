@@ -1,32 +1,32 @@
 \begin{table}[t]
 \centering
-\caption{Negative-control selectivity across the 6 control-equipped families (21 tasks) and exact analytical fidelity on Tier~1 CKD-EPI 2021 eGFR (mL/min/1.73\,m$^2$, 3-seed macro-means).}
+\caption{Negative-control selectivity across the 9 control-equipped families (24 tasks) and exact analytical counterfactual fidelity across the four Tier~1 clinical formulas (baseline-centered ICE RMSE versus analytical truth, in outcome-SD units; 3-seed means).}
 \label{tab:controls_exact}
 \scriptsize
 \setlength{\tabcolsep}{3.0pt}
-\begin{tabular}{@{}lcccccc|cccc@{}}
+\begin{tabular}{@{}lccccc|ccccc@{}}
 \toprule
- & \multicolumn{6}{c|}{\textbf{Negative-Control Selectivity \& Leakage}} & \multicolumn{4}{c}{\textbf{Tier 1 Exact CKD-EPI 2021}} \\
-Model & Sel ($\uparrow$) & Link SD & Unl SD & CN Sel & Prot Sel & eQTL Sel & ICE ($\downarrow$) & F / M ($\downarrow$) & PDP ($\downarrow$) & $r$ ($\uparrow$) \\
+ & \multicolumn{5}{c|}{\textbf{Negative-Control Selectivity \& Leakage}} & \multicolumn{5}{c}{\textbf{Tier 1 Exact ICE RMSE (SD, $\downarrow$)}} \\
+Model & Sel ($\uparrow$) & Link SD & Unl SD & CN Sel & eQTL Sel & eGFR & FIB-4 & ALBI & BSA & Mean \\
 \midrule
-Linear & 0.901 & 9.91 & 0.126 & 0.776$^\dagger$ & 0.923 & 0.976 & 24.54 & 26.42 / 22.46 & 23.57 & 0.98486 \\
-Ridge & 0.869 & 0.533 & 0.115 & 0.656 & 0.925 & 0.977 & 26.78 & 28.64 / 24.72 & 25.90 & 0.98486 \\
-Random Forest & 0.858 & 0.283 & 0.209 & 0.711 & 0.925 & 0.917 & 7.05 & 4.45 / 8.94 & 5.85 & 0.99818 \\
-EBM & 0.873 & 0.261 & 0.121 & 0.691 & 0.885 & 0.968 & 1.86 & 1.50 / 2.13 & 0.74 & 0.99986 \\
-XGBoost & 0.870 & 0.283 & 0.306 & 0.755 & 0.918 & 0.858 & 5.68 & 4.56 / 6.61 & 4.18 & 0.99741 \\
-XGB-Mono & 0.893 & 0.409 & 0.309 & 0.848 & 0.923 & 0.874 & 6.12 & 4.78 / 7.23 & 3.88 & 0.99840 \\
-LightGBM & 0.902 & 0.266 & 0.179 & 0.819 & 0.904 & 0.948 & 5.87 & 4.31 / 7.10 & 3.83 & 0.99630 \\
-CatBoost & 0.828 & 0.239 & 0.240 & 0.621 & 0.881 & 0.884 & 5.75 & 5.27 / 6.19 & 3.86 & 0.99836 \\
-TabM & 0.872 & 0.117 & 0.117 & 0.656 & 0.929 & 0.962 & 4.72 & 3.46 / 5.72 & 3.75 & 0.99693 \\
-DoWhy GCM & \textbf{1.000} & \textbf{0.000} & \textbf{0.000} & 1.000 & 1.000 & 1.000 & 5.19 & 3.75 / 6.32 & 2.99 & 0.99826 \\
-EconML DML & 0.798 & 1.55 & 0.361 & 0.567 & 0.777 & 0.905 & 11.68 & 12.13 / 11.20 & 6.63 & 0.98486 \\
+Linear & 0.914 & 5.71 & 0.087 & 0.776$^\dagger$ & 0.976 & 1.115 & 0.690 & 0.260 & 0.349 & 0.603 \\
+Ridge & 0.890 & 0.358 & 0.079 & 0.656 & 0.977 & 1.217 & 0.737 & 0.276 & 0.381 & 0.653 \\
+Random Forest & 0.901 & 0.167 & 0.136 & 0.711 & 0.917 & 0.320 & 0.591 & 0.133 & 0.102 & 0.287 \\
+EBM & 0.902 & 0.195 & 0.080 & 0.691 & 0.968 & 0.084 & 0.218 & 0.048 & 0.455 & 0.202 \\
+XGBoost & 0.909 & 0.170 & 0.197 & 0.755 & 0.858 & 0.258 & 0.408 & 0.137 & \textbf{0.078} & 0.220 \\
+XGB-Mono & 0.923 & 0.248 & 0.201 & 0.848 & 0.874 & 0.278 & 0.361 & 0.135 & 0.106 & 0.220 \\
+LightGBM & 0.932 & 0.156 & 0.116 & 0.819 & 0.948 & 0.267 & 0.418 & 0.128 & 0.090 & 0.226 \\
+CatBoost & 0.879 & 0.155 & 0.154 & 0.621 & 0.884 & 0.261 & 0.245 & 0.100 & 0.197 & 0.201 \\
+TabM & 0.906 & 0.093 & 0.079 & 0.656 & 0.962 & 0.214 & 0.209 & 0.064 & 0.225 & 0.178 \\
+DoWhy GCM & \textbf{1.000} & \textbf{0.000} & \textbf{0.000} & 1.000 & 1.000 & 0.236 & 0.403 & 0.107 & 0.083 & 0.207 \\
+EconML DML & 0.839 & 0.943 & 0.258 & 0.567 & 0.905 & 0.531 & 0.474 & 0.240 & 0.355 & 0.400 \\
 \midrule
-TabPFN-v3 & \textbf{0.916} & 0.174 & 0.090 & 0.773 & 0.963 & 0.996 & 0.24 & 0.15 / 0.30 & \textbf{0.09} & 1.00000 \\
-TabPFN-4 & 0.891 & \textbf{0.070} & 0.073 & 0.688 & 0.955 & 0.997 & \textbf{0.18} & 0.10 / 0.23 & 0.10 & 1.00000 \\
-TabICLv2 & 0.901 & 0.192 & \textbf{0.072} & 0.711 & 0.942 & 0.994 & 0.65 & 0.28 / 0.87 & 0.33 & 1.00000 \\
-TabDPT & 0.893 & 0.215 & 0.096 & 0.695 & 0.960 & 0.986 & 0.50 & 0.21 / 0.67 & 0.15 & 1.00000 \\
-CCPFN & 0.870 & 0.196 & 0.108 & 0.631 & 0.947 & 0.974 & 1.06 & 0.87 / 1.23 & 0.44 & 0.99992 \\
+TabPFN-v3 & \textbf{0.939} & 0.116 & 0.058 & 0.773 & 0.996 & 0.011 & 0.050 & 0.026 & 0.526 & 0.153 \\
+TabPFN-4 & 0.922 & \textbf{0.057} & \textbf{0.046} & 0.688 & 0.997 & \textbf{0.008} & \textbf{0.023} & 0.012 & 0.328 & 0.093 \\
+TabICLv2 & 0.927 & 0.131 & \textbf{0.046} & 0.711 & 0.994 & 0.029 & 0.075 & 0.029 & 0.308 & 0.111 \\
+TabDPT & 0.926 & 0.133 & 0.061 & 0.695 & 0.986 & 0.023 & 0.062 & \textbf{0.008} & 0.200 & \textbf{0.073} \\
+CCPFN & 0.902 & 0.155 & 0.071 & 0.631 & 0.974 & 0.048 & 0.113 & 0.032 & 0.310 & 0.126 \\
 \botrule
 \end{tabular}
-\footnotetext{$^\dagger$Under $r \approx 0.86$--$1.00$ amplicon collinearity, unregularized \texttt{Linear} suffers extreme variance inflation ($9.91$\,SD linked leakage). \texttt{DoWhy GCM} achieves $1.000$ selectivity by omitting negative-control edges in its explicit DAG; bold also marks the best graph-free model.}
+\footnotetext{$^\dagger$Under $r \approx 0.86$--$1.00$ amplicon collinearity, unregularized \texttt{Linear} suffers extreme variance inflation. \texttt{DoWhy GCM} achieves $1.000$ selectivity by omitting negative-control edges in its explicit DAG; bold also marks the best graph-free model. Tier~1 exact RMSE averages all causal probes per formula (eGFR: creatinine; FIB-4: AST, ALT, platelets; ALBI: bilirubin, albumin; BSA: weight, height).}
 \end{table}

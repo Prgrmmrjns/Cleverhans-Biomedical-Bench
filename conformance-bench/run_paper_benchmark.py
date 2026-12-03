@@ -197,7 +197,7 @@ def _manifest_path(out_dir: str, seed: int) -> str:
 
 
 def prepare_cache(a) -> None:
-    from tasks.paper_tasks import exact_egfr_truth, iter_paper_tasks
+    from tasks.paper_tasks import exact_tier1_truth, iter_paper_tasks
 
     manifests: dict[int, dict] = {}
     for seed in a.seeds:
@@ -267,11 +267,10 @@ def prepare_cache(a) -> None:
                     arrays[f"rows_{q.col}"] = rows_p
                     arrays[f"grid_{q.col}"] = grid_p
                     has_exact = False
-                    if t.name == "creatinine_egfr" and q.col == "creatinine":
-                        truth = _compute_exact_truth(exact_egfr_truth, t, rows_p, grid_p)
-                        if truth is not None:
-                            arrays[f"exact_truth_{q.col}"] = truth
-                            has_exact = True
+                    truth = exact_tier1_truth(t.name, q.col, rows_p, grid_p, list(t.features))
+                    if truth is not None:
+                        arrays[f"exact_truth_{q.col}"] = truth
+                        has_exact = True
                     probe_specs.append(
                         dict(
                             col=q.col,

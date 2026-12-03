@@ -1,6 +1,6 @@
 \begin{table}[t]
 \centering
-\caption{Overview of the 14 Clever Hans Biomedical Bench task families (32 tasks) organized into four causal identifiability tiers.}
+\caption{Overview of the 17 Clever Hans Biomedical Bench task families (35 tasks) organized into four causal identifiability tiers.}
 \label{tab:tasks}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
@@ -8,7 +8,10 @@
 \toprule
 Tier & Domain & Task Family (Tasks) & $N$ (Groups) & Causal Probe (Dir.) & Controls / Confounding Structure \\
 \midrule
-T1 & Nephrology & Clinical Formula (eGFR) & 5,650 (5,650) & Creatinine ($-$) & Linked: urea, uric acid; Unlinked: albumin, glucose \\
+T1 & Nephrology & CKD-EPI 2021 (eGFR) & 5,650 (5,650) & Creatinine ($-$) & Linked: urea, uric acid; Unlinked: albumin, glucose \\
+T1 & Hepatology & FIB-4 Liver Fibrosis & 5,498 (5,498) & AST ($+$), ALT ($-$), Platelets ($-$) & Correlated AST--ALT ($r{=}0.71$); Linked: GGT, ALP, bili; Unlinked: SCr, glu \\
+T1 & Hepatology & ALBI Liver Reserve & 5,471 (5,471) & Bilirubin ($+$), Albumin ($-$) & Log--linear law; Linked: AST, ALT, GGT, ALP; Unlinked: SCr, K$^+$ \\
+T1 & Oncology & Du Bois BSA & 5,982 (5,982) & Weight ($+$), Height ($+$) & Power law; Linked: BMI, waist, arm ($r{\approx}0.89$); Unlinked: age, sex \\
 \midrule
 T2 & Cardiology & Cardiac Safety (QTc) & 1,632 (22) & Dofetilide, Quinidine, Ranolazine ($+$) & Unlinked: verapamil (randomized 5-arm crossover) \\
 T2 & Exercise Physiol. & Exercise Physiology (3 tasks) & 791--29.3k (18--857) & Speed / Power ($+$) & Protocol ramp; elapsed time collinear with load \\

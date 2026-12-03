@@ -147,9 +147,12 @@ MODEL_MARKERS = {
     "ccpfn": "d",
 }
 
-# 14 distinct biomedical task families in canonical Tier order
+# 17 distinct biomedical task families in canonical Tier order (4 Tier-1 + 3 Tier-2 + 4 Tier-3 + 6 Tier-4)
 FAMILY_ORDER = [
     "clinical_formula",
+    "hepatology_fib4",
+    "hepatology_albi",
+    "oncology_bsa",
     "cardiac_safety",
     "exercise_physiology",
     "cis_eqtl",
@@ -166,7 +169,10 @@ FAMILY_ORDER = [
 ]
 
 FAMILY_LABELS = {
-    "clinical_formula": "Clinical Formula (eGFR)",
+    "clinical_formula": "CKD-EPI 2021 (eGFR)",
+    "hepatology_fib4": "FIB-4 Liver Fibrosis",
+    "hepatology_albi": "ALBI Liver Reserve",
+    "oncology_bsa": "Du Bois BSA",
     "cardiac_safety": "Cardiac Safety (QTc)",
     "exercise_physiology": "Exercise Physiology",
     "cis_eqtl": "Mendelian cis-eQTL",
@@ -184,6 +190,9 @@ FAMILY_LABELS = {
 
 FAMILY_SHORT = {
     "clinical_formula": "CKD-EPI eGFR",
+    "hepatology_fib4": "FIB-4 Liver",
+    "hepatology_albi": "ALBI Liver",
+    "oncology_bsa": "Du Bois BSA",
     "cardiac_safety": "Drug QTc",
     "exercise_physiology": "Exercise",
     "cis_eqtl": "cis-eQTL",
@@ -220,9 +229,15 @@ KEY_BOOT_TASKS = [
 
 
 def map_task_to_tier_family(task_name: str) -> tuple[int, str]:
-    """Map each of the 32 paper_v1 tasks to its (tier, family) pair."""
+    """Map each of the 35 paper_v1 tasks to its (tier, family) pair."""
     if task_name == "creatinine_egfr":
         return 1, "clinical_formula"
+    if task_name == "fib4_liver":
+        return 1, "hepatology_fib4"
+    if task_name == "albi_liver":
+        return 1, "hepatology_albi"
+    if task_name == "dubois_bsa":
+        return 1, "oncology_bsa"
     if task_name == "drug_qtc":
         return 2, "cardiac_safety"
     if task_name in ("treadmill_speed_hr", "treadmill_speed_vo2", "cycling_power_vo2"):
@@ -1235,7 +1250,10 @@ def compute_finetune_comparison(df_task: pd.DataFrame) -> dict[str, Any]:
                 "delta_mono_viol": float(sub_f3["delta_mono_viol"].mean()),
             }
         else:
-            row_f0 = fam_s0[fam_s0["family"] == fam].iloc[0]
+            sub_f0 = fam_s0[fam_s0["family"] == fam]
+            if len(sub_f0) == 0:
+                continue
+            row_f0 = sub_f0.iloc[0]
             family_combined[fam] = {
                 "n_seeds": 1,
                 "tasks": [t for t, v in per_task_s0.items() if v["family"] == fam],
@@ -1446,7 +1464,7 @@ def build_summary_json(inv: dict, df_task: pd.DataFrame, df_probe: pd.DataFrame,
             },
         }
 
-    print("Running 2,000-resample vectorized row bootstrap across all 32 tasks...", flush=True)
+    print("Running 2,000-resample vectorized row bootstrap across all 35 tasks...", flush=True)
     bootstrap_res = compute_row_bootstrap(inv, df_task)
 
     print("Running Tier 1 exact CKD-EPI + sex-kink diagnostics...", flush=True)
@@ -1468,8 +1486,8 @@ def build_summary_json(inv: dict, df_task: pd.DataFrame, df_probe: pd.DataFrame,
         metadata=dict(
             n_tasks=len(inv["tasks"]),
             n_families=len(FAMILY_ORDER),
-            n_multipoint_tasks=29,
-            n_multipoint_families=13,
+            n_multipoint_tasks=32,
+            n_multipoint_families=16,
             seeds=SEEDS,
             main_models=MAIN_MODELS,
             all_models=ALL_MODELS,
@@ -1507,13 +1525,47 @@ def _tex_esc(s: str) -> str:
     )
 
 
+TIER1_EXACT_TASKS = ["creatinine_egfr", "fib4_liver", "albi_liver", "dubois_bsa"]
+
+
+def compute_tier1_exact_sd() -> dict[str, dict[str, Any]]:
+    """Exact baseline-centered ICE RMSE (in outcome-SD units) vs. analytical truth for all 4 Tier-1 formulas."""
+    out: dict[str, dict[str, Any]] = {}
+    for m in ALL_MODELS:
+        per_task: dict[str, float] = {}
+        for t in TIER1_EXACT_TASKS:
+            vals = []
+            for s in SEEDS:
+                cpath = CACHE_DIR / f"seed{s}" / f"{t}.npz"
+                ipath = ICE_DIR / f"seed{s}" / f"{t}__{m}.npz"
+                if not (cpath.exists() and ipath.exists()):
+                    continue
+                with np.load(cpath) as c, np.load(ipath) as z:
+                    sd = float(np.std(c["ytr"]))
+                    cols = [k[len("exact_truth_"):] for k in c.files if k.startswith("exact_truth_")]
+                    errs = [float(np.sqrt(np.mean((z[f"ice_{col}"] - c[f"exact_truth_{col}"]) ** 2))) / sd
+                            for col in cols if f"ice_{col}" in z.files]
+                    if errs:
+                        vals.append(float(np.mean(errs)))
+            if vals:
+                per_task[t] = float(np.mean(vals))
+        if len(per_task) == len(TIER1_EXACT_TASKS):
+            out[m] = {"per_task": per_task, "mean_sd": float(np.mean(list(per_task.values())))}
+    return out
+
+
 def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
     TABLES_DIR.mkdir(parents=True, exist_ok=True)
+    t1sd = compute_tier1_exact_sd()
+    (TABLES_DIR / "tier1_exact_sd.json").write_text(json.dumps(clean_json(t1sd), indent=1), encoding="utf-8")
     inv_map = {t["name"]: t for t in inv["tasks"]}
 
-    # --- Table 1: 14 Biomedical Task Families across Tiers 1-4 ---
+    # --- Table 1: 17 Biomedical Task Families across Tiers 1-4 ---
     t1_specs = [
-        ("1", "Nephrology", "Clinical Formula (eGFR)", "creatinine_egfr", "Creatinine ($-$)", "Linked: urea, uric acid; Unlinked: albumin, glucose"),
+        ("1", "Nephrology", "CKD-EPI 2021 (eGFR)", "creatinine_egfr", "Creatinine ($-$)", "Linked: urea, uric acid; Unlinked: albumin, glucose"),
+        ("1", "Hepatology", "FIB-4 Liver Fibrosis", "fib4_liver", "AST ($+$), ALT ($-$), Platelets ($-$)", "Correlated AST--ALT ($r{=}0.71$); Linked: GGT, ALP, bili; Unlinked: SCr, glu"),
+        ("1", "Hepatology", "ALBI Liver Reserve", "albi_liver", "Bilirubin ($+$), Albumin ($-$)", "Log--linear law; Linked: AST, ALT, GGT, ALP; Unlinked: SCr, K$^+$"),
+        ("1", "Oncology", "Du Bois BSA", "dubois_bsa", "Weight ($+$), Height ($+$)", "Power law; Linked: BMI, waist, arm ($r{\\approx}0.89$); Unlinked: age, sex"),
         ("2", "Cardiology", "Cardiac Safety (QTc)", "drug_qtc", "Dofetilide, Quinidine, Ranolazine ($+$)", "Unlinked: verapamil (randomized 5-arm crossover)"),
         ("2", "Exercise Physiol.", "Exercise Physiology (3 tasks)", "treadmill_speed_hr, treadmill_speed_vo2, cycling_power_vo2", "Speed / Power ($+$)", "Protocol ramp; elapsed time collinear with load"),
         ("2", "Genomics", "Mendelian \\textit{cis}-eQTL (8 genes)", "eqtl_ENSG*", "Lead \\textit{cis}-SNP dosage ($7+, 1-$)", "Unlinked: 4 \\textit{trans} SNPs per gene; ancestry PCs"),
@@ -1532,7 +1584,7 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
     lines1 = [
         r"\begin{table}[t]",
         r"\centering",
-        r"\caption{Overview of the 14 Clever Hans Biomedical Bench task families (32 tasks) organized into four causal identifiability tiers.}",
+        r"\caption{Overview of the 17 Clever Hans Biomedical Bench task families (35 tasks) organized into four causal identifiability tiers.}",
         r"\label{tab:tasks}",
         r"\scriptsize",
         r"\setlength{\tabcolsep}{4pt}",
@@ -1576,6 +1628,7 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
     best_ov_sign = max(ov_all[m]["causal_sign_agreement_mean"] for m in MAIN_MODELS)
     best_ov_mv = min(ov_mp[m]["causal_mono_row_viol_mean"] for m in nl_models)
     best_ov_ex = min(ov_mp[m]["causal_mono_excursion_sd_mean"] for m in nl_models)
+    best_t1_r2 = max(tm_all["tier_1"][m]["r2_mean"] for m in MAIN_MODELS)
     best_t2_r2 = max(tm_all["tier_2"][m]["r2_mean"] for m in MAIN_MODELS)
     best_t3_r2 = max(tm_all["tier_3"][m]["r2_mean"] for m in MAIN_MODELS)
     best_t4_r2 = max(tm_all["tier_4"][m]["r2_mean"] for m in MAIN_MODELS)
@@ -1588,14 +1641,14 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
     lines2 = [
         r"\begin{table}[t]",
         r"\centering",
-        r"\caption{Cross-tier macro-mean held-out $R^2$ and ICE causal conformance across the 14 biomedical task families (3-seed means; 16 primary models). Multi-point monotonicity violation rate (MV$^*$) and wrong-way excursion SD (Exc$^*$) are averaged over the 13 multi-point families ($n_{\text{grid}}\ge 3$, 29 tasks).}",
+        r"\caption{Cross-tier macro-mean held-out $R^2$ and ICE causal conformance across the 17 biomedical task families (3-seed means; 16 primary models). Multi-point monotonicity violation rate (MV$^*$) and wrong-way excursion SD (Exc$^*$) are averaged over the 16 multi-point families ($n_{\text{grid}}\ge 3$, 32 tasks).}",
         r"\label{tab:tier_summary}",
         r"\scriptsize",
-        r"\setlength{\tabcolsep}{3.2pt}",
-        r"\begin{tabular}{@{}lcccc|cc|cc|ccc@{}}",
+        r"\setlength{\tabcolsep}{3.0pt}",
+        r"\begin{tabular}{@{}lcccc|cc|cc|cc|ccc@{}}",
         r"\toprule",
-        r" & \multicolumn{4}{c|}{\textbf{Overall (14 / 13$^*$ fam.)}} & \multicolumn{2}{c|}{\textbf{Tier 2}} & \multicolumn{2}{c|}{\textbf{Tier 3}} & \multicolumn{3}{c}{\textbf{Tier 4 (Traps)}} \\",
-        r"Model & $R^2$ ($\uparrow$) & Sign ($\uparrow$) & MV$^*$ ($\downarrow$) & Exc$^*$ ($\downarrow$) & $R^2$ & MV & $R^2$ & MV & $R^2$ & Sign & MV \\",
+        r" & \multicolumn{4}{c|}{\textbf{Overall (17 / 16$^*$ fam.)}} & \multicolumn{2}{c|}{\textbf{Tier 1}} & \multicolumn{2}{c|}{\textbf{Tier 2}} & \multicolumn{2}{c|}{\textbf{Tier 3}} & \multicolumn{3}{c}{\textbf{Tier 4 (Traps)}} \\",
+        r"Model & $R^2$ ($\uparrow$) & Sign ($\uparrow$) & MV$^*$ ($\downarrow$) & Exc$^*$ ($\downarrow$) & $R^2$ & MV & $R^2$ & MV & $R^2$ & MV & $R^2$ & Sign & MV \\",
         r"\midrule",
     ]
     for m in MAIN_MODELS:
@@ -1607,6 +1660,8 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
         mv_o = _b(ov_mp[m]["causal_mono_row_viol_mean"], best_ov_mv, allow=is_nl)
         ex_v = ov_mp[m]["causal_mono_excursion_sd_mean"]
         ex_o = f"{ex_v:.2f}" if ex_v >= 1.0 else _b(ex_v, best_ov_ex, allow=is_nl)
+        t1_r2 = _b(tm_all["tier_1"][m]["r2_mean"], best_t1_r2)
+        t1_mv = f"{tm_mp['tier_1'][m]['causal_mono_row_viol_mean']:.3f}"
         t2_r2 = _b(tm_all["tier_2"][m]["r2_mean"], best_t2_r2)
         t2_mv = f"{tm_mp['tier_2'][m]['causal_mono_row_viol_mean']:.3f}"
         t3_r2 = _b(tm_all["tier_3"][m]["r2_mean"], best_t3_r2)
@@ -1616,7 +1671,7 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
         t4_mv = f"{tm_mp['tier_4'][m]['causal_mono_row_viol_mean']:.3f}"
         lines2.append(
             f"{MODEL_LABELS[m]} & {r2_o} & {sg_o} & {mv_o} & {ex_o} & "
-            f"{t2_r2} & {t2_mv} & {t3_r2} & {t3_mv} & {t4_r2} & {t4_s} & {t4_mv} \\\\"
+            f"{t1_r2} & {t1_mv} & {t2_r2} & {t2_mv} & {t3_r2} & {t3_mv} & {t4_r2} & {t4_s} & {t4_mv} \\\\"
         )
 
     lines2.extend([
@@ -1636,17 +1691,21 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
     best_t1_all = min(t1x[m]["exact_ice_rmse_mean"] for m in MAIN_MODELS)
     best_t1_pdp = min(t1x[m]["exact_pdp_rmse_mean"] for m in MAIN_MODELS)
 
+    t1_names = TIER1_EXACT_TASKS
+    best_t1 = {t: min(t1sd[m]["per_task"][t] for m in MAIN_MODELS if m in t1sd) for t in t1_names}
+    best_t1_mean = min(t1sd[m]["mean_sd"] for m in MAIN_MODELS if m in t1sd)
+
     lines3 = [
         r"\begin{table}[t]",
         r"\centering",
-        r"\caption{Negative-control selectivity across the 6 control-equipped families (21 tasks) and exact analytical fidelity on Tier~1 CKD-EPI 2021 eGFR (mL/min/1.73\,m$^2$, 3-seed macro-means).}",
+        r"\caption{Negative-control selectivity across the 9 control-equipped families (24 tasks) and exact analytical counterfactual fidelity across the four Tier~1 clinical formulas (baseline-centered ICE RMSE versus analytical truth, in outcome-SD units; 3-seed means).}",
         r"\label{tab:controls_exact}",
         r"\scriptsize",
         r"\setlength{\tabcolsep}{3.0pt}",
-        r"\begin{tabular}{@{}lcccccc|cccc@{}}",
+        r"\begin{tabular}{@{}lccccc|ccccc@{}}",
         r"\toprule",
-        r" & \multicolumn{6}{c|}{\textbf{Negative-Control Selectivity \& Leakage}} & \multicolumn{4}{c}{\textbf{Tier 1 Exact CKD-EPI 2021}} \\",
-        r"Model & Sel ($\uparrow$) & Link SD & Unl SD & CN Sel & Prot Sel & eQTL Sel & ICE ($\downarrow$) & F / M ($\downarrow$) & PDP ($\downarrow$) & $r$ ($\uparrow$) \\",
+        r" & \multicolumn{5}{c|}{\textbf{Negative-Control Selectivity \& Leakage}} & \multicolumn{5}{c}{\textbf{Tier 1 Exact ICE RMSE (SD, $\downarrow$)}} \\",
+        r"Model & Sel ($\uparrow$) & Link SD & Unl SD & CN Sel & eQTL Sel & eGFR & FIB-4 & ALBI & BSA & Mean \\",
         r"\midrule",
     ]
     for m in MAIN_MODELS:
@@ -1659,21 +1718,18 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
         uv = o["family_macro_nc_unlinked_abs_sd"]
         unl_s = _b(uv, best_unl) if m != "dowhy_gcm" else f"\\textbf{{{uv:.3f}}}"
         cn_s = f"{nc['by_family']['omics_cn_mrna'][m]['selectivity_index']:.3f}" + ("$^\\dagger$" if m == "linear" else "")
-        pr_s = f"{nc['by_family']['omics_mrna_protein'][m]['selectivity_index']:.3f}"
         eq_s = f"{nc['by_family']['cis_eqtl'][m]['selectivity_index']:.3f}"
-        t1_ice = _b(t1x[m]["exact_ice_rmse_mean"], best_t1_all, fmt=".2f", tol=5e-3)
-        t1_fm = f"{t1x[m]['ice_rmse_female_mean']:.2f} / {t1x[m]['ice_rmse_male_mean']:.2f}"
-        t1_pdp = _b(t1x[m]["exact_pdp_rmse_mean"], best_t1_pdp, fmt=".2f", tol=5e-3)
-        t1_r = f"{t1x[m]['exact_pdp_shape_corr_mean']:.5f}"
+        t1_cells = [_b(t1sd[m]["per_task"][t], best_t1[t], fmt=".3f") for t in t1_names]
+        t1_mean = _b(t1sd[m]["mean_sd"], best_t1_mean, fmt=".3f")
         lines3.append(
-            f"{MODEL_LABELS[m]} & {sel_s} & {lnk_s} & {unl_s} & {cn_s} & {pr_s} & {eq_s} & "
-            f"{t1_ice} & {t1_fm} & {t1_pdp} & {t1_r} \\\\"
+            f"{MODEL_LABELS[m]} & {sel_s} & {lnk_s} & {unl_s} & {cn_s} & {eq_s} & "
+            + " & ".join(t1_cells) + f" & {t1_mean} \\\\"
         )
 
     lines3.extend([
         r"\botrule",
         r"\end{tabular}",
-        r"\footnotetext{$^\dagger$Under $r \approx 0.86$--$1.00$ amplicon collinearity, unregularized \texttt{Linear} suffers extreme variance inflation ($9.91$\,SD linked leakage). \texttt{DoWhy GCM} achieves $1.000$ selectivity by omitting negative-control edges in its explicit DAG; bold also marks the best graph-free model.}",
+        r"\footnotetext{$^\dagger$Under $r \approx 0.86$--$1.00$ amplicon collinearity, unregularized \texttt{Linear} suffers extreme variance inflation. \texttt{DoWhy GCM} achieves $1.000$ selectivity by omitting negative-control edges in its explicit DAG; bold also marks the best graph-free model. Tier~1 exact RMSE averages all causal probes per formula (eGFR: creatinine; FIB-4: AST, ALT, platelets; ALBI: bilirubin, albumin; BSA: weight, height).}",
         r"\end{table}",
     ])
     (TABLES_DIR / "table3_controls_and_exact.tex").write_text("\n".join(lines3) + "\n", encoding="utf-8")
@@ -1698,7 +1754,7 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
     lines_s = [
         r"\begin{table}[t]",
         r"\centering",
-        r"\caption{Per-task 3-seed mean held-out $R^2$ across all 32 tasks and 16 primary models. Binary probes ($n_{\text{grid}}=2$) are marked with $^\dagger$.}",
+        r"\caption{Per-task 3-seed mean held-out $R^2$ across all 35 tasks and 16 primary models. Binary probes ($n_{\text{grid}}=2$) are marked with $^\dagger$.}",
         r"\label{tab:supp_all_tasks}",
         r"\tiny",
         r"\setlength{\tabcolsep}{2.0pt}",
@@ -1719,7 +1775,7 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
     lines_s.extend([
         r"\begin{table}[t]",
         r"\centering",
-        r"\caption{Per-task 3-seed mean causal sign agreement / ICE monotonicity violation rate (Sign/MV) across all 32 tasks and 16 primary models.}",
+        r"\caption{Per-task 3-seed mean causal sign agreement / ICE monotonicity violation rate (Sign/MV) across all 35 tasks and 16 primary models.}",
         r"\label{tab:supp_all_tasks_conf}",
         r"\tiny",
         r"\setlength{\tabcolsep}{1.6pt}",
@@ -2219,7 +2275,7 @@ def plot_fig5(summary: dict[str, Any]) -> None:
     ax1.set_yticklabels([MODEL_LABELS[m] for m in MAIN_MODELS], fontsize=8.8)
     ax1.invert_yaxis()
     ax1.set_xlim(-0.03, 0.72)
-    ax1.set_xlabel("Monotonicity Violation Rate (13 multi-point families)", fontsize=9.0)
+    ax1.set_xlabel("Monotonicity Violation Rate (16 multi-point families)", fontsize=9.0)
     ax1.set_title("A. Mean PDP Masks Individual ICE Non-Monotonicity", fontsize=10.2, pad=8)
     ax1.legend(loc="lower right", fontsize=8.2)
     ax1.grid(axis="x", alpha=0.22, lw=0.6)
@@ -2334,15 +2390,16 @@ def plot_fig6(summary: dict[str, Any]) -> None:
 
     # --- Panel B: TabICLv2 vs TabICLv2-FT (Delta R2 & Delta Mono Viol across 14 families) ---
     ax_b = fig.add_subplot(gs[0, 1])
-    y_f = np.arange(len(FAMILY_ORDER))
-    dr2 = [ft_fams[f]["delta_r2"] for f in FAMILY_ORDER]
-    dmv = [ft_fams[f]["delta_mono_viol"] for f in FAMILY_ORDER]
+    ft_order = [f for f in FAMILY_ORDER if f in ft_fams]
+    y_f = np.arange(len(ft_order))
+    dr2 = [ft_fams[f]["delta_r2"] for f in ft_order]
+    dmv = [ft_fams[f]["delta_mono_viol"] for f in ft_order]
     h = 0.36
     ax_b.barh(y_f - h / 2, dr2, height=h, color="#0072B2", alpha=0.88, label="$\\Delta R^2$ (FT $-$ Base)")
     ax_b.barh(y_f + h / 2, dmv, height=h, color="#009E73", alpha=0.85, label="$\\Delta$ ICE Mono. Viol. ($\\downarrow$ better)")
     ax_b.axvline(0, color="#222222", lw=0.9)
     ax_b.set_yticks(y_f)
-    lbls_b = [FAMILY_SHORT[f] + (" (s0)" if ft_fams[f]["n_seeds"] == 1 else "") for f in FAMILY_ORDER]
+    lbls_b = [FAMILY_SHORT[f] + (" (s0)" if ft_fams[f]["n_seeds"] == 1 else "") for f in ft_order]
     ax_b.set_yticklabels(lbls_b, fontsize=7.8)
     ax_b.invert_yaxis()
     ax_b.set_xlim(-0.18, 0.08)
@@ -2381,7 +2438,7 @@ def plot_fig6(summary: dict[str, Any]) -> None:
     ax_c.set_xticks(pos)
     ax_c.set_xticklabels([MODEL_SHORT[m] for m in MAIN_MODELS], rotation=35, ha="right", fontsize=8.0)
     ax_c.set_ylim(-0.005, 0.22)
-    ax_c.set_ylabel("Cross-Seed SD (3 splits, 32 tasks)", fontsize=8.8)
+    ax_c.set_ylabel("Cross-Seed SD (3 splits, 35 tasks)", fontsize=8.8)
     ax_c.set_title("C. Cross-Seed Stability", fontsize=10.0, pad=6)
     h_c = [
         mpatches.Patch(color="#0072B2", alpha=0.7, label="$R^2$ SD"),
