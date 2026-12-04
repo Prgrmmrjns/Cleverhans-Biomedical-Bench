@@ -59,7 +59,7 @@
           <div class="sec-eyebrow">Live Results · 1,680 Cells · 0 Failures</div>
           <h2>16-Model Conformance Leaderboard</h2>
           <p class="sec-desc">
-            17-family macro-means across 3 subject-grouped splits (multi-point ICE monotonicity violation rate and excursion SD over the 16 multi-point families; Tier 1 exact RMSE = baseline-centered ICE error vs. analytical truth in outcome-SD units, averaged over CKD-EPI, FIB-4, ALBI, and Du Bois BSA). Click any column header to sort.
+            Ranked by <strong>Identifiable Conformance Score (ICS, 0–100)</strong> — equal-weighted mean of 4 bounded pillars on identifiable Tiers 1–3 (Sign, Smoothness, Selectivity, Tier 1 Exact Fidelity) — alongside held-out R² and a separate Tier 4 Confounding Trap Sign score. Click any column header to sort.
           </p>
         </div>
 
@@ -83,7 +83,8 @@
               <tr>
                 <th>Model</th>
                 <th>Paradigm</th>
-                <th data-key="r2" class="sorted">Mean R² ↑</th>
+                <th data-key="ics" class="sorted">ICS (0–100) ↑</th>
+                <th data-key="r2">Mean R² ↑</th>
                 <th data-key="sign">Sign Agr ↑</th>
                 <th data-key="mv">ICE Mono Viol ↓</th>
                 <th data-key="exc">Excursion SD ↓</th>
@@ -160,12 +161,12 @@
         </div>
 
         <div class="fig-tabs">
-          <button class="pill active" data-fig="fig2">Fig 2 · 16-Model Heatmap</button>
+          <button class="pill active" data-fig="fig2">Fig 2 · Pareto &amp; ICS Score</button>
+          <button class="pill" data-fig="fig3">Fig 3 · Three Failure Modes</button>
           <button class="pill" data-fig="fig1">Fig 1 · 4-Tier ICE Curves</button>
-          <button class="pill" data-fig="fig3">Fig 3 · Accuracy vs. Conformance</button>
         </div>
         <div class="fig-frame">
-          <img id="fig-img" src="assets/fig2_conformance_heatmap.png" alt="Benchmark publication figure" />
+          <img id="fig-img" src="assets/fig_main2_pareto_and_ics.png" alt="Benchmark publication figure" />
         </div>
         <p id="fig-cap" class="fig-cap">
           Figure 2 — 16-model × 17-family conformance heatmap (held-out R², sign agreement, ICE monotonicity violation rate, and wrong-way excursion SD across 3 subject-grouped splits).

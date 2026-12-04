@@ -21,36 +21,38 @@
 
 ---
 
-## Key Visual: 16-Model × 17-Family Conformance Matrix
+## Key Visual: Accuracy ($R^2$) vs. Identifiable Conformance Score (`ICS`, 0–100)
 
 <p align="center">
-  <img src="docs/assets/fig2_conformance_heatmap.png" alt="16-model conformance heatmap across 17 biomedical task families" width="100%" />
+  <img src="docs/assets/fig_main2_pareto_and_ics.png" alt="Accuracy vs Identifiable Conformance Score (ICS 0-100) and Tier 4 Confounding Collapse" width="100%" />
 </p>
 
 ---
 
-## 16-Model Headline Leaderboard (17-Family Macro-Means, 3 Grouped Splits)
+## 16-Model Headline Leaderboard (Ranked by ICS, 0–100)
 
-| Model | Paradigm | Mean $R^2$ ↑ | Sign Agr ↑ | ICE Mono Viol ↓ | Excursion SD ↓ | Selectivity ↑ | T1 Exact RMSE (SD) ↓ | T4 Sign ↑ |
+**Identifiable Conformance Score (`ICS`, 0–100)** = equal-weighted mean of 4 bounded $[0,1]$ pillars on identifiable Tiers 1–3 (**Sign Agreement**, **ICE Smoothness**, **Negative-Control Selectivity**, and **Tier 1 Exact Fidelity**; weight-sensitivity $\rho = 0.952$–$0.987$). **Tier 4 Trap Sign** is reported separately to expose unmeasured clinical confounding.
+
+| Model | Paradigm | **ICS (0–100)** ↑ | Mean $R^2$ ↑ | Sign (T1–3) | Smooth (T1–3) | Selectivity | T1 Fidelity | Tier 4 Trap Sign ↑ |
 | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| **TabPFN-4** | In-context Tabular FM (API) | **0.568** | 0.879 | 0.152 | 0.021 | 0.922 | 0.093 | 0.700 |
-| **CCPFN** | Continuous-treatment Causal PFN | 0.538 | 0.860 | 0.073 | 0.011 | 0.902 | 0.126 | 0.655 |
-| **TabICLv2** | In-context Tabular FM | 0.532 | 0.882 | 0.257 | 0.058 | 0.927 | 0.111 | 0.676 |
-| **EBM** | Glassbox additive GAM | 0.531 | 0.887 | 0.406 | 0.064 | 0.902 | 0.202 | 0.702 |
-| **TabDPT** | In-context Tabular FM | 0.528 | 0.873 | 0.218 | 0.040 | 0.926 | **0.073** | 0.674 |
-| **TabPFN-v3** | In-context Tabular FM | 0.513 | 0.871 | 0.262 | 0.055 | 0.939 | 0.153 | 0.654 |
-| **CatBoost** | GBDT | 0.502 | 0.868 | 0.429 | 0.107 | 0.879 | 0.201 | 0.666 |
-| **Ridge** | L2-regularized linear | 0.495 | 0.853 | 0.010 | 0.005 | 0.890 | 0.653 | 0.667 |
-| **Linear** | Linear OLS | 0.491 | 0.827 | 0.101 | 5.57 | 0.914 | 0.603 | 0.667 |
-| **Random Forest** | Bagged trees | 0.490 | 0.871 | 0.438 | 0.088 | 0.901 | 0.287 | 0.666 |
-| **DoWhy GCM** | Explicit DAG SCM | 0.486 | 0.871 | 0.430 | 0.120 | **1.000** | 0.207 | 0.658 |
-| **TabM** | BatchEnsemble MLP | 0.485 | 0.858 | 0.131 | 0.028 | 0.906 | 0.178 | 0.632 |
-| **LightGBM** | GBDT | 0.479 | 0.874 | 0.420 | 0.120 | 0.932 | 0.226 | 0.673 |
-| **EconML DML** | Cross-fitted Double ML | 0.434 | 0.823 | 0.074 | 0.172 | 0.839 | 0.400 | 0.623 |
-| **XGBoost** | GBDT | 0.412 | 0.857 | 0.555 | 0.235 | 0.909 | 0.220 | 0.644 |
-| **XGB-Mono** | Monotonic GBDT | 0.405 | **0.941** | **0.000** | **0.000** | 0.923 | 0.220 | **0.833** |
+| **TabDPT** | Tabular FM | **94.3** | 0.528 | 0.982 | 0.935 | 0.926 | **0.927** | 0.674 |
+| **TabPFN-4** | Tabular FM (API) | 93.6 | **0.568** | 0.977 | 0.936 | 0.922 | 0.907 | 0.700 |
+| **CCPFN**‡ | Causal FM | 93.0 | 0.538 | 0.972 | **0.973** | 0.902 | 0.874 | 0.655 |
+| **TabICLv2** | Tabular FM | 92.5 | 0.532 | **0.994** | 0.890 | 0.927 | 0.889 | 0.676 |
+| **TabM** | Deep Tabular | 91.7 | 0.485 | 0.981 | 0.959 | 0.906 | 0.822 | 0.632 |
+| **TabPFN-v3** | Tabular FM | 91.5 | 0.513 | 0.989 | 0.885 | **0.939** | 0.847 | 0.654 |
+| **LightGBM** | GBDT | 87.8 | 0.479 | 0.984 | 0.821 | 0.932 | 0.774 | 0.673 |
+| **EBM** | Glassbox GAM | 87.4 | 0.531 | 0.989 | 0.808 | 0.902 | 0.798 | **0.702** |
+| **CatBoost** | GBDT | 86.9 | 0.502 | 0.979 | 0.818 | 0.879 | 0.799 | 0.666 |
+| **Random Forest** | Bagged Trees | 85.0 | 0.490 | 0.983 | 0.804 | 0.901 | 0.713 | 0.666 |
+| **EconML DML**‡ | Double ML | 83.6 | 0.434 | 0.932 | 0.972 | 0.839 | 0.600 | 0.623 |
+| **XGBoost** | GBDT | 82.8 | 0.412 | 0.973 | 0.649 | 0.909 | 0.780 | 0.644 |
+| **Ridge** | Linear (L2) | 79.8 | 0.495 | 0.955 | 1.000 | 0.890 | 0.347 | 0.667 |
+| **Linear** | Linear (OLS) | 79.6 | 0.491 | 0.914 | 0.960 | 0.914 | 0.397 | 0.667 |
+| *XGB-Mono (known signs)* | *Oracle Bound* | *92.6* | *0.405* | *0.999* | *1.000* | *0.923* | *0.780* | *0.833* |
+| *DoWhy GCM (known DAG)* | *Oracle Bound* | *90.0* | *0.486* | *0.987* | *0.819* | *1.000* | *0.793* | *0.658* |
 
-<sub>*Multi-point ICE monotonicity violation rate and excursion SD are averaged across the 16 multi-point families ($n_{\text{grid}} \ge 3$); Tier 1 exact RMSE is the baseline-centered ICE error versus analytical truth in outcome-SD units, averaged over CKD-EPI 2021, FIB-4, ALBI, and Du Bois BSA.*</sub>
+<sub>*‡ Fitted per designated probe column $T$. Oracle-structural reference bounds receive ground-truth signs (`XGB-Mono`) or domain DAG (`DoWhy GCM`) at fit time.*</sub>
 
 ---
 
