@@ -125,7 +125,7 @@ MODEL_COLORS = {
     "tabicl": "#009E73",        # bluish green
     "tabicl_ft": "#56B4E9",     # sky blue
     "tabdpt": "#8B5CF6",        # distinct violet
-    "ccpfn": "#0F172A",         # deep ink navy
+    "ccpfn": "#991B1B",         # deep crimson (distinct from Ridge charcoal)
 }
 
 MODEL_MARKERS = {
@@ -1617,83 +1617,102 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
     lines1.extend([r"\botrule", r"\end{tabular}", r"\end{table}"])
     (TABLES_DIR / "table1_tasks.tex").write_text("\n".join(lines1) + "\n", encoding="utf-8")
 
-    # --- Table 2: Model-by-Tier Summary (Portrait: 16 models as rows) ---
+    # --- Table 2: Model-by-Tier Summary (Portrait: 16 models in 3 blocks) ---
     tm_all = summary["tier_macro_means"]
     tm_mp = summary["tier_multipoint_macro_means"]
     ov_all = summary["overall_macro_means"]["all_14_families"]
     ov_mp = summary["overall_macro_means"]["multipoint_13_families"]
-    nl_models = [m for m in MAIN_MODELS if m not in ("linear", "ridge")]
+    ORACLE_MODELS = ["dowhy_gcm", "xgb_mono"]
+    BASE_UNCONSTRAINED = [m for m in MAIN_MODELS if m not in FM_MODELS and m not in ORACLE_MODELS]
+    UNCONSTRAINED_MODELS = BASE_UNCONSTRAINED + FM_MODELS
+    nl_unconstrained = [m for m in UNCONSTRAINED_MODELS if m not in ("linear", "ridge")]
+    PER_PROBE_MODELS = {"econml_dml", "ccpfn"}
 
-    best_ov_r2 = max(ov_all[m]["r2_mean"] for m in MAIN_MODELS)
-    best_ov_sign = max(ov_all[m]["causal_sign_agreement_mean"] for m in MAIN_MODELS)
-    best_ov_mv = min(ov_mp[m]["causal_mono_row_viol_mean"] for m in nl_models)
-    best_ov_ex = min(ov_mp[m]["causal_mono_excursion_sd_mean"] for m in nl_models)
-    best_t1_r2 = max(tm_all["tier_1"][m]["r2_mean"] for m in MAIN_MODELS)
-    best_t2_r2 = max(tm_all["tier_2"][m]["r2_mean"] for m in MAIN_MODELS)
-    best_t3_r2 = max(tm_all["tier_3"][m]["r2_mean"] for m in MAIN_MODELS)
-    best_t4_r2 = max(tm_all["tier_4"][m]["r2_mean"] for m in MAIN_MODELS)
-    best_t4_s = max(tm_all["tier_4"][m]["causal_sign_agreement_mean"] for m in MAIN_MODELS)
+    best_ov_r2 = max(ov_all[m]["r2_mean"] for m in UNCONSTRAINED_MODELS)
+    best_ov_sign = max(ov_all[m]["causal_sign_agreement_mean"] for m in UNCONSTRAINED_MODELS)
+    best_ov_mv = min(ov_mp[m]["causal_mono_row_viol_mean"] for m in nl_unconstrained)
+    best_ov_ex = min(ov_mp[m]["causal_mono_excursion_sd_mean"] for m in nl_unconstrained)
+    best_t1_r2 = max(tm_all["tier_1"][m]["r2_mean"] for m in UNCONSTRAINED_MODELS)
+    best_t2_r2 = max(tm_all["tier_2"][m]["r2_mean"] for m in UNCONSTRAINED_MODELS)
+    best_t3_r2 = max(tm_all["tier_3"][m]["r2_mean"] for m in UNCONSTRAINED_MODELS)
+    best_t4_r2 = max(tm_all["tier_4"][m]["r2_mean"] for m in UNCONSTRAINED_MODELS)
+    best_t4_s = max(tm_all["tier_4"][m]["causal_sign_agreement_mean"] for m in UNCONSTRAINED_MODELS)
 
     def _b(val: float, best: float, fmt: str = ".3f", allow: bool = True, tol: float = 5e-4) -> str:
         s = f"{val:{fmt}}"
         return f"\\textbf{{{s}}}" if (allow and abs(val - best) < tol) else s
 
+    def _mlabel(m: str) -> str:
+        lbl = MODEL_LABELS[m]
+        if m in PER_PROBE_MODELS:
+            lbl += "$^\\ddagger$"
+        elif m == "dowhy_gcm":
+            lbl += " (DAG)"
+        elif m == "xgb_mono":
+            lbl += " (sign)"
+        return lbl
+
     lines2 = [
         r"\begin{table}[t]",
         r"\centering",
-        r"\caption{Cross-tier macro-mean held-out $R^2$ and ICE causal conformance across the 17 biomedical task families (3-seed means; 16 primary models). Multi-point monotonicity violation rate (MV$^*$) and wrong-way excursion SD (Exc$^*$) are averaged over the 16 multi-point families ($n_{\text{grid}}\ge 3$, 32 tasks).}",
+        r"\caption{Cross-tier macro-mean held-out $R^2$ and ICE causal conformance across the 17 biomedical task families (3-seed means; 16 primary models). Multi-point monotonicity violation rate (MV$^*$) and wrong-way excursion SD (Exc$^*$) are averaged over the 16 multi-point families ($n_{\text{grid}}\ge 3$, 32 tasks). Oracle-structural reference bounds (\texttt{DoWhy GCM} with known DAG; \texttt{XGB-Mono} with known signs) are separated in the bottom block.}",
         r"\label{tab:tier_summary}",
         r"\scriptsize",
-        r"\setlength{\tabcolsep}{3.0pt}",
+        r"\setlength{\tabcolsep}{2.8pt}",
         r"\begin{tabular}{@{}lcccc|cc|cc|cc|ccc@{}}",
         r"\toprule",
         r" & \multicolumn{4}{c|}{\textbf{Overall (17 / 16$^*$ fam.)}} & \multicolumn{2}{c|}{\textbf{Tier 1}} & \multicolumn{2}{c|}{\textbf{Tier 2}} & \multicolumn{2}{c|}{\textbf{Tier 3}} & \multicolumn{3}{c}{\textbf{Tier 4 (Traps)}} \\",
         r"Model & $R^2$ ($\uparrow$) & Sign ($\uparrow$) & MV$^*$ ($\downarrow$) & Exc$^*$ ($\downarrow$) & $R^2$ & MV & $R^2$ & MV & $R^2$ & MV & $R^2$ & Sign & MV \\",
         r"\midrule",
     ]
-    for m in MAIN_MODELS:
-        is_nl = m in nl_models
-        if m == "tabpfn3_local":
-            lines2.append(r"\midrule")
-        r2_o = _b(ov_all[m]["r2_mean"], best_ov_r2)
-        sg_o = _b(ov_all[m]["causal_sign_agreement_mean"], best_ov_sign)
-        mv_o = _b(ov_mp[m]["causal_mono_row_viol_mean"], best_ov_mv, allow=is_nl)
-        ex_v = ov_mp[m]["causal_mono_excursion_sd_mean"]
-        ex_o = f"{ex_v:.2f}" if ex_v >= 1.0 else _b(ex_v, best_ov_ex, allow=is_nl)
-        t1_r2 = _b(tm_all["tier_1"][m]["r2_mean"], best_t1_r2)
-        t1_mv = f"{tm_mp['tier_1'][m]['causal_mono_row_viol_mean']:.3f}"
-        t2_r2 = _b(tm_all["tier_2"][m]["r2_mean"], best_t2_r2)
-        t2_mv = f"{tm_mp['tier_2'][m]['causal_mono_row_viol_mean']:.3f}"
-        t3_r2 = _b(tm_all["tier_3"][m]["r2_mean"], best_t3_r2)
-        t3_mv = f"{tm_mp['tier_3'][m]['causal_mono_row_viol_mean']:.3f}"
-        t4_r2 = _b(tm_all["tier_4"][m]["r2_mean"], best_t4_r2)
-        t4_s = _b(tm_all["tier_4"][m]["causal_sign_agreement_mean"], best_t4_s)
-        t4_mv = f"{tm_mp['tier_4'][m]['causal_mono_row_viol_mean']:.3f}"
-        lines2.append(
-            f"{MODEL_LABELS[m]} & {r2_o} & {sg_o} & {mv_o} & {ex_o} & "
-            f"{t1_r2} & {t1_mv} & {t2_r2} & {t2_mv} & {t3_r2} & {t3_mv} & {t4_r2} & {t4_s} & {t4_mv} \\\\"
-        )
+    ordered_blocks = [
+        (None, BASE_UNCONSTRAINED),
+        (r"\midrule", FM_MODELS),
+        (r"\midrule" + "\n" + r"\multicolumn{14}{@{}l}{\textit{Oracle-structural reference bounds (known DAG or ground-truth causal signs supplied at fit time)}} \\", ORACLE_MODELS),
+    ]
+    for sep, block in ordered_blocks:
+        if sep:
+            lines2.append(sep)
+        for m in block:
+            is_unc = m in UNCONSTRAINED_MODELS
+            is_nl = m in nl_unconstrained
+            r2_o = _b(ov_all[m]["r2_mean"], best_ov_r2, allow=is_unc)
+            sg_o = _b(ov_all[m]["causal_sign_agreement_mean"], best_ov_sign, allow=is_unc)
+            mv_o = _b(ov_mp[m]["causal_mono_row_viol_mean"], best_ov_mv, allow=is_nl)
+            ex_v = ov_mp[m]["causal_mono_excursion_sd_mean"]
+            ex_o = f"{ex_v:.2f}" if ex_v >= 1.0 else _b(ex_v, best_ov_ex, allow=is_nl)
+            t1_r2 = _b(tm_all["tier_1"][m]["r2_mean"], best_t1_r2, allow=is_unc)
+            t1_mv = f"{tm_mp['tier_1'][m]['causal_mono_row_viol_mean']:.3f}"
+            t2_r2 = _b(tm_all["tier_2"][m]["r2_mean"], best_t2_r2, allow=is_unc)
+            t2_mv = f"{tm_mp['tier_2'][m]['causal_mono_row_viol_mean']:.3f}"
+            t3_r2 = _b(tm_all["tier_3"][m]["r2_mean"], best_t3_r2, allow=is_unc)
+            t3_mv = f"{tm_mp['tier_3'][m]['causal_mono_row_viol_mean']:.3f}"
+            t4_r2 = _b(tm_all["tier_4"][m]["r2_mean"], best_t4_r2, allow=is_unc)
+            t4_s = _b(tm_all["tier_4"][m]["causal_sign_agreement_mean"], best_t4_s, allow=is_unc)
+            t4_mv = f"{tm_mp['tier_4'][m]['causal_mono_row_viol_mean']:.3f}"
+            lines2.append(
+                f"{_mlabel(m)} & {r2_o} & {sg_o} & {mv_o} & {ex_o} & "
+                f"{t1_r2} & {t1_mv} & {t2_r2} & {t2_mv} & {t3_r2} & {t3_mv} & {t4_r2} & {t4_s} & {t4_mv} \\\\"
+            )
 
     lines2.extend([
         r"\botrule",
         r"\end{tabular}",
-        r"\footnotetext{Top block: non-FM baselines, deep tabular (\texttt{TabM}), and explicit causal frameworks (\texttt{DoWhy GCM}, \texttt{EconML DML}); bottom block: foundation models. Bold marks the best value per column (for MV$^*$ and Exc$^*$, best among nonlinear models). Tier~1 exact metrics are reported in Table~\ref{tab:controls_exact}.}",
+        r"\footnotetext{Top block: unconstrained classical, deep (\texttt{TabM}), and Double ML baselines; middle block: foundation models; bottom block: oracle-structural reference bounds. $^\ddagger$Fitted per designated treatment column $T$. Bold marks the best unconstrained model per column (for MV$^*$ and Exc$^*$, best unconstrained nonlinear model).}",
         r"\end{table}",
     ])
     (TABLES_DIR / "table2_tier_summary.tex").write_text("\n".join(lines2) + "\n", encoding="utf-8")
 
-    # --- Table 3: Negative-Control Selectivity & Tier 1 Exact CKD-EPI Fidelity (Portrait: 16 models as rows) ---
+    # --- Table 3: Negative-Control Selectivity & Tier 1 Exact Fidelity (Portrait: 16 models in 3 blocks) ---
     nc = summary["negative_controls_and_multicollinearity"]
     t1x = summary["tier1_exact_ckdepi"]
-    best_sel_ng = max(nc["overall_by_model"][m]["family_macro_selectivity_index"] for m in MAIN_MODELS if m != "dowhy_gcm")
-    best_lnk = min(nc["overall_by_model"][m]["family_macro_nc_linked_abs_sd"] for m in MAIN_MODELS if m != "dowhy_gcm")
-    best_unl = min(nc["overall_by_model"][m]["family_macro_nc_unlinked_abs_sd"] for m in MAIN_MODELS if m != "dowhy_gcm")
-    best_t1_all = min(t1x[m]["exact_ice_rmse_mean"] for m in MAIN_MODELS)
-    best_t1_pdp = min(t1x[m]["exact_pdp_rmse_mean"] for m in MAIN_MODELS)
+    best_sel_ng = max(nc["overall_by_model"][m]["family_macro_selectivity_index"] for m in UNCONSTRAINED_MODELS)
+    best_lnk = min(nc["overall_by_model"][m]["family_macro_nc_linked_abs_sd"] for m in UNCONSTRAINED_MODELS)
+    best_unl = min(nc["overall_by_model"][m]["family_macro_nc_unlinked_abs_sd"] for m in UNCONSTRAINED_MODELS)
 
     t1_names = TIER1_EXACT_TASKS
-    best_t1 = {t: min(t1sd[m]["per_task"][t] for m in MAIN_MODELS if m in t1sd) for t in t1_names}
-    best_t1_mean = min(t1sd[m]["mean_sd"] for m in MAIN_MODELS if m in t1sd)
+    best_t1 = {t: min(t1sd[m]["per_task"][t] for m in UNCONSTRAINED_MODELS if m in t1sd) for t in t1_names}
+    best_t1_mean = min(t1sd[m]["mean_sd"] for m in UNCONSTRAINED_MODELS if m in t1sd)
 
     lines3 = [
         r"\begin{table}[t]",
@@ -1701,35 +1720,42 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
         r"\caption{Negative-control selectivity across the 9 control-equipped families (24 tasks) and exact analytical counterfactual fidelity across the four Tier~1 clinical formulas (baseline-centered ICE RMSE versus analytical truth, in outcome-SD units; 3-seed means).}",
         r"\label{tab:controls_exact}",
         r"\scriptsize",
-        r"\setlength{\tabcolsep}{3.0pt}",
+        r"\setlength{\tabcolsep}{2.8pt}",
         r"\begin{tabular}{@{}lccccc|ccccc@{}}",
         r"\toprule",
         r" & \multicolumn{5}{c|}{\textbf{Negative-Control Selectivity \& Leakage}} & \multicolumn{5}{c}{\textbf{Tier 1 Exact ICE RMSE (SD, $\downarrow$)}} \\",
         r"Model & Sel ($\uparrow$) & Link SD & Unl SD & CN Sel & eQTL Sel & eGFR & FIB-4 & ALBI & BSA & Mean \\",
         r"\midrule",
     ]
-    for m in MAIN_MODELS:
-        if m == "tabpfn3_local":
-            lines3.append(r"\midrule")
-        o = nc["overall_by_model"][m]
-        sel_s = f"\\textbf{{{o['family_macro_selectivity_index']:.3f}}}" if (m == "dowhy_gcm" or abs(o["family_macro_selectivity_index"] - best_sel_ng) < 5e-4) else f"{o['family_macro_selectivity_index']:.3f}"
-        lv = o["family_macro_nc_linked_abs_sd"]
-        lnk_s = f"{lv:.2f}" if lv >= 1.0 else (_b(lv, best_lnk) if m != "dowhy_gcm" else f"\\textbf{{{lv:.3f}}}")
-        uv = o["family_macro_nc_unlinked_abs_sd"]
-        unl_s = _b(uv, best_unl) if m != "dowhy_gcm" else f"\\textbf{{{uv:.3f}}}"
-        cn_s = f"{nc['by_family']['omics_cn_mrna'][m]['selectivity_index']:.3f}" + ("$^\\dagger$" if m == "linear" else "")
-        eq_s = f"{nc['by_family']['cis_eqtl'][m]['selectivity_index']:.3f}"
-        t1_cells = [_b(t1sd[m]["per_task"][t], best_t1[t], fmt=".3f") for t in t1_names]
-        t1_mean = _b(t1sd[m]["mean_sd"], best_t1_mean, fmt=".3f")
-        lines3.append(
-            f"{MODEL_LABELS[m]} & {sel_s} & {lnk_s} & {unl_s} & {cn_s} & {eq_s} & "
-            + " & ".join(t1_cells) + f" & {t1_mean} \\\\"
-        )
+    ordered_blocks3 = [
+        (None, BASE_UNCONSTRAINED),
+        (r"\midrule", FM_MODELS),
+        (r"\midrule" + "\n" + r"\multicolumn{11}{@{}l}{\textit{Oracle-structural reference bounds (known DAG omits null edges; known causal signs)}} \\", ORACLE_MODELS),
+    ]
+    for sep, block in ordered_blocks3:
+        if sep:
+            lines3.append(sep)
+        for m in block:
+            is_unc = m in UNCONSTRAINED_MODELS
+            o = nc["overall_by_model"][m]
+            sel_s = _b(o["family_macro_selectivity_index"], best_sel_ng, allow=is_unc)
+            lv = o["family_macro_nc_linked_abs_sd"]
+            lnk_s = f"{lv:.2f}" if lv >= 1.0 else _b(lv, best_lnk, allow=is_unc)
+            uv = o["family_macro_nc_unlinked_abs_sd"]
+            unl_s = _b(uv, best_unl, allow=is_unc)
+            cn_s = f"{nc['by_family']['omics_cn_mrna'][m]['selectivity_index']:.3f}" + ("$^\\dagger$" if m == "linear" else "")
+            eq_s = f"{nc['by_family']['cis_eqtl'][m]['selectivity_index']:.3f}"
+            t1_cells = [_b(t1sd[m]["per_task"][t], best_t1[t], fmt=".3f", allow=is_unc) for t in t1_names]
+            t1_mean = _b(t1sd[m]["mean_sd"], best_t1_mean, fmt=".3f", allow=is_unc)
+            lines3.append(
+                f"{_mlabel(m)} & {sel_s} & {lnk_s} & {unl_s} & {cn_s} & {eq_s} & "
+                + " & ".join(t1_cells) + f" & {t1_mean} \\\\"
+            )
 
     lines3.extend([
         r"\botrule",
         r"\end{tabular}",
-        r"\footnotetext{$^\dagger$Under $r \approx 0.86$--$1.00$ amplicon collinearity, unregularized \texttt{Linear} suffers extreme variance inflation. \texttt{DoWhy GCM} achieves $1.000$ selectivity by omitting negative-control edges in its explicit DAG; bold also marks the best graph-free model. Tier~1 exact RMSE averages all causal probes per formula (eGFR: creatinine; FIB-4: AST, ALT, platelets; ALBI: bilirubin, albumin; BSA: weight, height).}",
+        r"\footnotetext{$^\dagger$Under $r \approx 0.86$--$1.00$ amplicon collinearity, unregularized \texttt{Linear} suffers extreme variance inflation. $^\ddagger$Fitted per designated treatment column $T$. Bold marks the best unconstrained model per column; \texttt{DoWhy GCM} achieves $1.000$ selectivity by construction because negative-control edges are excluded from its DAG. Tier~1 exact RMSE averages all causal probes per formula (eGFR: creatinine; FIB-4: AST, ALT, platelets; ALBI: bilirubin, albumin; BSA: weight, height).}",
         r"\end{table}",
     ])
     (TABLES_DIR / "table3_controls_and_exact.tex").write_text("\n".join(lines3) + "\n", encoding="utf-8")
@@ -1850,8 +1876,8 @@ def plot_fig1(summary: dict[str, Any]) -> None:
     ax_a1 = fig.add_subplot(gs_a[0, 0])
     ax_a2 = fig.add_subplot(gs_a[0, 1], sharey=ax_a1)
     for ax, mname, title_m in [
-        (ax_a1, "tabpfn3_local", "TabPFN-v3\n(ICE RMSE 0.27)"),
-        (ax_a2, "xgboost", "XGBoost\n(ICE RMSE 8.66)"),
+        (ax_a1, "tabpfn3_local", "TabPFN-v3\n(RMSE 0.27, seed 0)"),
+        (ax_a2, "xgboost", "XGBoost\n(RMSE 8.66, seed 0)"),
     ]:
         with np.load(ICE_DIR / "seed0" / f"creatinine_egfr__{mname}.npz") as z:
             ice = z["ice_creatinine"]
@@ -1937,8 +1963,8 @@ def plot_fig1(summary: dict[str, Any]) -> None:
         ax_c2.text(0.50, 0.92, "Expected: 0\n(co-amplified r=1.0)", transform=ax_c2.transAxes,
                    ha="center", va="top", fontsize=7.6, color="#444444",
                    bbox=dict(boxstyle="round,pad=0.25", fc="#F7F7F7", ec="#CCCCCC", lw=0.6))
-        ax_c1.text(-0.22, 1.18, "C", transform=ax_c1.transAxes, fontsize=13, fontweight="bold", va="top")
-        fig.text(0.285, 0.468, "Tier 3: 17q12 Amplicon Collinearity (copynumber_mrna_ERBB2)", ha="center", fontsize=10.5, fontweight="bold")
+        ax_c1.text(-0.24, 1.24, "C", transform=ax_c1.transAxes, fontsize=13, fontweight="bold", va="top")
+        fig.text(0.305, 0.474, "Tier 3: 17q12 Amplicon Collinearity (copynumber_mrna_ERBB2)", ha="center", fontsize=10.2, fontweight="bold")
 
     # --- Panel D: Tier 4 Closed-Loop Traps (diabetes_glucose_h60 IOB + bp_meds_sbp) ---
     gs_d = gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[1, 1], wspace=0.28)
@@ -2140,8 +2166,9 @@ def plot_fig3(summary: dict[str, Any]) -> None:
             txt_top = f"Macro $\\tau_b={c_sign['kendall_tau_b']:+.2f}$ ($p={c_sign['kendall_p']:.2g}$)"
             if tier > 1 and c_sign_w["kendall_tau_b"] is not None:
                 txt_top += f"\nWithin-fam $\\tau_b={c_sign_w['kendall_tau_b']:+.2f}$"
-        top_y, top_va = (0.94, "top") if tier == 4 else (0.06, "bottom")
-        ax_top.text(0.04, top_y, txt_top, transform=ax_top.transAxes, fontsize=7.6, va=top_va,
+            if tier == 4:
+                txt_top += "\nT1D CGM: $\\tau_b=-0.73$ ($p<10^{-4}$)"
+        ax_top.text(0.04, 0.06, txt_top, transform=ax_top.transAxes, fontsize=7.5, va="bottom",
                     bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#CCCCCC", alpha=0.92))
 
         c_mono = corrs[tkey]["tier_macro_mean_across_models"]["r2_vs_one_minus_mono_viol_multipoint"]
@@ -2149,8 +2176,8 @@ def plot_fig3(summary: dict[str, Any]) -> None:
         txt_bot = f"Macro $\\tau_b={c_mono['kendall_tau_b']:+.2f}$ ($p={c_mono['kendall_p']:.2g}$)"
         if tier > 1 and c_mono_w["kendall_tau_b"] is not None:
             txt_bot += f"\nWithin-fam $\\tau_b={c_mono_w['kendall_tau_b']:+.2f}$"
-        bot_y, bot_va = (0.94, "top") if tier == 4 else (0.06, "bottom")
-        ax_bot.text(0.04, bot_y, txt_bot, transform=ax_bot.transAxes, fontsize=7.6, va=bot_va,
+        bot_y, bot_va = (0.16, "bottom") if tier == 4 else (0.06, "bottom")
+        ax_bot.text(0.04, bot_y, txt_bot, transform=ax_bot.transAxes, fontsize=7.5, va=bot_va,
                     bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#CCCCCC", alpha=0.92))
 
         ax_top.set_title(TIER_NAMES[tier], fontsize=9.8, pad=6)
@@ -2215,7 +2242,7 @@ def plot_fig4(summary: dict[str, Any]) -> None:
     # --- Panel B: Selectivity Index across 6 Control-Equipped Families + Overall Macro-Mean (95% CI) ---
     ax2 = fig.add_subplot(gs[0, 1])
     y_pos = np.arange(len(ctrl_fams) + 1)
-    row_labels = [FAMILY_SHORT[f] for f in ctrl_fams] + ["Macro-Mean (6 fam)"]
+    row_labels = [FAMILY_SHORT[f] for f in ctrl_fams] + [f"Macro-Mean ({len(ctrl_fams)} fam)"]
 
     offsets = np.linspace(-0.28, 0.28, len(MAIN_MODELS))
     for m_idx, m in enumerate(MAIN_MODELS):
@@ -2264,10 +2291,14 @@ def plot_fig5(summary: dict[str, Any]) -> None:
     for i in range(len(MAIN_MODELS)):
         ax1.plot([pdp_v[i], ice_v[i]], [y[i], y[i]], color="#777777", lw=2.2, zorder=2)
         gap = ice_v[i] - pdp_v[i]
-        if gap > 0.04:
+        if gap > 0.025:
             mid = 0.5 * (pdp_v[i] + ice_v[i])
-            ax1.text(mid, y[i] - 0.16, f"+{gap:.2f} ({masked_pct[i]:.0f}% masked)",
-                     ha="center", va="bottom", fontsize=7.2, color="#333333")
+            if mid < 0.14:
+                ax1.text(ice_v[i] + 0.016, y[i], f"+{gap:.2f} ({masked_pct[i]:.0f}% masked)",
+                         ha="left", va="center", fontsize=7.1, color="#333333")
+            else:
+                ax1.text(mid, y[i] - 0.17, f"+{gap:.2f} ({masked_pct[i]:.0f}% masked)",
+                         ha="center", va="bottom", fontsize=7.1, color="#333333")
     ax1.scatter(pdp_v, y, s=110, color="#56B4E9", edgecolor="#111111", lw=0.8, label="Mean PDP Viol. Rate", zorder=4)
     ax1.scatter(ice_v, y, s=62, color="#D55E00", edgecolor="#111111", lw=0.8, label="Per-Row ICE Viol. Rate", zorder=5)
 
@@ -2288,8 +2319,8 @@ def plot_fig5(summary: dict[str, Any]) -> None:
     # Group models cleanly into Linear/Ridge, Tree GBDTs (RF/XGB/CatBoost), and Local FMs (TabPFN-v3/TabICLv2/TabDPT)
     groups = [
         ("Linear / Ridge", ["linear", "ridge"], "#4A4E69"),
-        ("Tree Ensembles", ["rf", "xgboost", "catboost"], "#D55E00"),
-        ("Local FMs", ["tabpfn3_local", "tabicl", "tabdpt"], "#0072B2"),
+        ("Tree Ensembles", ["rf", "xgboost", "lightgbm", "catboost"], "#D55E00"),
+        ("Foundation Models", ["tabpfn3_local", "tabpfn4_api", "tabicl", "tabdpt", "ccpfn"], "#0072B2"),
     ]
     tiers = [1, 2, 3, 4]
     x_base = np.arange(len(tiers))
@@ -2347,29 +2378,36 @@ def plot_fig6(summary: dict[str, Any]) -> None:
     fig = plt.figure(figsize=(15.5, 5.8))
     gs = gridspec.GridSpec(1, 3, figure=fig, width_ratios=[1.08, 1.15, 0.92], wspace=0.28)
 
-    # --- Panel A: Tier 1 Exact ICE RMSE + Female vs Male Slope Recovery ---
-    gs_a = gridspec.GridSpecFromSubplotSpec(2, 1, subplot_spec=gs[0, 0], height_ratios=[1.15, 1.0], hspace=0.45)
+    # --- Panel A: 4-Formula Tier 1 Exact ICE RMSE (SD) + CKD-EPI Sex Kink ---
+    gs_a = gridspec.GridSpecFromSubplotSpec(2, 1, subplot_spec=gs[0, 0], height_ratios=[1.25, 0.95], hspace=0.45)
     ax_a1 = fig.add_subplot(gs_a[0, 0])
-    models_a = MAIN_MODELS + ["tabicl_ft"]
+    t1sd = compute_tier1_exact_sd()
+    models_a = MAIN_MODELS
     y_a = np.arange(len(models_a))
-    rmse_s0 = [t1_boot[m]["exact_ice_rmse"]["mean"] for m in models_a]
-    ci_lo = [t1_boot[m]["exact_ice_rmse"]["mean"] - t1_boot[m]["exact_ice_rmse"]["ci_low"] for m in models_a]
-    ci_hi = [t1_boot[m]["exact_ice_rmse"]["ci_high"] - t1_boot[m]["exact_ice_rmse"]["mean"] for m in models_a]
-
-    ax_a1.barh(y_a, rmse_s0, color=[MODEL_COLORS[m] for m in models_a], height=0.68, alpha=0.9)
-    ax_a1.errorbar(rmse_s0, y_a, xerr=[np.maximum(0, ci_lo), np.maximum(0, ci_hi)],
-                   fmt="none", ecolor="#111111", elinewidth=1.0, capsize=2)
+    t1_meta = [
+        ("creatinine_egfr", "CKD-EPI", "#0072B2", "o"),
+        ("fib4_liver", "FIB-4", "#009E73", "s"),
+        ("albi_liver", "ALBI", "#8B5CF6", "^"),
+        ("dubois_bsa", "Du Bois BSA (BMI proxy)", "#D55E00", "D"),
+    ]
+    for tname, tlbl, tcol, tmk in t1_meta:
+        vals = [t1sd[m]["per_task"][tname] for m in models_a]
+        ax_a1.scatter(vals, y_a, s=34 if tname == "dubois_bsa" else 24, color=tcol, marker=tmk,
+                      edgecolor="#111111" if tname == "dubois_bsa" else "white", lw=0.6,
+                      label=tlbl, zorder=5 if tname == "dubois_bsa" else 4)
+    for i, m in enumerate(models_a):
+        row_vals = [t1sd[m]["per_task"][t] for t, _, _, _ in t1_meta]
+        ax_a1.plot([min(row_vals), max(row_vals)], [i, i], color="#CCCCCC", lw=1.0, zorder=2)
     ax_a1.set_xscale("log")
-    ax_a1.set_xlim(0.15, 70)
+    ax_a1.set_xlim(0.005, 1.8)
     ax_a1.set_yticks(y_a)
-    ax_a1.set_yticklabels([MODEL_SHORT[m] for m in models_a], fontsize=7.8)
+    ax_a1.set_yticklabels([MODEL_SHORT[m] for m in models_a], fontsize=7.6)
     ax_a1.invert_yaxis()
-    for i, v in enumerate(rmse_s0):
-        hi_tip = t1_boot[models_a[i]]["exact_ice_rmse"]["ci_high"]
-        ax_a1.text(hi_tip * 1.15, i, f"{v:.2f}", va="center", fontsize=7.2, color="#222222")
-    ax_a1.set_xlabel("Exact ICE RMSE (mL/min/1.73m$^2$, seed 0, 95% CI)", fontsize=8.0)
-    ax_a1.set_title("A. Tier 1 CKD-EPI Fidelity & Sex Kink", fontsize=10.0, pad=6)
-    ax_a1.grid(axis="x", alpha=0.2, lw=0.6)
+    ax_a1.axhline(len(MAIN_MODELS) - len(FM_MODELS) - 0.5, color="#888888", lw=0.8, ls="--", zorder=1)
+    ax_a1.set_xlabel("Exact ICE RMSE vs. Analytical Truth (Outcome SDs, log)", fontsize=7.9)
+    ax_a1.set_title("A. Tier 1 Exact Fidelity (4 Laws) & CKD-EPI Kink", fontsize=9.8, pad=6)
+    ax_a1.legend(loc="upper left", fontsize=6.4, ncol=1, framealpha=0.92, handletextpad=0.25)
+    ax_a1.grid(axis="x", alpha=0.22, lw=0.6)
 
     # Bottom subpanel: Step slope vs exact truth around kappa=0.7 (F) and kappa=0.9 (M)
     ax_a2 = fig.add_subplot(gs_a[1, 0])
@@ -2437,7 +2475,7 @@ def plot_fig6(summary: dict[str, Any]) -> None:
 
     ax_c.set_xticks(pos)
     ax_c.set_xticklabels([MODEL_SHORT[m] for m in MAIN_MODELS], rotation=35, ha="right", fontsize=8.0)
-    ax_c.set_ylim(-0.005, 0.22)
+    ax_c.set_ylim(-0.005, 0.248)
     ax_c.set_ylabel("Cross-Seed SD (3 splits, 35 tasks)", fontsize=8.8)
     ax_c.set_title("C. Cross-Seed Stability", fontsize=10.0, pad=6)
     h_c = [

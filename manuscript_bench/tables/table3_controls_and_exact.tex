@@ -3,7 +3,7 @@
 \caption{Negative-control selectivity across the 9 control-equipped families (24 tasks) and exact analytical counterfactual fidelity across the four Tier~1 clinical formulas (baseline-centered ICE RMSE versus analytical truth, in outcome-SD units; 3-seed means).}
 \label{tab:controls_exact}
 \scriptsize
-\setlength{\tabcolsep}{3.0pt}
+\setlength{\tabcolsep}{2.8pt}
 \begin{tabular}{@{}lccccc|ccccc@{}}
 \toprule
  & \multicolumn{5}{c|}{\textbf{Negative-Control Selectivity \& Leakage}} & \multicolumn{5}{c}{\textbf{Tier 1 Exact ICE RMSE (SD, $\downarrow$)}} \\
@@ -14,19 +14,21 @@ Ridge & 0.890 & 0.358 & 0.079 & 0.656 & 0.977 & 1.217 & 0.737 & 0.276 & 0.381 & 
 Random Forest & 0.901 & 0.167 & 0.136 & 0.711 & 0.917 & 0.320 & 0.591 & 0.133 & 0.102 & 0.287 \\
 EBM & 0.902 & 0.195 & 0.080 & 0.691 & 0.968 & 0.084 & 0.218 & 0.048 & 0.455 & 0.202 \\
 XGBoost & 0.909 & 0.170 & 0.197 & 0.755 & 0.858 & 0.258 & 0.408 & 0.137 & \textbf{0.078} & 0.220 \\
-XGB-Mono & 0.923 & 0.248 & 0.201 & 0.848 & 0.874 & 0.278 & 0.361 & 0.135 & 0.106 & 0.220 \\
 LightGBM & 0.932 & 0.156 & 0.116 & 0.819 & 0.948 & 0.267 & 0.418 & 0.128 & 0.090 & 0.226 \\
 CatBoost & 0.879 & 0.155 & 0.154 & 0.621 & 0.884 & 0.261 & 0.245 & 0.100 & 0.197 & 0.201 \\
 TabM & 0.906 & 0.093 & 0.079 & 0.656 & 0.962 & 0.214 & 0.209 & 0.064 & 0.225 & 0.178 \\
-DoWhy GCM & \textbf{1.000} & \textbf{0.000} & \textbf{0.000} & 1.000 & 1.000 & 0.236 & 0.403 & 0.107 & 0.083 & 0.207 \\
-EconML DML & 0.839 & 0.943 & 0.258 & 0.567 & 0.905 & 0.531 & 0.474 & 0.240 & 0.355 & 0.400 \\
+EconML DML$^\ddagger$ & 0.839 & 0.943 & 0.258 & 0.567 & 0.905 & 0.531 & 0.474 & 0.240 & 0.355 & 0.400 \\
 \midrule
 TabPFN-v3 & \textbf{0.939} & 0.116 & 0.058 & 0.773 & 0.996 & 0.011 & 0.050 & 0.026 & 0.526 & 0.153 \\
 TabPFN-4 & 0.922 & \textbf{0.057} & \textbf{0.046} & 0.688 & 0.997 & \textbf{0.008} & \textbf{0.023} & 0.012 & 0.328 & 0.093 \\
 TabICLv2 & 0.927 & 0.131 & \textbf{0.046} & 0.711 & 0.994 & 0.029 & 0.075 & 0.029 & 0.308 & 0.111 \\
 TabDPT & 0.926 & 0.133 & 0.061 & 0.695 & 0.986 & 0.023 & 0.062 & \textbf{0.008} & 0.200 & \textbf{0.073} \\
-CCPFN & 0.902 & 0.155 & 0.071 & 0.631 & 0.974 & 0.048 & 0.113 & 0.032 & 0.310 & 0.126 \\
+CCPFN$^\ddagger$ & 0.902 & 0.155 & 0.071 & 0.631 & 0.974 & 0.048 & 0.113 & 0.032 & 0.310 & 0.126 \\
+\midrule
+\multicolumn{11}{@{}l}{\textit{Oracle-structural reference bounds (known DAG omits null edges; known causal signs)}} \\
+DoWhy GCM (DAG) & 1.000 & 0.000 & 0.000 & 1.000 & 1.000 & 0.236 & 0.403 & 0.107 & 0.083 & 0.207 \\
+XGB-Mono (sign) & 0.923 & 0.248 & 0.201 & 0.848 & 0.874 & 0.278 & 0.361 & 0.135 & 0.106 & 0.220 \\
 \botrule
 \end{tabular}
-\footnotetext{$^\dagger$Under $r \approx 0.86$--$1.00$ amplicon collinearity, unregularized \texttt{Linear} suffers extreme variance inflation. \texttt{DoWhy GCM} achieves $1.000$ selectivity by omitting negative-control edges in its explicit DAG; bold also marks the best graph-free model. Tier~1 exact RMSE averages all causal probes per formula (eGFR: creatinine; FIB-4: AST, ALT, platelets; ALBI: bilirubin, albumin; BSA: weight, height).}
+\footnotetext{$^\dagger$Under $r \approx 0.86$--$1.00$ amplicon collinearity, unregularized \texttt{Linear} suffers extreme variance inflation. $^\ddagger$Fitted per designated treatment column $T$. Bold marks the best unconstrained model per column; \texttt{DoWhy GCM} achieves $1.000$ selectivity by construction because negative-control edges are excluded from its DAG. Tier~1 exact RMSE averages all causal probes per formula (eGFR: creatinine; FIB-4: AST, ALT, platelets; ALBI: bilirubin, albumin; BSA: weight, height).}
 \end{table}
