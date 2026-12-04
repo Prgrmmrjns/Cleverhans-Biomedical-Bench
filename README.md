@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://prgrmmrjns.github.io/Cleverhans-Biomedical-Bench/"><img src="https://img.shields.io/badge/Website%20%26%20Leaderboard-GitHub%20Pages-0284c7?style=for-the-badge" alt="Website & Leaderboard" /></a>
   <img src="https://img.shields.io/badge/Tasks-35%20(17%20Families)-0d9488?style=for-the-badge" alt="35 Tasks" />
-  <img src="https://img.shields.io/badge/Models-16%20Evaluated-6366f1?style=for-the-badge" alt="16 Models" />
+  <img src="https://img.shields.io/badge/Models-19%20Evaluated-6366f1?style=for-the-badge" alt="19 Models" />
   <img src="https://img.shields.io/badge/Data-100%25%20Open%20Access-10b981?style=for-the-badge" alt="Zero DUA" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-slate?style=for-the-badge" alt="MIT License" /></a>
 </p>
@@ -29,28 +29,31 @@
 
 ---
 
-## 16-Model Headline Leaderboard (Ranked by ICS, 0–100)
+## 19-Model Headline Leaderboard (Ranked by Tier-Balanced ICS, 0–100)
 
-**Identifiable Conformance Score (`ICS`, 0–100)** = equal-weighted mean of 4 bounded $[0,1]$ pillars on identifiable Tiers 1–3 (**Sign Agreement**, **ICE Smoothness**, **Negative-Control Selectivity**, and **Tier 1 Exact Fidelity**; weight-sensitivity $\rho = 0.952$–$0.987$). **Tier 4 Trap Sign** is reported separately to expose unmeasured clinical confounding.
+**Identifiable Conformance Score (`ICS`, 0–100)** = $25 \cdot (\mathrm{Sign}_{1\text{--}3} + \mathrm{Smooth}_{1\text{--}3} + \mathrm{Sel}_{1\text{--}3} + \mathrm{Fid}_{\mathrm{T1}})$, weighting Tiers 1, 2, and 3 equally within each pillar and using sign-invariant multi-point smoothness ($K \ge 3$). **Tier 4a Smoothness** (VitalDB titration) and **Tier 4b Trap Sign** (T1D CGM + BP meds) are reported separately.
 
-| Model | Paradigm | **ICS (0–100)** ↑ | Mean $R^2$ ↑ | Sign (T1–3) | Smooth (T1–3) | Selectivity | T1 Fidelity | Tier 4 Trap Sign ↑ |
-| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| **TabDPT** | Tabular FM | **94.3** | 0.528 | 0.982 | 0.935 | 0.926 | **0.927** | 0.674 |
-| **TabPFN-4** | Tabular FM (API) | 93.6 | **0.568** | 0.977 | 0.936 | 0.922 | 0.907 | 0.700 |
-| **CCPFN**‡ | Causal FM | 93.0 | 0.538 | 0.972 | **0.973** | 0.902 | 0.874 | 0.655 |
-| **TabICLv2** | Tabular FM | 92.5 | 0.532 | **0.994** | 0.890 | 0.927 | 0.889 | 0.676 |
-| **TabM** | Deep Tabular | 91.7 | 0.485 | 0.981 | 0.959 | 0.906 | 0.822 | 0.632 |
-| **TabPFN-v3** | Tabular FM | 91.5 | 0.513 | 0.989 | 0.885 | **0.939** | 0.847 | 0.654 |
-| **LightGBM** | GBDT | 87.8 | 0.479 | 0.984 | 0.821 | 0.932 | 0.774 | 0.673 |
-| **EBM** | Glassbox GAM | 87.4 | 0.531 | 0.989 | 0.808 | 0.902 | 0.798 | **0.702** |
-| **CatBoost** | GBDT | 86.9 | 0.502 | 0.979 | 0.818 | 0.879 | 0.799 | 0.666 |
-| **Random Forest** | Bagged Trees | 85.0 | 0.490 | 0.983 | 0.804 | 0.901 | 0.713 | 0.666 |
-| **EconML DML**‡ | Double ML | 83.6 | 0.434 | 0.932 | 0.972 | 0.839 | 0.600 | 0.623 |
-| **XGBoost** | GBDT | 82.8 | 0.412 | 0.973 | 0.649 | 0.909 | 0.780 | 0.644 |
-| **Ridge** | Linear (L2) | 79.8 | 0.495 | 0.955 | 1.000 | 0.890 | 0.347 | 0.667 |
-| **Linear** | Linear (OLS) | 79.6 | 0.491 | 0.914 | 0.960 | 0.914 | 0.397 | 0.667 |
-| *XGB-Mono (known signs)* | *Oracle Bound* | *92.6* | *0.405* | *0.999* | *1.000* | *0.923* | *0.780* | *0.833* |
-| *DoWhy GCM (known DAG)* | *Oracle Bound* | *90.0* | *0.486* | *0.987* | *0.819* | *1.000* | *0.793* | *0.658* |
+| Model | Paradigm | **ICS (±SD)** ↑ | Mean $R^2$ (±SD) ↑ | Sign | Smooth | Select. | T1 Fid. | T4a Smooth | T4b Trap Sign ↑ |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| **TabPFN-4** | Tabular FM (API) | **93.7 ± 0.7** | **0.568 ± 0.007** | 0.979 | 0.944 | 0.919 | 0.907 | 0.731 | 0.136 |
+| **TabDPT** | Tabular FM | **93.6 ± 0.5** | 0.528 ± 0.006 | 0.979 | 0.916 | 0.922 | **0.927** | 0.555 | 0.112 |
+| **CCPFN**‡ | Causal FM | 92.6 ± 0.8 | 0.538 ± 0.007 | 0.974 | 0.960 | 0.897 | 0.874 | **0.916** | 0.124 |
+| **TabICLv2** | Tabular FM | 92.3 ± 0.4 | 0.532 ± 0.009 | 0.994 | 0.884 | 0.926 | 0.889 | 0.435 | 0.131 |
+| **TabM** | Deep Tabular | 91.8 ± 0.4 | 0.485 ± 0.027 | 0.982 | **0.965** | 0.901 | 0.822 | 0.772 | 0.123 |
+| **TabPFN-v3** | Tabular FM | 91.4 ± 0.6 | 0.513 ± 0.022 | 0.990 | 0.886 | **0.935** | 0.847 | 0.398 | 0.126 |
+| **CatBoost (Tuned)** | GBDT (3-fold CV) | 90.1 ± 0.4 | 0.534 ± 0.008 | 0.992 | 0.878 | 0.890 | 0.845 | 0.473 | 0.164 |
+| **XGBoost (Tuned)** | GBDT (3-fold CV) | 89.0 ± 1.3 | 0.524 ± 0.006 | **0.997** | 0.842 | 0.931 | 0.790 | 0.297 | 0.124 |
+| **LightGBM** | GBDT (default) | 87.5 ± 1.9 | 0.479 ± 0.017 | 0.985 | 0.817 | 0.926 | 0.774 | 0.059 | 0.258 |
+| **EBM** | Glassbox GAM | 87.1 ± 0.6 | 0.531 ± 0.013 | 0.990 | 0.799 | 0.898 | 0.798 | 0.133 | 0.173 |
+| **CatBoost** | GBDT (default) | 86.4 ± 0.8 | 0.502 ± 0.010 | 0.980 | 0.807 | 0.870 | 0.799 | 0.066 | 0.214 |
+| **EconML LinearDML**‡ | Linear DML | 84.2 ± 0.6 | 0.434 ± 0.002 | 0.935 | 1.000 | 0.834 | 0.600 | 1.000 | 0.194 |
+| **Random Forest** | Bagged Trees | 84.0 ± 0.9 | 0.490 ± 0.016 | 0.984 | 0.771 | 0.892 | 0.713 | 0.087 | 0.276 |
+| **XGBoost** | GBDT (default) | 81.8 ± 1.6 | 0.412 ± 0.011 | 0.974 | 0.622 | 0.897 | 0.780 | 0.031 | **0.303** |
+| **Linear** | Linear (OLS) | 80.8 ± 1.0 | 0.491 ± 0.011 | 0.921 | 1.000 | 0.915 | 0.397 | 1.000 | 0.167 |
+| **Ridge** | Linear (L2) | 79.9 ± 0.8 | 0.495 ± 0.007 | 0.958 | 1.000 | 0.892 | 0.347 | 1.000 | 0.167 |
+| **EconML Spline-DML**‡ | Spline-Forest DML | 77.7 ± 1.3 | 0.461 ± 0.012 | 0.951 | 0.763 | 0.853 | 0.540 | 0.346 | 0.184 |
+| *XGB-Mono (known signs)* | *Oracle Bound* | *92.3 ± 0.5* | *0.405 ± 0.015* | *0.999* | *1.000* | *0.912* | *0.780* | *1.000* | ***0.501*** |
+| *DoWhy GCM (known DAG)* | *Oracle Bound* | *89.5 ± 1.2* | *0.486 ± 0.015* | *0.988* | *0.800* | *1.000* | *0.793* | *0.049* | *0.238* |
 
 <sub>*‡ Fitted per designated probe column $T$. Oracle-structural reference bounds receive ground-truth signs (`XGB-Mono`) or domain DAG (`DoWhy GCM`) at fit time.*</sub>
 

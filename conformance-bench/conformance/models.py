@@ -35,7 +35,7 @@ API_RETRIES = 3     # pre-registered: failures are retried up to three times
 
 #: models that receive missing covariates as NaN; all others get training-split medians
 NATIVE_MISSING = {
-    "catboost", "xgboost", "xgb_mono", "lightgbm", "ebm",
+    "catboost", "catboost_tuned", "xgboost", "xgb_tuned", "xgb_mono", "lightgbm", "ebm",
     "tabpfn35_api", "tabpfn4_api", "tabicl", "tabicl_ft", "tabdpt", "mitra",
 }
 
@@ -112,9 +112,103 @@ def _catboost(seed: int):
     return CatBoostRegressor(random_seed=seed, verbose=0, allow_writing_files=False)
 
 
+class _TunedCatBoost:
+    """3-fold inner CV over regularized depth / learning-rate / L2 configs."""
+
+    GRID = [
+        dict(depth=4, learning_rate=0.06, iterations=350, l2_leaf_reg=10.0),
+        dict(depth=4, learning_rate=0.09, iterations=350, l2_leaf_reg=3.0),
+        dict(depth=6, learning_rate=0.05, iterations=350, l2_leaf_reg=12.0),
+        dict(depth=6, learning_rate=0.09, iterations=350, l2_leaf_reg=3.0),
+        dict(depth=8, learning_rate=0.05, iterations=300, l2_leaf_reg=15.0),
+    ]
+
+    def __init__(self, seed: int):
+        self.seed = seed
+        self.best_model = None
+
+    def fit(self, X, y):
+        from catboost import CatBoostRegressor
+        from sklearn.model_selection import KFold
+
+        X = np.asarray(X, float)
+        y = np.asarray(y, float).ravel()
+        kf = KFold(n_splits=3, shuffle=True, random_state=self.seed)
+        best_mse = float("inf")
+        best_cfg = self.GRID[0]
+        for cfg in self.GRID:
+            mses = []
+            for tr_i, va_i in kf.split(X):
+                m = CatBoostRegressor(random_seed=self.seed, verbose=0, allow_writing_files=False, thread_count=-1, **cfg)
+                m.fit(X[tr_i], y[tr_i])
+                pred = m.predict(X[va_i])
+                mses.append(float(np.mean((y[va_i] - pred) ** 2)))
+            mean_mse = float(np.mean(mses))
+            if mean_mse < best_mse:
+                best_mse = mean_mse
+                best_cfg = cfg
+        self.best_model = CatBoostRegressor(random_seed=self.seed, verbose=0, allow_writing_files=False, thread_count=-1, **best_cfg)
+        self.best_model.fit(X, y)
+        return self
+
+    def predict(self, X):
+        return np.asarray(self.best_model.predict(np.asarray(X, float)), float).ravel()
+
+
+def _catboost_tuned(seed: int):
+    return _TunedCatBoost(seed)
+
+
 def _xgboost(seed: int):
     from xgboost import XGBRegressor
     return XGBRegressor(random_state=seed, n_jobs=-1)
+
+
+class _TunedXGBoost:
+    """3-fold inner CV over regularized depth, min_child_weight, subsampling, and L2 configs."""
+
+    GRID = [
+        dict(max_depth=3, learning_rate=0.05, n_estimators=250, min_child_weight=15, subsample=0.8, colsample_bytree=0.8, reg_lambda=10.0),
+        dict(max_depth=3, learning_rate=0.08, n_estimators=250, min_child_weight=5, subsample=0.85, colsample_bytree=0.85, reg_lambda=3.0),
+        dict(max_depth=4, learning_rate=0.05, n_estimators=250, min_child_weight=15, subsample=0.8, colsample_bytree=0.8, reg_lambda=12.0),
+        dict(max_depth=4, learning_rate=0.08, n_estimators=250, min_child_weight=5, subsample=0.85, colsample_bytree=0.85, reg_lambda=2.0),
+        dict(max_depth=6, learning_rate=0.04, n_estimators=300, min_child_weight=20, subsample=0.8, colsample_bytree=0.8, reg_lambda=15.0),
+    ]
+
+    def __init__(self, seed: int):
+        self.seed = seed
+        self.best_model = None
+
+    def fit(self, X, y):
+        from sklearn.model_selection import KFold
+        from xgboost import XGBRegressor
+
+        X = np.asarray(X, float)
+        y = np.asarray(y, float).ravel()
+        kf = KFold(n_splits=3, shuffle=True, random_state=self.seed)
+        best_mse = float("inf")
+        best_cfg = self.GRID[0]
+        for cfg in self.GRID:
+            mses = []
+            for tr_i, va_i in kf.split(X):
+                m = XGBRegressor(random_state=self.seed, n_jobs=-1, **cfg)
+                m.fit(X[tr_i], y[tr_i])
+                pred = m.predict(X[va_i])
+                mses.append(float(np.mean((y[va_i] - pred) ** 2)))
+            mean_mse = float(np.mean(mses))
+            if mean_mse < best_mse:
+                best_mse = mean_mse
+                best_cfg = cfg
+        self.best_model = XGBRegressor(random_state=self.seed, n_jobs=-1, **best_cfg)
+        self.best_model.fit(X, y)
+        return self
+
+    def predict(self, X):
+        return np.asarray(self.best_model.predict(np.asarray(X, float)), float).ravel()
+
+
+def _xgb_tuned(seed: int):
+    return _TunedXGBoost(seed)
 
 
 def _xgb_mono(seed: int, monotone_constraints=None):
@@ -342,6 +436,56 @@ class _EconMLDML:
 
 def _econml_dml(seed: int):
     return _EconMLDML(seed)
+
+
+class _EconMLSplineDML(_EconMLDML):
+    """Nonlinear Double ML (CausalForestDML with B-spline treatment featurization for continuous T)."""
+
+    def fit(self, X, y):
+        from econml.dml import CausalForestDML
+        from lightgbm import LGBMRegressor
+        from sklearn.multioutput import MultiOutputRegressor
+        from sklearn.preprocessing import SplineTransformer, StandardScaler
+
+        Xc, T = self._split(X)
+        y = np.asarray(y, float).ravel()
+        self._scaler = StandardScaler()
+        Xs = self._scaler.fit_transform(Xc)
+
+        uniq = np.unique(T[np.isfinite(T)])
+        use_spline = len(uniq) >= 5
+        feat = SplineTransformer(n_knots=4, degree=2, include_bias=False) if use_spline else None
+        self._use_spline = use_spline
+
+        lgb_kw = dict(n_estimators=60, random_state=self.seed, n_jobs=-1, verbosity=-1)
+        mt_est = MultiOutputRegressor(LGBMRegressor(**lgb_kw)) if use_spline else LGBMRegressor(**lgb_kw)
+        self.dml = CausalForestDML(
+            model_y=LGBMRegressor(**lgb_kw),
+            model_t=mt_est,
+            treatment_featurizer=feat,
+            discrete_treatment=False,
+            n_estimators=80,
+            min_samples_leaf=10,
+            cv=2,
+            n_jobs=-1,
+            random_state=self.seed,
+        )
+        self.dml.fit(y, T.reshape(-1, 1), X=Xs)
+        self.m_y = LGBMRegressor(**lgb_kw).fit(Xs, y)
+        self.m_t = LGBMRegressor(**lgb_kw).fit(Xs, T)
+        return self
+
+    def predict(self, X):
+        Xc, T = self._split(X)
+        Xs = self._scaler.transform(Xc)
+        my = np.asarray(self.m_y.predict(Xs), float).ravel()
+        mt = np.asarray(self.m_t.predict(Xs), float).ravel()
+        eff = np.asarray(self.dml.effect(Xs, T0=mt.reshape(-1, 1), T1=T.reshape(-1, 1)), float).ravel()
+        return my + eff
+
+
+def _econml_spline(seed: int):
+    return _EconMLSplineDML(seed)
 
 
 def _rf(seed: int):
@@ -577,7 +721,9 @@ FACTORIES = {
     "linear": _linear,
     "ridge": _ridge,
     "catboost": _catboost,
+    "catboost_tuned": _catboost_tuned,
     "xgboost": _xgboost,
+    "xgb_tuned": _xgb_tuned,
     "xgb_mono": _xgb_mono,
     "lightgbm": _lightgbm,
     "ebm": _ebm,
@@ -585,6 +731,7 @@ FACTORIES = {
     "ccpfn": _ccpfn,
     "dowhy_gcm": _dowhy_gcm,
     "econml_dml": _econml_dml,
+    "econml_spline": _econml_spline,
     "rf": _rf,
     "tabpfn35_api": _tabpfn_api,
     "tabpfn4_api": lambda seed: _tabpfn_api(seed, "v4_default"),
@@ -601,7 +748,7 @@ FACTORIES = {
 API_MODELS = {"tabpfn35_api", "tabpfn4_api"}
 
 #: models that take a designated treatment column per probe (X_cov, T_probe, y)
-TREATMENT_MODELS = {"ccpfn", "econml_dml"}
+TREATMENT_MODELS = {"ccpfn", "econml_dml", "econml_spline"}
 
 
 def _monotone_constraints_from_task(task_meta: dict | None) -> tuple[int, ...] | None:

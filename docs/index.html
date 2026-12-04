@@ -28,7 +28,7 @@
   <main>
     <section class="hero" style="border-top:none;">
       <div class="container">
-        <div class="hero-badge">Open-Access · 35 Tasks · 17 Families · 16 Models · Zero DUA</div>
+        <div class="hero-badge">Open-Access · 35 Tasks · 17 Families · 19 Models · Zero DUA</div>
         <h1>Clever Hans Biomedical Bench</h1>
         <p class="hero-sub">
           High held-out <em>R</em>² does not guarantee that a tabular foundation model obeys physiology.
@@ -36,13 +36,13 @@
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#quickstart">Download &amp; Run Benchmark</a>
-          <a class="btn btn-secondary" href="#leaderboard">Explore 16-Model Leaderboard</a>
+          <a class="btn btn-secondary" href="#leaderboard">Explore 19-Model Leaderboard</a>
           <a class="btn btn-secondary" href="https://github.com/Prgrmmrjns/Cleverhans-Biomedical-Bench" target="_blank" rel="noopener">GitHub Repository</a>
         </div>
 
         <div class="kpi-grid">
           <div class="kpi"><div class="kpi-val">35 Tasks</div><div class="kpi-lbl">17 biomedical families · 3 grouped splits</div></div>
-          <div class="kpi"><div class="kpi-val">16 Models</div><div class="kpi-lbl">FMs, Causal PFN, DAG SCM, DML &amp; GBDTs</div></div>
+          <div class="kpi"><div class="kpi-val">19 Models</div><div class="kpi-lbl">FMs, Causal PFN, Tuned GBDTs, DML &amp; DAG</div></div>
           <div class="kpi"><div class="kpi-val">4 Tiers</div><div class="kpi-lbl">Exact law → Randomized → Clinical traps</div></div>
           <div class="kpi"><div class="kpi-val">0 DUA</div><div class="kpi-lbl">100% open-access public datasets</div></div>
         </div>
@@ -56,20 +56,20 @@
     <section id="leaderboard">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-eyebrow">Live Results · 1,680 Cells · 0 Failures</div>
-          <h2>16-Model Conformance Leaderboard</h2>
+          <div class="sec-eyebrow">Live Results · 1,995 Cells · 0 Failures</div>
+          <h2>19-Model Conformance Leaderboard</h2>
           <p class="sec-desc">
-            Ranked by <strong>Identifiable Conformance Score (ICS, 0–100)</strong> — equal-weighted mean of 4 bounded pillars on identifiable Tiers 1–3 (Sign, Smoothness, Selectivity, Tier 1 Exact Fidelity) — alongside held-out R² and a separate Tier 4 Confounding Trap Sign score. Click any column header to sort.
+            Ranked by tier-balanced <strong>Identifiable Conformance Score (ICS, 0–100)</strong> — equal-weighted mean of 4 bounded pillars on identifiable Tiers 1–3 (Sign, sign-invariant Smoothness, Selectivity, Tier 1 Exact Fidelity) — alongside held-out R² and Tier 4b Confounding Trap Sign (T1D + BP meds). Click any column header to sort.
           </p>
         </div>
 
         <div class="toolbar">
           <div class="pills">
-            <button class="pill active" data-group="All">All (16)</button>
+            <button class="pill active" data-group="All">All (19)</button>
             <button class="pill" data-group="Foundation Models">Foundation Models (5)</button>
-            <button class="pill" data-group="Causal & Constrained">Causal &amp; Constrained (3)</button>
+            <button class="pill" data-group="Causal & Constrained">Causal &amp; Constrained (4)</button>
             <button class="pill" data-group="Deep & GAM">Deep &amp; GAM (2)</button>
-            <button class="pill" data-group="Classical">Classical (6)</button>
+            <button class="pill" data-group="Classical">Classical &amp; Tuned GBDTs (8)</button>
           </div>
           <div style="display:flex;gap:8px;">
             <button class="pill" id="dl-csv">Download CSV</button>
@@ -90,7 +90,7 @@
                 <th data-key="exc">Excursion SD ↓</th>
                 <th data-key="sel">Selectivity ↑</th>
                 <th data-key="t1_rmse">T1 Exact RMSE (SD) ↓</th>
-                <th data-key="t4_sign">T4 Sign ↑</th>
+                <th data-key="t4_sign">T4b Trap Sign ↑</th>
               </tr>
             </thead>
             <tbody id="lb-body"></tbody>

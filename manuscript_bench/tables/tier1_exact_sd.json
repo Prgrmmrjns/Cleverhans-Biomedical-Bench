@@ -44,6 +44,15 @@
   },
   "mean_sd": 0.2203259579414275
  },
+ "xgb_tuned": {
+  "per_task": {
+   "creatinine_egfr": 0.20757427236306256,
+   "fib4_liver": 0.3387741541125713,
+   "albi_liver": 0.1336289205702167,
+   "dubois_bsa": 0.1584284951825633
+  },
+  "mean_sd": 0.20960146055710346
+ },
  "xgb_mono": {
   "per_task": {
    "creatinine_egfr": 0.27781236516272867,
@@ -71,6 +80,15 @@
   },
   "mean_sd": 0.20084680122912074
  },
+ "catboost_tuned": {
+  "per_task": {
+   "creatinine_egfr": 0.15431562081281655,
+   "fib4_liver": 0.24953161547281907,
+   "albi_liver": 0.081832709202303,
+   "dubois_bsa": 0.132886241174983
+  },
+  "mean_sd": 0.1546415466657304
+ },
  "tabm": {
   "per_task": {
    "creatinine_egfr": 0.21427911447442446,
@@ -97,6 +115,15 @@
    "dubois_bsa": 0.35486791125065853
   },
   "mean_sd": 0.39992133909396504
+ },
+ "econml_spline": {
+  "per_task": {
+   "creatinine_egfr": 0.6818964003811758,
+   "fib4_liver": 0.35988253051528646,
+   "albi_liver": 0.09901143362936488,
+   "dubois_bsa": 0.6979280526443978
+  },
+  "mean_sd": 0.4596796042925562
  },
  "tabpfn3_local": {
   "per_task": {

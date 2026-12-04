@@ -202,7 +202,7 @@ def prepare_cache(a) -> None:
     manifests: dict[int, dict] = {}
     for seed in a.seeds:
         mp = _manifest_path(a.out, seed)
-        if os.path.exists(mp) and not a.redo:
+        if os.path.exists(mp) and (not a.redo or a.robustness_tasks):
             with open(mp, encoding="utf-8") as f:
                 manifests[seed] = json.load(f)
         else:

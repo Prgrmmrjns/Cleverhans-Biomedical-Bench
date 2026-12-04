@@ -51,12 +51,15 @@ MAIN_MODELS = [
     "rf",
     "ebm",
     "xgboost",
+    "xgb_tuned",
     "xgb_mono",
     "lightgbm",
     "catboost",
+    "catboost_tuned",
     "tabm",
     "dowhy_gcm",
     "econml_dml",
+    "econml_spline",
     "tabpfn3_local",
     "tabpfn4_api",
     "tabicl",
@@ -65,7 +68,7 @@ MAIN_MODELS = [
 ]
 ALL_MODELS = MAIN_MODELS + ["tabicl_ft"]
 FM_MODELS = ["tabpfn3_local", "tabpfn4_api", "tabicl", "tabdpt", "ccpfn"]
-COMP_BASELINES = ["catboost", "xgboost", "ridge"]
+COMP_BASELINES = ["catboost", "catboost_tuned", "xgboost", "xgb_tuned", "ridge"]
 
 MODEL_LABELS = {
     "linear": "Linear",
@@ -73,12 +76,15 @@ MODEL_LABELS = {
     "rf": "Random Forest",
     "ebm": "EBM",
     "xgboost": "XGBoost",
+    "xgb_tuned": "XGBoost (Tuned)",
     "xgb_mono": "XGB-Mono",
     "lightgbm": "LightGBM",
     "catboost": "CatBoost",
+    "catboost_tuned": "CatBoost (Tuned)",
     "tabm": "TabM",
     "dowhy_gcm": "DoWhy GCM",
-    "econml_dml": "EconML DML",
+    "econml_dml": "EconML LinearDML",
+    "econml_spline": "EconML Spline-DML",
     "tabpfn3_local": "TabPFN-v3",
     "tabpfn4_api": "TabPFN-4",
     "tabicl": "TabICLv2",
@@ -93,12 +99,15 @@ MODEL_SHORT = {
     "rf": "RF",
     "ebm": "EBM",
     "xgboost": "XGB",
+    "xgb_tuned": "XGB-T",
     "xgb_mono": "XGB-M",
     "lightgbm": "LGBM",
     "catboost": "CatB",
+    "catboost_tuned": "CatB-T",
     "tabm": "TabM",
     "dowhy_gcm": "DoWhy",
-    "econml_dml": "DML",
+    "econml_dml": "DML-Lin",
+    "econml_spline": "DML-Spl",
     "tabpfn3_local": "PFN-v3",
     "tabpfn4_api": "PFN-4",
     "tabicl": "TabICL",
@@ -109,23 +118,26 @@ MODEL_SHORT = {
 
 # Okabe-Ito + extended colorblind-safe palette assigned consistently per model
 MODEL_COLORS = {
-    "linear": "#6C757D",        # neutral grey
-    "ridge": "#2B2D42",         # dark charcoal
-    "rf": "#E69F00",            # orange
-    "ebm": "#14B8A6",           # teal
-    "xgboost": "#D55E00",       # vermilion
-    "xgb_mono": "#F43F5E",      # rose red
-    "lightgbm": "#84CC16",      # lime green
-    "catboost": "#CC79A7",      # reddish purple
-    "tabm": "#A16207",          # warm ochre
-    "dowhy_gcm": "#06B6D4",     # cyan (explicit DAG SCM)
-    "econml_dml": "#EC4899",    # magenta (Double ML)
-    "tabpfn3_local": "#0072B2", # blue
-    "tabpfn4_api": "#1D4ED8",   # royal blue
-    "tabicl": "#009E73",        # bluish green
-    "tabicl_ft": "#56B4E9",     # sky blue
-    "tabdpt": "#8B5CF6",        # distinct violet
-    "ccpfn": "#991B1B",         # deep crimson (distinct from Ridge charcoal)
+    "linear": "#6C757D",         # neutral grey
+    "ridge": "#2B2D42",          # dark charcoal
+    "rf": "#E69F00",             # orange
+    "ebm": "#14B8A6",            # teal
+    "xgboost": "#D55E00",        # vermilion
+    "xgb_tuned": "#EA580C",      # burnt orange
+    "xgb_mono": "#F43F5E",       # rose red
+    "lightgbm": "#84CC16",       # lime green
+    "catboost": "#CC79A7",       # reddish purple
+    "catboost_tuned": "#9333EA", # rich purple
+    "tabm": "#A16207",           # warm ochre
+    "dowhy_gcm": "#06B6D4",      # cyan (explicit DAG SCM)
+    "econml_dml": "#EC4899",     # magenta (Linear DML)
+    "econml_spline": "#DB2777",  # deep pink (Spline-Forest DML)
+    "tabpfn3_local": "#0072B2",  # blue
+    "tabpfn4_api": "#1D4ED8",    # royal blue
+    "tabicl": "#009E73",         # bluish green
+    "tabicl_ft": "#56B4E9",      # sky blue
+    "tabdpt": "#8B5CF6",         # distinct violet
+    "ccpfn": "#991B1B",          # deep crimson (distinct from Ridge charcoal)
 }
 
 MODEL_MARKERS = {
@@ -134,12 +146,15 @@ MODEL_MARKERS = {
     "rf": "^",
     "ebm": "h",
     "xgboost": "v",
+    "xgb_tuned": "v",
     "xgb_mono": "<",
     "lightgbm": ">",
     "catboost": "P",
+    "catboost_tuned": "P",
     "tabm": "p",
     "dowhy_gcm": "8",
     "econml_dml": (4, 1, 45),
+    "econml_spline": "X",
     "tabpfn3_local": "o",
     "tabpfn4_api": "H",
     "tabicl": "*",
@@ -1626,7 +1641,7 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
     BASE_UNCONSTRAINED = [m for m in MAIN_MODELS if m not in FM_MODELS and m not in ORACLE_MODELS]
     UNCONSTRAINED_MODELS = BASE_UNCONSTRAINED + FM_MODELS
     nl_unconstrained = [m for m in UNCONSTRAINED_MODELS if m not in ("linear", "ridge")]
-    PER_PROBE_MODELS = {"econml_dml", "ccpfn"}
+    PER_PROBE_MODELS = {"econml_dml", "econml_spline", "ccpfn"}
 
     best_ov_r2 = max(ov_all[m]["r2_mean"] for m in UNCONSTRAINED_MODELS)
     best_ov_sign = max(ov_all[m]["causal_sign_agreement_mean"] for m in UNCONSTRAINED_MODELS)
@@ -2130,8 +2145,8 @@ def plot_fig3(summary: dict[str, Any]) -> None:
     tm_mp = summary["tier_multipoint_macro_means"]
     corrs = summary["accuracy_conformance_correlations"]["per_tier"]
 
-    fig, axes = plt.subplots(2, 4, figsize=(15.0, 7.6), sharex="col", sharey="row")
-    plt.subplots_adjust(wspace=0.16, hspace=0.22, bottom=0.16)
+    fig, axes = plt.subplots(2, 4, figsize=(15.0, 7.8), sharex="col", sharey="row")
+    plt.subplots_adjust(wspace=0.16, hspace=0.22, bottom=0.19)
 
     for col_idx, tier in enumerate([1, 2, 3, 4]):
         tkey = f"tier_{tier}"
@@ -2192,7 +2207,7 @@ def plot_fig3(summary: dict[str, Any]) -> None:
                    markersize=9)
         for m in MAIN_MODELS
     ]
-    fig.legend(handles=handles, loc="lower center", ncol=8, bbox_to_anchor=(0.5, 0.03), fontsize=8.6, handletextpad=0.3, columnspacing=1.1)
+    fig.legend(handles=handles, loc="lower center", ncol=7, bbox_to_anchor=(0.5, 0.015), fontsize=8.0, handletextpad=0.3, columnspacing=1.0)
     save_fig(fig, "fig3_accuracy_vs_conformance")
 
 
@@ -2492,32 +2507,103 @@ def plot_fig6(summary: dict[str, Any]) -> None:
 # Unified Identifiable Conformance Score (ICS, 0-100) + Streamlined Main Tables & Figs
 # ---------------------------------------------------------------------------
 def compute_ics_metrics(summary: dict[str, Any]) -> dict[str, dict[str, float]]:
-    pf = summary["per_family"]
-    t1_3_fams = [f for f, d in pf.items() if d["tier"] in (1, 2, 3)]
-    nc = summary["negative_controls_and_multicollinearity"]["overall_by_model"]
-    t1sd = compute_tier1_exact_sd()
-    ov = summary["overall_macro_means"]["all_14_families"]
-    tm = summary["tier_macro_means"]
+    """Compute Tier-Balanced Identifiable Conformance Score (ICS, 0-100) with 3-seed SDs,
+    sign-invariant multi-point smoothness (K>=3, zero double-counting of sign inversions),
+    Equal-Tier sensitivity score (33.3% T1 / 33.3% T2 / 33.3% T3), and Tier 4a/4b split.
+    """
+    TRAP_FAMS = {"diabetes_t1d", "cv_bp_trap"}
+    TITR_FAMS = {"anaesthesia_propofol", "anaesthesia_volatile", "anaesthesia_ventilation", "anaesthesia_vasopressor"}
+
+    recs = []
+    for seed in SEEDS:
+        for jpath in sorted((RESULTS_DIR / f"seed{seed}").glob("*.json")):
+            d = json.loads(jpath.read_text(encoding="utf-8"))
+            tname = d["task"]
+            tier, fam = map_task_to_tier_family(tname)
+            tol = float(d["tolerance"])
+            sd_y = float(d["outcome_sd"])
+            causal_probes = [col for col, pq in d["probes"].items() if int(pq["sign"]) != 0]
+            mp_probes = [col for col in causal_probes if len(d["probes"][col]["grid"]) >= 3]
+            for m in MAIN_MODELS:
+                md = d["models"][m]
+                osc_rates = []
+                exact_sds = []
+                with np.load(ICE_DIR / f"seed{seed}" / f"{tname}__{m}.npz") as z:
+                    for col in mp_probes:
+                        ice = z[f"ice_{col}"]
+                        diffs = np.diff(ice, axis=1)
+                        has_pos = (diffs > tol).any(axis=1)
+                        has_neg = (diffs < -tol).any(axis=1)
+                        osc_rates.append(float((has_pos & has_neg).mean()))
+                if tier == 1:
+                    with np.load(CACHE_DIR / f"seed{seed}" / f"{tname}.npz") as c, \
+                         np.load(ICE_DIR / f"seed{seed}" / f"{tname}__{m}.npz") as z:
+                        for col in causal_probes:
+                            ice = z[f"ice_{col}"]
+                            truth = c[f"exact_truth_{col}"]
+                            a0 = ice - ice[:, :1]
+                            t0 = truth - truth[:, :1]
+                            exact_sds.append(float(np.sqrt(np.mean((a0 - t0) ** 2)) / sd_y))
+                recs.append(dict(
+                    seed=seed, task=tname, tier=tier, family=fam, model=m,
+                    r2=float(md["r2"]),
+                    sign=float(md["causal_sign_agreement"]),
+                    smooth_shape=(1.0 - float(np.mean(osc_rates))) if osc_rates else np.nan,
+                    sel=float(md["selectivity_index"]) if md["selectivity_index"] is not None else np.nan,
+                    t1_sd=float(np.mean(exact_sds)) if exact_sds else np.nan,
+                ))
+    df = pd.DataFrame(recs)
 
     out: dict[str, dict[str, float]] = {}
     for m in MAIN_MODELS:
-        sign_13 = float(np.mean([pf[f]["models"][m]["causal_sign_agreement_mean"] for f in t1_3_fams]))
-        smooth_13 = float(1.0 - np.mean([pf[f]["models"][m]["causal_mono_row_viol_mean"] for f in t1_3_fams]))
-        sel_9 = float(nc[m]["family_macro_selectivity_index"])
-        t1_fid = float(max(0.0, 1.0 - t1sd[m]["mean_sd"]))
-        ics = 100.0 * (sign_13 + smooth_13 + sel_9 + t1_fid) / 4.0
+        dm = df[df["model"] == m]
+        seed_ics, seed_eqtier, seed_r2 = [], [], []
+        for s in SEEDS:
+            dms = dm[dm["seed"] == s]
+            fam_df = dms.groupby(["tier", "family"], as_index=False).mean(numeric_only=True)
+            t1, t2, t3 = [fam_df[fam_df["tier"] == k] for k in (1, 2, 3)]
+            s_t1, s_t2, s_t3 = float(t1["sign"].mean()), float(t2["sign"].mean()), float(t3["sign"].mean())
+            sm_t1, sm_t2, sm_t3 = float(t1["smooth_shape"].mean()), float(t2["smooth_shape"].mean()), float(t3["smooth_shape"].mean())
+            sel_t1, sel_t2, sel_t3 = float(t1["sel"].dropna().mean()), float(t2["sel"].dropna().mean()), float(t3["sel"].dropna().mean())
+            fid_t1 = max(0.0, 1.0 - float(t1["t1_sd"].mean()))
+            sign_b = (s_t1 + s_t2 + s_t3) / 3.0
+            sm_b = (sm_t1 + sm_t2 + sm_t3) / 3.0
+            sel_b = (sel_t1 + sel_t2 + sel_t3) / 3.0
+            seed_ics.append(25.0 * (sign_b + sm_b + sel_b + fid_t1))
+            sc1 = (s_t1 + sm_t1 + sel_t1 + fid_t1) / 4.0
+            sc2 = (s_t2 + sm_t2 + sel_t2) / 3.0
+            sc3 = (s_t3 + sm_t3 + sel_t3) / 3.0
+            seed_eqtier.append(100.0 * (sc1 + sc2 + sc3) / 3.0)
+            seed_r2.append(float(fam_df["r2"].mean()))
+
+        fam_all = dm.groupby(["tier", "family"], as_index=False).mean(numeric_only=True)
+        t1, t2, t3, t4 = [fam_all[fam_all["tier"] == k] for k in (1, 2, 3, 4)]
+        sign_bal = float(np.mean([t1["sign"].mean(), t2["sign"].mean(), t3["sign"].mean()]))
+        sm_bal = float(np.mean([t1["smooth_shape"].mean(), t2["smooth_shape"].mean(), t3["smooth_shape"].mean()]))
+        sel_bal = float(np.mean([t1["sel"].dropna().mean(), t2["sel"].dropna().mean(), t3["sel"].dropna().mean()]))
+        fid_t1 = float(max(0.0, 1.0 - t1["t1_sd"].mean()))
+        t4a_sign = float(fam_all[fam_all["family"].isin(TITR_FAMS)]["sign"].mean())
+        t4a_smooth = float(fam_all[fam_all["family"].isin(TITR_FAMS)]["smooth_shape"].mean())
+        t4b_trap_sign = float(fam_all[fam_all["family"].isin(TRAP_FAMS)]["sign"].mean())
+
         out[m] = {
-            "ics": ics,
-            "r2_all": float(ov[m]["r2_mean"]),
-            "r2_13": float(np.mean([pf[f]["models"][m]["r2_mean"] for f in t1_3_fams])),
-            "sign_13": sign_13,
-            "smooth_13": smooth_13,
-            "sel_9": sel_9,
-            "t1_fid": t1_fid,
-            "t1_rmse_sd": float(t1sd[m]["mean_sd"]),
-            "t4_sign": float(tm["tier_4"][m]["causal_sign_agreement_mean"]),
-            "t4_bp_sign": float(pf["cv_bp_trap"]["models"][m]["causal_sign_agreement_mean"]),
-            "t4_t1d_sign": float(pf["diabetes_t1d"]["models"][m]["causal_sign_agreement_mean"]),
+            "ics": float(np.mean(seed_ics)),
+            "ics_sd": float(np.std(seed_ics, ddof=1)),
+            "ics_eqtier": float(np.mean(seed_eqtier)),
+            "ics_eqtier_sd": float(np.std(seed_eqtier, ddof=1)),
+            "r2_all": float(np.mean(seed_r2)),
+            "r2_sd": float(np.std(seed_r2, ddof=1)),
+            "sign_13": sign_bal,
+            "smooth_13": sm_bal,
+            "sel_13": sel_bal,
+            "t1_fid": fid_t1,
+            "t1_rmse_sd": float(t1["t1_sd"].mean()),
+            "t4_sign": float(t4["sign"].mean()),
+            "t4a_sign": t4a_sign,
+            "t4a_smooth": t4a_smooth,
+            "t4b_trap_sign": t4b_trap_sign,
+            "t4_bp_sign": float(fam_all[fam_all["family"] == "cv_bp_trap"]["sign"].mean()),
+            "t4_t1d_sign": float(fam_all[fam_all["family"] == "diabetes_t1d"]["sign"].mean()),
         }
     return out
 
@@ -2531,13 +2617,16 @@ def write_main_leaderboard_table(summary: dict[str, Any]) -> dict[str, dict[str,
         "ridge": "Linear",
         "rf": "Trees",
         "ebm": "GAM",
-        "xgboost": "GBDT",
+        "xgboost": "GBDT (default)",
+        "xgb_tuned": "GBDT (tuned)",
         "xgb_mono": "Constrained GBDT",
-        "lightgbm": "GBDT",
-        "catboost": "GBDT",
+        "lightgbm": "GBDT (default)",
+        "catboost": "GBDT (default)",
+        "catboost_tuned": "GBDT (tuned)",
         "tabm": "Deep Tabular",
         "dowhy_gcm": "DAG SCM",
-        "econml_dml": "Double ML",
+        "econml_dml": "Linear DML",
+        "econml_spline": "Spline-Forest DML",
         "tabpfn3_local": "Tabular FM",
         "tabpfn4_api": "Tabular FM (API)",
         "tabicl": "Tabular FM",
@@ -2546,16 +2635,17 @@ def write_main_leaderboard_table(summary: dict[str, Any]) -> dict[str, dict[str,
     }
     ORACLE = ["xgb_mono", "dowhy_gcm"]
     UNC = sorted([m for m in MAIN_MODELS if m not in ORACLE], key=lambda m: ics_map[m]["ics"], reverse=True)
-    PER_PROBE = {"econml_dml", "ccpfn"}
+    PER_PROBE = {"econml_dml", "econml_spline", "ccpfn"}
 
     best = {
         "ics": max(ics_map[m]["ics"] for m in UNC),
         "r2_all": max(ics_map[m]["r2_all"] for m in UNC),
         "sign_13": max(ics_map[m]["sign_13"] for m in UNC),
-        "smooth_13": max(ics_map[m]["smooth_13"] for m in UNC if m not in ("linear", "ridge")),
-        "sel_9": max(ics_map[m]["sel_9"] for m in UNC),
+        "smooth_13": max(ics_map[m]["smooth_13"] for m in UNC if m not in ("linear", "ridge", "econml_dml")),
+        "sel_13": max(ics_map[m]["sel_13"] for m in UNC),
         "t1_fid": max(ics_map[m]["t1_fid"] for m in UNC),
-        "t4_sign": max(ics_map[m]["t4_sign"] for m in UNC),
+        "t4a_smooth": max(ics_map[m]["t4a_smooth"] for m in UNC if m not in ("linear", "ridge", "econml_dml")),
+        "t4b_trap_sign": max(ics_map[m]["t4b_trap_sign"] for m in UNC),
     }
 
     def _fmt(val: float, bval: float, fmt: str = ".3f", allow: bool = True, tol: float = 5e-4) -> str:
@@ -2565,40 +2655,42 @@ def write_main_leaderboard_table(summary: dict[str, Any]) -> dict[str, dict[str,
     lines = [
         r"\begin{table}[t]",
         r"\centering",
-        r"\caption{Headline leaderboard across 17 biomedical task families (35 tasks, 3 splits). Models are ranked by the \textbf{Identifiable Conformance Score (ICS, 0--100)}: the equal-weighted mean of four $[0,1]$ pillars across identifiable Tiers~1--3 (Sign Agreement, ICE Smoothness $1-\mathrm{MV}$, Negative-Control Selectivity, and Tier~1 Exact Fidelity $1-\mathrm{RMSE}_{\mathrm{SD}}$). Tier~4 clinical confounding traps are reported separately to show that unmeasured confounding defeats all unconstrained learners.}",
+        r"\caption{Headline leaderboard across 17 biomedical task families (35 tasks, 3 subject-grouped splits; mean $\pm$ cross-seed SD). Models are ranked by the \textbf{Identifiable Conformance Score (ICS, 0--100)}: $25 \cdot (\mathrm{Sign} + \mathrm{Smooth} + \mathrm{Select.} + \mathrm{T1\ Fid.})$, where Sign, sign-invariant Smoothness ($K \ge 3$), and Selectivity weight Tiers~1, 2, and~3 equally ($\frac{1}{3}$ each). Tier~4 is split into \textbf{T4a} closed-loop titration smoothness (VitalDB) and \textbf{T4b} unmeasured-indication sign traps (T1D CGM + BP meds).}",
         r"\label{tab:main_leaderboard}",
         r"\scriptsize",
-        r"\setlength{\tabcolsep}{3.4pt}",
-        r"\begin{tabular}{@{}llcc|cccc|c@{}}",
+        r"\setlength{\tabcolsep}{2.7pt}",
+        r"\begin{tabular}{@{}llcc|cccc|cc@{}}",
         r"\toprule",
-        r" & & \multicolumn{2}{c|}{\textbf{Headline}} & \multicolumn{4}{c|}{\textbf{ICS Pillars (Identifiable Tiers 1--3)}} & \textbf{Tier 4 Traps} \\",
-        r"Model & Paradigm & \textbf{ICS} ($\uparrow$) & $R^2$ ($\uparrow$) & Sign & Smooth & Select. & T1 Fid. & Trap Sign ($\uparrow$) \\",
+        r" & & \multicolumn{2}{c|}{\textbf{Headline (mean $\pm$ SD)}} & \multicolumn{4}{c|}{\textbf{ICS Pillars (Tier-Balanced T1--3)}} & \multicolumn{2}{c}{\textbf{Tier 4 Care}} \\",
+        r"Model & Paradigm & \textbf{ICS} ($\uparrow$) & $R^2$ ($\uparrow$) & Sign & Smooth & Select. & T1 Fid. & T4a Smo. & T4b Trap \\",
         r"\midrule",
     ]
     for m in UNC:
         d = ics_map[m]
         lbl = MODEL_LABELS[m] + ("$^\\ddagger$" if m in PER_PROBE else "")
-        is_nl = m not in ("linear", "ridge")
+        is_nl = m not in ("linear", "ridge", "econml_dml")
+        ics_cell = f"{_fmt(d['ics'], best['ics'], '.1f', tol=0.15)}$\\pm${d['ics_sd']:.1f}"
+        r2_cell = f"{_fmt(d['r2_all'], best['r2_all'])}$\\pm${d['r2_sd']:.3f}"
         lines.append(
-            f"{lbl} & {PARADIGM[m]} & {_fmt(d['ics'], best['ics'], '.1f', tol=0.05)} & "
-            f"{_fmt(d['r2_all'], best['r2_all'])} & {_fmt(d['sign_13'], best['sign_13'])} & "
-            f"{_fmt(d['smooth_13'], best['smooth_13'], allow=is_nl)} & {_fmt(d['sel_9'], best['sel_9'])} & "
-            f"{_fmt(d['t1_fid'], best['t1_fid'])} & {_fmt(d['t4_sign'], best['t4_sign'])} \\\\"
+            f"{lbl} & {PARADIGM[m]} & {ics_cell} & {r2_cell} & "
+            f"{_fmt(d['sign_13'], best['sign_13'])} & {_fmt(d['smooth_13'], best['smooth_13'], allow=is_nl)} & "
+            f"{_fmt(d['sel_13'], best['sel_13'])} & {_fmt(d['t1_fid'], best['t1_fid'])} & "
+            f"{_fmt(d['t4a_smooth'], best['t4a_smooth'], allow=is_nl)} & {_fmt(d['t4b_trap_sign'], best['t4b_trap_sign'])} \\\\"
         )
     lines.append(r"\midrule")
-    lines.append(r"\multicolumn{9}{@{}l}{\textit{Oracle-structural reference bounds (ground-truth signs or causal DAG supplied at fit time)}} \\")
+    lines.append(r"\multicolumn{10}{@{}l}{\textit{Oracle-structural reference bounds (ground-truth signs or causal DAG supplied at fit time)}} \\")
     for m in ORACLE:
         d = ics_map[m]
-        lbl = MODEL_LABELS[m] + (" (known signs)" if m == "xgb_mono" else " (known DAG)")
+        lbl = MODEL_LABELS[m] + (" (signs)" if m == "xgb_mono" else " (DAG)")
         lines.append(
-            f"{lbl} & {PARADIGM[m]} & {d['ics']:.1f} & {d['r2_all']:.3f} & "
-            f"{d['sign_13']:.3f} & {d['smooth_13']:.3f} & {d['sel_9']:.3f} & "
-            f"{d['t1_fid']:.3f} & {d['t4_sign']:.3f} \\\\"
+            f"{lbl} & {PARADIGM[m]} & {d['ics']:.1f}$\\pm${d['ics_sd']:.1f} & {d['r2_all']:.3f}$\\pm${d['r2_sd']:.3f} & "
+            f"{d['sign_13']:.3f} & {d['smooth_13']:.3f} & {d['sel_13']:.3f} & {d['t1_fid']:.3f} & "
+            f"{d['t4a_smooth']:.3f} & {d['t4b_trap_sign']:.3f} \\\\"
         )
     lines.extend([
         r"\botrule",
         r"\end{tabular}",
-        r"\footnotetext{$^\ddagger$Fitted per designated probe column $T$. Bold marks the best unconstrained model per column (for Smooth, best unconstrained nonlinear model). Weight sensitivity (doubling any single ICS pillar weight) preserves unconstrained rankings ($\rho = 0.952$--$0.987$). Full tier-by-tier metrics are in Appendix Tables~\ref{tab:tier_summary}--\ref{tab:controls_exact}.}",
+        r"\footnotetext{$^\ddagger$Fitted per designated probe column $T$. Smoothness measures fraction of rows without internal zig-zag reversals ($K \ge 3$; linear/partially linear models are $1.000$ by construction, so bold marks best nonlinear learner). Under an alternative Equal-Tier ICS ($\frac{1}{3}\mathrm{T1} + \frac{1}{3}\mathrm{T2} + \frac{1}{3}\mathrm{T3}$), the exact same six models (\texttt{TabPFN-4} $94.0$, \texttt{TabM} $93.5$, \texttt{CCPFN} $93.4$, \texttt{TabDPT} $93.3$, \texttt{TabPFN-v3} $92.7$, \texttt{TabICLv2} $92.6$) occupy ranks 1--6 ahead of tuned GBDTs ($90.6$--$90.8$) and all other baselines.}",
         r"\end{table}",
     ])
     (TABLES_DIR / "table_main_leaderboard.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -2606,42 +2698,53 @@ def write_main_leaderboard_table(summary: dict[str, Any]) -> dict[str, dict[str,
 
 
 def plot_fig_main2_pareto(summary: dict[str, Any], ics_map: dict[str, dict[str, float]]) -> None:
-    fig = plt.figure(figsize=(14.2, 6.0))
+    fig = plt.figure(figsize=(14.6, 6.4))
     gs = gridspec.GridSpec(1, 2, figure=fig, width_ratios=[1.12, 1.0], wspace=0.28)
 
     # --- Panel A: Accuracy (R2) vs Identifiable Conformance Score (ICS 0-100) ---
     ax1 = fig.add_subplot(gs[0, 0])
     ORACLE = {"xgb_mono", "dowhy_gcm"}
-    # Shaded FM dominance zone
-    ax1.axhspan(91.0, 96.5, color="#0072B2", alpha=0.06, zorder=0)
-    ax1.text(0.402, 95.8, "Foundation Model & Deep Tabular Zone (ICS > 91)", fontsize=7.8, color="#005B8E", fontweight="bold")
+    TUNED_GBDT = {"xgb_tuned", "catboost_tuned"}
+    ax1.axhspan(91.0, 96.2, color="#0072B2", alpha=0.06, zorder=0)
+    ax1.text(0.402, 95.5, "Foundation Model & Deep Tabular Zone (ICS > 91)", fontsize=7.8, color="#005B8E", fontweight="bold")
 
-    # Label offsets (dx, dy) in points for clean zero-overlap annotations
     offsets = {
         "tabpfn4_api": (-6, 8),
-        "ccpfn": (7, -3),
+        "ccpfn": (7, 2),
         "tabdpt": (-8, 8),
-        "tabicl": (7, -6),
-        "tabpfn3_local": (-8, -11),
-        "tabm": (-8, -11),
+        "tabicl": (7, -7),
+        "tabpfn3_local": (-8, -9),
+        "tabm": (-8, 7),
+        "catboost_tuned": (7, -4),
+        "xgb_tuned": (7, -6),
         "xgb_mono": (7, 4),
-        "dowhy_gcm": (-12, 8),
-        "lightgbm": (-10, 7),
+        "dowhy_gcm": (-9, 6),
+        "lightgbm": (-9, 6),
         "ebm": (7, -3),
-        "catboost": (7, -6),
-        "rf": (-10, -11),
-        "econml_dml": (7, 4),
-        "xgboost": (7, -4),
-        "ridge": (7, 3),
-        "linear": (-10, -11),
+        "catboost": (7, -5),
+        "rf": (-9, -9),
+        "econml_dml": (7, 3),
+        "econml_spline": (7, -5),
+        "xgboost": (7, 3),
+        "ridge": (7, -5),
+        "linear": (-8, 6),
     }
+
+    # Draw arrows from default -> tuned GBDTs!
+    for raw_m, tun_m in [("xgboost", "xgb_tuned"), ("catboost", "catboost_tuned")]:
+        ax1.annotate(
+            "", xy=(ics_map[tun_m]["r2_all"], ics_map[tun_m]["ics"]),
+            xytext=(ics_map[raw_m]["r2_all"], ics_map[raw_m]["ics"]),
+            arrowprops=dict(arrowstyle="->", color="#64748B", lw=1.1, ls=":"), zorder=2,
+        )
 
     for m in MAIN_MODELS:
         d = ics_map[m]
         is_fm = m in FM_MODELS
         is_or = m in ORACLE
-        ms = 135 if is_fm else (110 if is_or else 85)
-        ec = "#111111" if (is_fm or is_or) else "white"
+        is_tu = m in TUNED_GBDT
+        ms = 135 if is_fm else (105 if (is_or or is_tu) else 78)
+        ec = "#111111" if (is_fm or is_or or is_tu) else "white"
         lw = 1.2 if is_fm else 0.9
         ax1.scatter(d["r2_all"], d["ics"], s=ms, color=MODEL_COLORS[m], marker=MODEL_MARKERS[m],
                     edgecolor=ec, lw=lw, zorder=5 if is_fm else 4)
@@ -2650,58 +2753,55 @@ def plot_fig_main2_pareto(summary: dict[str, Any], ics_map: dict[str, dict[str, 
         lbl = MODEL_SHORT[m] + ("*" if is_or else "")
         ax1.annotate(
             lbl, (d["r2_all"], d["ics"]), xytext=(dx, dy), textcoords="offset points",
-            fontsize=8.0, fontweight="bold" if is_fm else "normal",
+            fontsize=7.7, fontweight="bold" if (is_fm or is_tu) else "normal",
             color="#0F172A" if is_fm else "#333333", ha=ha, va="center", zorder=6,
         )
 
-    # Pareto curve connecting TabDPT -> TabPFN-4
-    pareto_m = ["tabdpt", "ccpfn", "tabpfn4_api"]
-    ax1.plot([ics_map[m]["r2_all"] for m in pareto_m], [ics_map[m]["ics"] for m in pareto_m],
-             color="#0072B2", ls="--", lw=1.2, alpha=0.6, zorder=2, label="Unconstrained Pareto frontier")
-
     ax1.set_xlim(0.39, 0.59)
-    ax1.set_ylim(77.5, 97.2)
+    ax1.set_ylim(75.5, 96.5)
     ax1.set_xlabel("Held-out Predictive Accuracy (17-Family Mean $R^2$, $\\uparrow$)", fontsize=9.2)
     ax1.set_ylabel("Identifiable Conformance Score (ICS, 0–100, $\\uparrow$)", fontsize=9.2)
-    ax1.set_title("A. Predictive Accuracy vs. Identifiable Conformance", fontsize=10.4, pad=8)
+    ax1.set_title("A. Accuracy vs. Identifiable Conformance (with Tuned GBDTs)", fontsize=10.2, pad=8)
     ax1.grid(True, alpha=0.22, lw=0.6)
-    ax1.text(0.02, 0.03, "*Oracle-structural reference bounds (known signs / DAG)",
-             transform=ax1.transAxes, fontsize=7.4, color="#555555")
+    ax1.text(0.02, 0.03, "*Oracle bounds; dotted arrows show Default $\\rightarrow$ Tuned GBDT gain",
+             transform=ax1.transAxes, fontsize=7.2, color="#555555")
 
-    # --- Panel B: Ranked ICS Bars + Separate Tier 4 Trap Sign ---
-    gs_b = gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=gs[0, 1], width_ratios=[1.65, 1.0], wspace=0.08)
+    # --- Panel B: Ranked ICS Bars (with ±SD error bars) + Separate Tier 4b Trap Sign ---
+    gs_b = gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=gs[0, 1], width_ratios=[1.68, 1.0], wspace=0.08)
     ax2 = fig.add_subplot(gs_b[0, 0])
     ax3 = fig.add_subplot(gs_b[0, 1], sharey=ax2)
 
     order = sorted([m for m in MAIN_MODELS if m not in ORACLE], key=lambda m: ics_map[m]["ics"], reverse=True) + ["xgb_mono", "dowhy_gcm"]
     y = np.arange(len(order))
     ics_vals = [ics_map[m]["ics"] for m in order]
-    t4_vals = [ics_map[m]["t4_sign"] for m in order]
+    ics_sds = [ics_map[m]["ics_sd"] for m in order]
+    t4b_vals = [ics_map[m]["t4b_trap_sign"] for m in order]
 
-    bar_cols = [MODEL_COLORS[m] if m in FM_MODELS else ("#94A3B8" if m in ORACLE else "#CBD5E1") for m in order]
-    ax2.barh(y, ics_vals, height=0.68, color=bar_cols, edgecolor="#334155", lw=0.6)
+    bar_cols = [MODEL_COLORS[m] if m in FM_MODELS else ("#94A3B8" if m in ORACLE else ("#FB923C" if m in TUNED_GBDT else "#CBD5E1")) for m in order]
+    ax2.barh(y, ics_vals, xerr=ics_sds, height=0.68, color=bar_cols, edgecolor="#334155", lw=0.55,
+             error_kw=dict(ecolor="#1E293B", elinewidth=0.9, capsize=1.8))
     ax2.axhline(len(order) - 2.5, color="#475569", lw=0.9, ls="--")
-    for i, (m, v) in enumerate(zip(order, ics_vals)):
-        ax2.text(v + 0.5, i, f"{v:.1f}", va="center", ha="left", fontsize=7.7,
+    for i, (m, v, sdv) in enumerate(zip(order, ics_vals, ics_sds)):
+        ax2.text(v + sdv + 0.4, i, f"{v:.1f}", va="center", ha="left", fontsize=7.2,
                  fontweight="bold" if m in FM_MODELS else "normal", color="#0F172A")
     ax2.set_xlim(72, 100.5)
     ax2.set_yticks(y)
-    ax2.set_yticklabels([MODEL_LABELS[m] + ("*" if m in ORACLE else "") for m in order], fontsize=8.3)
+    ax2.set_yticklabels([MODEL_LABELS[m] + ("*" if m in ORACLE else "") for m in order], fontsize=7.8)
     ax2.invert_yaxis()
-    ax2.set_xlabel("ICS (0–100, Tiers 1–3)", fontsize=8.8)
-    ax2.set_title("B. Unified ICS Score", fontsize=10.2, pad=8)
+    ax2.set_xlabel("ICS (0–100, mean $\\pm$ SD)", fontsize=8.6)
+    ax2.set_title("B. Unified ICS Score", fontsize=10.0, pad=8)
     ax2.grid(axis="x", alpha=0.22, lw=0.6)
 
-    # Right strip: Tier 4 Trap Sign (universal collapse < 0.71 except XGB-Mono)
-    ax3.axvspan(0.0, 0.72, color="#DC2626", alpha=0.07, zorder=0)
-    t4_cols = ["#059669" if v > 0.75 else "#DC2626" for v in t4_vals]
-    ax3.barh(y, t4_vals, height=0.62, color=t4_cols, alpha=0.82, edgecolor="#334155", lw=0.5)
+    # Right strip: Tier 4b True Sign-Inversion Traps (T1D + BP Meds: 0.11-0.30 collapse!)
+    ax3.axvspan(0.0, 0.35, color="#DC2626", alpha=0.07, zorder=0)
+    t4_cols = ["#059669" if v > 0.45 else "#DC2626" for v in t4b_vals]
+    ax3.barh(y, t4b_vals, height=0.62, color=t4_cols, alpha=0.82, edgecolor="#334155", lw=0.5)
     ax3.axhline(len(order) - 2.5, color="#475569", lw=0.9, ls="--")
-    for i, v in enumerate(t4_vals):
-        ax3.text(v + 0.02, i, f"{v:.2f}", va="center", ha="left", fontsize=7.5, color="#1E293B")
-    ax3.set_xlim(0.0, 1.05)
-    ax3.set_xlabel("Tier 4 Trap Sign", fontsize=8.8)
-    ax3.set_title("C. Tier 4 Collapse", fontsize=10.2, pad=8)
+    for i, v in enumerate(t4b_vals):
+        ax3.text(v + 0.02, i, f"{v:.2f}", va="center", ha="left", fontsize=7.2, color="#1E293B")
+    ax3.set_xlim(0.0, 0.72)
+    ax3.set_xlabel("T4b Trap Sign (T1D+BP)", fontsize=8.4)
+    ax3.set_title("C. Trap Inversion", fontsize=10.0, pad=8)
     ax3.grid(axis="x", alpha=0.22, lw=0.6)
     plt.setp(ax3.get_yticklabels(), visible=False)
 
@@ -2709,98 +2809,111 @@ def plot_fig_main2_pareto(summary: dict[str, Any], ics_map: dict[str, dict[str, 
 
 
 def plot_fig_main3_failures(summary: dict[str, Any]) -> None:
-    fig = plt.figure(figsize=(15.0, 5.2))
-    gs = gridspec.GridSpec(1, 3, figure=fig, width_ratios=[1.05, 1.05, 1.0], wspace=0.30)
+    fig = plt.figure(figsize=(15.2, 5.4))
+    gs = gridspec.GridSpec(1, 3, figure=fig, width_ratios=[1.05, 1.08, 1.0], wspace=0.30)
 
-    # --- Panel A: PDP Masking Gap (top representative models) ---
+    # --- Panel A: PDP Masking Gap (including Tuned GBDTs) ---
     ax1 = fig.add_subplot(gs[0, 0])
     mask = summary["pdp_masking"]["by_model"]
-    show_m = ["xgb_mono", "ccpfn", "econml_dml", "tabm", "tabpfn4_api", "tabdpt", "tabicl", "tabpfn3_local", "ebm", "catboost", "xgboost"]
+    show_m = ["xgb_mono", "ccpfn", "econml_dml", "tabm", "tabpfn4_api", "tabdpt", "tabicl", "tabpfn3_local",
+              "catboost_tuned", "xgb_tuned", "ebm", "catboost", "xgboost"]
     y = np.arange(len(show_m))
     pdp_v = [mask[m]["fam_macro_pdp_mono_viol"] for m in show_m]
     ice_v = [mask[m]["fam_macro_ice_mono_viol"] for m in show_m]
     pct_v = [100.0 * mask[m]["frac_cells_pdp_zero_but_ice_gt0"] for m in show_m]
 
     for i in range(len(show_m)):
-        ax1.plot([pdp_v[i], ice_v[i]], [y[i], y[i]], color="#64748B", lw=2.0, zorder=2)
+        ax1.plot([pdp_v[i], ice_v[i]], [y[i], y[i]], color="#64748B", lw=1.9, zorder=2)
         gap = ice_v[i] - pdp_v[i]
         if gap > 0.025:
             ax1.text(ice_v[i] + 0.015, y[i], f"+{gap:.2f} ({pct_v[i]:.0f}%)",
-                     ha="left", va="center", fontsize=7.0, color="#1E293B")
-    ax1.scatter(pdp_v, y, s=85, color="#56B4E9", edgecolor="#111111", lw=0.8, label="Mean PDP", zorder=4)
-    ax1.scatter(ice_v, y, s=55, color="#D55E00", edgecolor="#111111", lw=0.8, label="Per-Row ICE", zorder=5)
+                     ha="left", va="center", fontsize=6.8, color="#1E293B")
+    ax1.scatter(pdp_v, y, s=75, color="#56B4E9", edgecolor="#111111", lw=0.8, label="Mean PDP", zorder=4)
+    ax1.scatter(ice_v, y, s=48, color="#D55E00", edgecolor="#111111", lw=0.8, label="Per-Row ICE", zorder=5)
     ax1.set_yticks(y)
-    ax1.set_yticklabels([MODEL_SHORT[m] for m in show_m], fontsize=8.2)
+    ax1.set_yticklabels([MODEL_SHORT[m] for m in show_m], fontsize=7.9)
     ax1.invert_yaxis()
     ax1.set_xlim(-0.03, 0.78)
     ax1.set_xlabel("Monotonicity Violation Rate ($\\downarrow$)", fontsize=8.8)
     ax1.set_title("A. Mean PDPs Mask Individual ICE Reversals", fontsize=9.8, pad=8)
-    ax1.legend(loc="upper right", fontsize=7.6)
+    ax1.legend(loc="upper right", fontsize=7.4)
     ax1.grid(axis="x", alpha=0.22, lw=0.6)
 
-    # --- Panel B: Tier 1 Derived-Column Proxy Trap (Du Bois BSA vs 3 noisy-proxy laws) ---
+    # --- Panel B: Tier 1 Derived-Column Proxy Trap + Closed-Loop Joint BMI Fix ---
     ax2 = fig.add_subplot(gs[0, 1])
     t1sd = compute_tier1_exact_sd()
-    models_b = ["ridge", "rf", "ebm", "xgboost", "lightgbm", "catboost", "tabm", "dowhy_gcm",
+    bsa_ab_path = TABLES_DIR / "dubois_bsa_ablation.json"
+    bsa_ab = json.loads(bsa_ab_path.read_text()) if bsa_ab_path.exists() else {}
+    models_b = ["ridge", "ebm", "xgboost", "xgb_tuned", "catboost", "catboost_tuned", "tabm", "dowhy_gcm",
                 "tabpfn3_local", "tabpfn4_api", "tabicl", "tabdpt", "ccpfn"]
     yb = np.arange(len(models_b))
     t1_meta = [
         ("creatinine_egfr", "CKD-EPI", "#0072B2", "o"),
         ("fib4_liver", "FIB-4", "#009E73", "s"),
         ("albi_liver", "ALBI", "#8B5CF6", "^"),
-        ("dubois_bsa", "Du Bois BSA (BMI proxy)", "#D55E00", "D"),
+        ("dubois_bsa", "BSA (marginal BMI clamped)", "#D55E00", "D"),
     ]
     for tname, tlbl, tcol, tmk in t1_meta:
         vals = [t1sd[m]["per_task"][tname] for m in models_b]
-        ax2.scatter(vals, yb, s=42 if tname == "dubois_bsa" else 28, color=tcol, marker=tmk,
+        ax2.scatter(vals, yb, s=40 if tname == "dubois_bsa" else 24, color=tcol, marker=tmk,
                     edgecolor="#111111" if tname == "dubois_bsa" else "white", lw=0.6,
                     label=tlbl, zorder=5 if tname == "dubois_bsa" else 4)
+    # Overlay Joint Recomputed BMI fix (open green stars) for local FMs & EBM!
+    joint_x, joint_y = [], []
     for i, m in enumerate(models_b):
         rv = [t1sd[m]["per_task"][t] for t, _, _, _ in t1_meta]
         ax2.plot([min(rv), max(rv)], [i, i], color="#CBD5E1", lw=1.0, zorder=2)
+        if m in bsa_ab and m in ("ebm", "tabm", "tabpfn3_local", "tabicl", "tabdpt", "ccpfn"):
+            jx = bsa_ab[m]["joint_recomputed_rmse_sd"]
+            joint_x.append(jx)
+            joint_y.append(i)
+    if joint_x:
+        ax2.scatter(joint_x, joint_y, s=52, facecolor="#10B981", edgecolor="#064E3B", marker="*", lw=0.7,
+                    label="BSA (joint BMI=$W/H^2$ fix)", zorder=6)
     ax2.axhline(7.5, color="#64748B", lw=0.8, ls="--")
     ax2.set_xscale("log")
-    ax2.set_xlim(0.005, 1.8)
+    ax2.set_xlim(0.0008, 1.8)
     ax2.set_yticks(yb)
-    ax2.set_yticklabels([MODEL_SHORT[m] for m in models_b], fontsize=8.2)
+    ax2.set_yticklabels([MODEL_SHORT[m] for m in models_b], fontsize=7.9)
     ax2.invert_yaxis()
     ax2.set_xlabel("Exact ICE RMSE vs. Formula (Outcome SDs, log)", fontsize=8.6)
-    ax2.set_title("B. Derived EHR Proxy Trap (Du Bois BSA)", fontsize=9.8, pad=8)
-    ax2.legend(loc="upper left", fontsize=6.8, framealpha=0.92)
+    ax2.set_title("B. Derived Proxy Trap & Joint-ICE Fix", fontsize=9.8, pad=8)
+    ax2.legend(loc="upper left", fontsize=6.0, framealpha=0.92, handletextpad=0.2)
     ax2.grid(axis="x", alpha=0.22, lw=0.6)
 
     # --- Panel C: Tier 4 Confounding Inverts Accuracy (T1D Closed-Loop Glucose) ---
     ax3 = fig.add_subplot(gs[0, 2])
     t1d = summary["per_task"]["diabetes_glucose_h60"]["models"]
     ORACLE = {"xgb_mono", "dowhy_gcm"}
+    r2_arr = np.array([t1d[m]["r2_mean"] for m in MAIN_MODELS])
+    sg_arr = np.array([t1d[m]["causal_sign_agreement_mean"] for m in MAIN_MODELS])
+    tau_t1d, p_t1d = stats.kendalltau(r2_arr, sg_arr)
     for m in MAIN_MODELS:
         x_v = t1d[m]["r2_mean"]
         y_v = t1d[m]["causal_sign_agreement_mean"]
         is_fm = m in FM_MODELS
-        ax3.scatter(x_v, y_v, s=115 if is_fm else 80, color=MODEL_COLORS[m], marker=MODEL_MARKERS[m],
+        ax3.scatter(x_v, y_v, s=110 if is_fm else 75, color=MODEL_COLORS[m], marker=MODEL_MARKERS[m],
                     edgecolor="#111111" if (is_fm or m in ORACLE) else "white", lw=1.0, zorder=5 if is_fm else 4)
-    # Key direct annotations
     ann = [
         ("xgb_mono", (2, -13), "left", "XGB-Mono* (0.75)"),
         ("xgboost", (8, 0), "left", "XGB (0.43)"),
-        ("lightgbm", (-8, 6), "right", "LGBM"),
-        ("catboost", (-8, -8), "right", "CatB"),
-        ("tabpfn4_api", (-8, 10), "right", "FMs (0.22-0.26)"),
+        ("catboost_tuned", (-8, 8), "right", "Tuned GBDTs"),
+        ("tabpfn4_api", (-8, -12), "right", "FMs (0.22-0.26)"),
     ]
     for m, (dx, dy), ha, txt in ann:
         ax3.annotate(txt, (t1d[m]["r2_mean"], t1d[m]["causal_sign_agreement_mean"]),
-                     xytext=(dx, dy), textcoords="offset points", fontsize=7.6,
+                     xytext=(dx, dy), textcoords="offset points", fontsize=7.4,
                      fontweight="bold" if m in ("xgb_mono", "tabpfn4_api") else "normal",
                      ha=ha, va="center", color="#0F172A")
     ax3.axhline(0.5, color="#94A3B8", lw=0.9, ls=":")
-    ax3.text(0.96, 0.94, "Higher $R^2$ $\\Rightarrow$ Worse Sign\nKendall $\\tau_b = -0.73$ ($p = 8.8\\times 10^{-5}$)\nBP Meds Trap: all unc. $\\leq 0.21$",
-             transform=ax3.transAxes, ha="right", va="top", fontsize=7.5,
+    ax3.text(0.96, 0.94, f"Higher $R^2$ $\\Rightarrow$ Worse Sign\nKendall $\\tau_b = {tau_t1d:+.2f}$ ($p = {p_t1d:.1e}$)\nBP Meds Trap: all unc. $\\leq 0.21$",
+             transform=ax3.transAxes, ha="right", va="top", fontsize=7.3,
              bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="#CBD5E1", alpha=0.94))
     ax3.set_xlim(-0.02, 0.26)
     ax3.set_ylim(0.15, 0.85)
     ax3.set_xlabel("Held-out $R^2$ (T1D Closed-Loop CGM)", fontsize=8.8)
     ax3.set_ylabel("Causal Sign Agreement ($\\uparrow$)", fontsize=8.8)
-    ax3.set_title("C. Confounding Inverts Accuracy (Tier 4)", fontsize=9.8, pad=8)
+    ax3.set_title("C. Confounding Inverts Accuracy (Tier 4b)", fontsize=9.8, pad=8)
     ax3.grid(True, alpha=0.22, lw=0.6)
 
     save_fig(fig, "fig_main3_three_failures")
