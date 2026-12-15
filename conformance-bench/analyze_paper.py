@@ -3642,7 +3642,6 @@ def plot_fig_main2_pareto(summary: dict[str, Any], ics_map: dict[str, Any]) -> N
     ax2.set_title("B. Unified PCS Ranking", fontsize=10.0, pad=8)
     ax2.grid(axis="x", alpha=0.22, lw=0.6)
 
-    ax3.axvspan(0.0, 0.35, color="#DC2626", alpha=0.075, zorder=0)
     t4_cols = ["#059669" if v > 0.45 else "#DC2626" for v in trap_vals]
     ax3.barh(y, trap_vals, height=0.64, color=t4_cols, alpha=0.84, edgecolor="#334155", lw=0.55)
     for yi, v in zip(y, trap_vals):
