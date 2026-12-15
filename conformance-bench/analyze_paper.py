@@ -3731,18 +3731,6 @@ def plot_fig_main3_biology_vs_failures(summary: dict[str, Any]) -> None:
     ax_a.set_xlabel("Cycling Power (W)", fontsize=8.6)
     ax_a.set_ylabel("$\\Delta$ $\\dot{V}$O$_2$ (L/min)", fontsize=8.6)
     ax_a.grid(True, alpha=0.22, lw=0.6)
-    ax_a.text(
-        0.97, 0.06, "Expected: monotonic aerobic ramp\n(MV = 0%)",
-        transform=ax_a.transAxes, ha="right", va="bottom", fontsize=7.3, color="#065F46",
-        bbox=dict(boxstyle="round,pad=0.25", fc="#ECFDF5", ec="#6EE7B7", alpha=0.95),
-    )
-    ax_a.annotate(
-        "FM kink & dip\nTabPFN-4 MV 84%\nTabPFN-v3 MV 63%",
-        xy=(68.7, 0.56), xytext=(155, 0.62),
-        ha="left", va="center", fontsize=7.3, color="#991B1B",
-        bbox=dict(boxstyle="round,pad=0.25", fc="#FEF2F2", ec="#FCA5A5", alpha=0.95),
-        arrowprops=dict(arrowstyle="->", color="#991B1B", lw=1.0),
-    )
 
     # --- Panel B: Collinear 17q12 Amplicon Leakage (copynumber_mrna_ERBB2) ---
     gs_b = gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[0, 1], wspace=0.12)
@@ -3762,11 +3750,6 @@ def plot_fig_main3_biology_vs_failures(summary: dict[str, Any]) -> None:
     ax_b1.set_xlabel("Copy Number (relative)", fontsize=8.4)
     ax_b1.set_ylabel("$\\Delta$ ERBB2 mRNA ($\\log_2$ TPM+1)", fontsize=8.6)
     ax_b1.grid(True, alpha=0.22, lw=0.6)
-    ax_b1.text(
-        0.05, 0.94, "Expected: $\\Delta > 0$",
-        transform=ax_b1.transAxes, ha="left", va="top", fontsize=7.2, color="#065F46",
-        bbox=dict(boxstyle="round,pad=0.22", fc="#ECFDF5", ec="#6EE7B7", alpha=0.95),
-    )
 
     ax_b2.axhspan(-0.18, 0.18, color="#059669", alpha=0.18, zorder=0)
     ax_b2.axhline(0.0, color="#64748B", lw=0.85, ls="--", zorder=1)
@@ -3775,16 +3758,6 @@ def plot_fig_main3_biology_vs_failures(summary: dict[str, Any]) -> None:
     ax_b2.set_title("Linked Null: GRB7 CN (0)", fontsize=8.8, pad=4)
     ax_b2.set_xlabel("Copy Number (relative)", fontsize=8.4)
     ax_b2.grid(True, alpha=0.22, lw=0.6)
-    ax_b2.text(
-        0.50, 0.04, "Expected: 0 (co-amplified $r \\approx 1.0$)",
-        transform=ax_b2.transAxes, ha="center", va="bottom", fontsize=7.0, color="#065F46",
-        bbox=dict(boxstyle="round,pad=0.22", fc="#ECFDF5", ec="#6EE7B7", alpha=0.95),
-    )
-    ax_b2.text(
-        0.05, 0.94, "Bystander leakage:\nXGBoost +1.03\nTabPFN-v3 +0.49",
-        transform=ax_b2.transAxes, ha="left", va="top", fontsize=7.1, color="#991B1B",
-        bbox=dict(boxstyle="round,pad=0.22", fc="#FEF2F2", ec="#FCA5A5", alpha=0.95),
-    )
     fig.text(
         0.745, 0.886, "B. Collinear 17q12 Amplicon Leakage (ERBB2 mRNA)",
         ha="center", va="bottom", fontsize=9.8, fontweight="bold",
@@ -3804,16 +3777,6 @@ def plot_fig_main3_biology_vs_failures(summary: dict[str, Any]) -> None:
     ax_c.set_xlabel("Insulin on Board (U)", fontsize=8.6)
     ax_c.set_ylabel("$\\Delta$ Glucose$_{60\\mathrm{m}}$ (mg/dL)", fontsize=8.6)
     ax_c.grid(True, alpha=0.22, lw=0.6)
-    ax_c.text(
-        0.04, 0.06, "Biological ground truth: $\\Delta < 0$\n(insulin lowers glucose; XGB-Mono* $-3.8$ mg/dL)",
-        transform=ax_c.transAxes, ha="left", va="bottom", fontsize=7.2, color="#065F46",
-        bbox=dict(boxstyle="round,pad=0.25", fc="#ECFDF5", ec="#6EE7B7", alpha=0.95),
-    )
-    ax_c.text(
-        0.04, 0.94, "Inverted by reactive bolusing:\nTabPFN-4 $+5.2$, TabPFN-v3 $+5.9$ mg/dL\n(Sign agreement 0.21--0.26)",
-        transform=ax_c.transAxes, ha="left", va="top", fontsize=7.2, color="#991B1B",
-        bbox=dict(boxstyle="round,pad=0.25", fc="#FEF2F2", ec="#FCA5A5", alpha=0.95),
-    )
 
     # --- Panel D: Intraoperative Titration & Indication Bias ---
     gs_d = gridspec.GridSpecFromSubplotSpec(
@@ -3832,16 +3795,6 @@ def plot_fig_main3_biology_vs_failures(summary: dict[str, Any]) -> None:
     ax_d1.set_xlabel("Minute Ventilation (L/min)", fontsize=8.4)
     ax_d1.set_ylabel("$\\Delta$ EtCO$_2$ (mmHg)", fontsize=8.5)
     ax_d1.grid(True, alpha=0.22, lw=0.6)
-    ax_d1.text(
-        0.04, 0.05, "Expected: $\\Delta < 0$ (CO$_2$ washout)",
-        transform=ax_d1.transAxes, ha="left", va="bottom", fontsize=7.0, color="#065F46",
-        bbox=dict(boxstyle="round,pad=0.20", fc="#ECFDF5", ec="#6EE7B7", alpha=0.95),
-    )
-    ax_d1.text(
-        0.96, 0.94, "OR titration:\ntrees flatten ($-0.06$);\nTabPFN-v3 MV 67%",
-        transform=ax_d1.transAxes, ha="right", va="top", fontsize=7.0, color="#991B1B",
-        bbox=dict(boxstyle="round,pad=0.22", fc="#FEF2F2", ec="#FCA5A5", alpha=0.95),
-    )
 
     ax_d2 = fig.add_subplot(gs_d[0, 1])
     with np.load(ICE_DIR / "seed0" / "bp_meds_sbp__tabpfn4_api.npz") as z0:
@@ -3857,15 +3810,6 @@ def plot_fig_main3_biology_vs_failures(summary: dict[str, Any]) -> None:
     ax_d2.set_xlabel("Antihypertensive Therapy", fontsize=8.4)
     ax_d2.set_ylabel("$\\Delta$ Systolic BP (mmHg)", fontsize=8.5)
     ax_d2.grid(True, alpha=0.22, lw=0.6)
-    ax_d2.text(
-        0.50, -10.0, "RCT truth\n($-8$ to $-12$)",
-        ha="center", va="center", fontsize=7.0, fontweight="bold", color="#065F46",
-    )
-    ax_d2.text(
-        0.05, 0.94, "Inverted (+5.7 to +7.1)\nSign $\\leq 0.02$",
-        transform=ax_d2.transAxes, ha="left", va="top", fontsize=7.0, color="#991B1B",
-        bbox=dict(boxstyle="round,pad=0.22", fc="#FEF2F2", ec="#FCA5A5", alpha=0.95),
-    )
     fig.text(
         0.745, 0.422, "D. Intraoperative Titration & Indication Bias",
         ha="center", va="bottom", fontsize=9.8, fontweight="bold",
