@@ -153,7 +153,7 @@ The fourth example pairs two common hospital and outpatient confounding regimes 
 
 \subsection{Population-average curves conceal reversing patients}\label{sec:failures}
 
-Even when a biomedical relationship is causally identifiable, inspecting only a population-average partial dependence plot (PDP) hides individual patients whose predicted responses move in the wrong direction (Fig.~\ref{fig:pdp_masking} and Supplementary Table~\ref{tab:pdp_sensitivity}). In interventional auditing, averaging curves across patients allows positive slopes for some individuals to cancel out backward reversals for others, making an unsafe model appear smooth and biologically coherent at the cohort level.
+Even when a biomedical relationship is causally identifiable, inspecting only a population-average partial dependence plot (PDP) hides individual patients whose predicted responses move in the wrong direction (Fig.~\ref{fig:pdp_masking}). In interventional auditing, averaging curves across patients allows positive slopes for some individuals to cancel out backward reversals for others, making an unsafe model appear smooth and biologically coherent at the cohort level.
 
 \begin{figure}[htbp]
 \centering
@@ -189,25 +189,7 @@ Taken together, these empirical findings connect three broader themes in health 
 
 For biomedical researchers, the practical implication is clear: tabular FMs are valuable for zero-tuning exploration and smooth analytical interpolation on small cohorts, but they cannot be treated as causal oracles. Misinterpreting high-$R^2$ exposure sweeps as biological mechanisms carries direct translational risks. In outpatient and inpatient decision support, inverted insulin or antihypertensive slopes could suggest withholding or reducing effective therapy for the sickest patients. In cancer genomics, bystander leakage across co-amplified loci such as GRB7 can misprioritize passenger genes as therapeutic targets while damping the true driver slope. Even in cardiopulmonary exercise testing, jagged FM response curves distort physiological thresholds while global population averages conceal reversing patient subgroups.
 
-To prevent these failure modes before mechanistic interpretation, clinical modeling workflows should progress through the five-stage operational auditing checklist in Table~\ref{tab:audit_protocol}. Models should first be screened for causal identifiability so confounded clinical records are excluded from naive dose--response claims, then audited at the individual patient level across quantile grids rather than relying on population-average PDPs. Any derived ratio such as BMI or total caloric intake must be updated jointly with its parent exposure during counterfactual sweeps, followed by negative-control and mediation stress tests before accepting a model for biological insight. In Supplementary Appendix~\ref{app:causal_stress} (Fig.~\ref{fig:causal_stress}), we illustrate both effects directly: clamping BMI during weight sweeps on the Du~Bois body surface area formula causes up to 0.526\,SD error that drops 10.4- to 72.5-fold under joint recomputation (down to 0.005\,SD on TabPFN-4), while holding EGFR mRNA fixed blocks 87\% of the direct copy-number effect in tuned XGBoost versus only 36--42\% in TabPFN-v3 and CCPFN.
-
-\begin{tableorg}[htbp]
-\centering
-\caption{Operational auditing checklist for tabular foundation models and clinical prediction models before mechanistic interpretation.}\label{tab:audit_protocol}
-\footnotesize
-\setlength{\tabcolsep}{5pt}
-\begin{tabularx}{\textwidth}{@{}lLL@{}}
-\toprule
-Audit stage & Diagnostic check & Actionable safeguard \\
-\midrule
-1. Identifiability screen & Separate anchored physiology from confounded care & Exclude unmeasured-indication traps from causal claims \\
-2. Patient-level sweep & Inspect ICE curves across quantile grids, not mean PDP & Flag models hiding $\ge 5\%$ reversing patient subgroups \\
-3. Structural coupling & Update derived covariates jointly with parent exposures & Never clamp BMI or total calories during component sweeps \\
-4. Causal stress tests & Check negative controls and mediation & Reject models leaking null slopes or retaining unmediated shortcuts \\
-5. Domain constraints & Benchmark unconstrained FMs against monotonic bounds & Apply monotonic or DAG constraints when sign is known \\
-\bottomrule
-\end{tabularx}
-\end{tableorg}
+To prevent these failure modes before mechanistic interpretation, clinical modeling workflows should follow a disciplined auditing sequence. Models should first be screened for causal identifiability so confounded clinical records are excluded from naive dose--response claims, then audited at the individual patient level across quantile grids rather than relying on population-average PDPs. Any derived ratio such as BMI or total caloric intake must be updated jointly with its parent exposure during counterfactual sweeps, followed by negative-control and mediation stress tests before accepting a model for biological insight. In Supplementary Appendix~\ref{app:causal_stress} (Fig.~\ref{fig:causal_stress}), we illustrate both effects directly: clamping BMI during weight sweeps on the Du~Bois body surface area formula causes up to 0.526\,SD error that drops 10.4- to 72.5-fold under joint recomputation (down to 0.005\,SD on TabPFN-4), while holding EGFR mRNA fixed blocks 87\% of the direct copy-number effect in tuned XGBoost versus only 36--42\% in TabPFN-v3 and CCPFN.
 
 Looking ahead, our structural bounds demonstrate that high physiological conformance above 98 points is achievable without sacrificing predictive accuracy when known domain structure is explicitly enforced at fit time. Rather than relying solely on unconstrained observational scaling, future clinical tabular models will likely require explicit causal or physiological alignment. Where validated mechanistic dose--response curves exist, emerging prior-alignment strategies such as synthetic dose--response augmentation (DOCAS~\cite{docas2026}), monotonicity-regularized objectives, or in-context prior conditioning of frozen tabular FMs offer promising avenues to steer unmodified learners toward physiological curves without retraining foundation models from scratch. Systematic evaluation of such mitigation strategies, including sensitivity to misspecified prior curves, remains an important direction beyond the diagnostic scope of this benchmark.
 
@@ -224,7 +206,7 @@ Clever Hans Biomedical Bench demonstrates across 36 biomedical tasks and 11 mode
 \backmatter
 
 \bmhead{Supplementary information}
-Supplementary Appendices~A--B provide coupled-covariate and biological mediation stress tests (Fig.~\ref{fig:causal_stress}) and four compact summary and per-task tables across all 36 tasks.
+Supplementary Appendices~A--B provide coupled-covariate and biological mediation stress tests (Fig.~\ref{fig:causal_stress}) and three compact summary and per-task tables across all 36 tasks.
 
 \bmhead{Acknowledgements}
 Computations were performed with computing resources granted by RWTH Aachen University under project rwth1951.
@@ -269,10 +251,9 @@ Second, we test biological mediation across the seven locally executable models 
 \clearpage
 \section{Supplementary Tables}\label{app:all_tasks}
 
-Supplementary Tables~\ref{tab:tasks}--\ref{tab:supp_all_tasks_conf} list all 18 task families, PDP masking sensitivity across monotonicity tolerances, and per-task 3-seed $R^2$ and Sign/MV results across all 36 tasks for the 11 evaluated models.
+Supplementary Tables~\ref{tab:tasks}--\ref{tab:supp_all_tasks_conf} list all 18 task families and per-task 3-seed $R^2$ and Sign/MV results across all 36 tasks for the 11 evaluated models.
 
 \inputfittable{tables/table1_tasks.tex}
-\inputfittable{tables/table_pdp_sensitivity.tex}
 \inputfittable{tables/supp_all_tasks.tex}
 
 \end{appendices}
