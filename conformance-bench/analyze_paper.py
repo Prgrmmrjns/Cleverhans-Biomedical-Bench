@@ -5,9 +5,9 @@ Reads completed benchmark outputs in:
 Writes outputs to:
   manuscript_bench/tables/summary_stats.json
   manuscript_bench/tables/table1_tasks.tex
-  manuscript_bench/tables/table2_tier_summary.tex
-  manuscript_bench/tables/table3_controls_and_exact.tex
   manuscript_bench/tables/supp_all_tasks.tex
+  manuscript_bench/tables/table_main_leaderboard.tex
+  manuscript_bench/tables/table_pdp_sensitivity.tex
   manuscript_bench/figs/fig1_framework_and_curves.{pdf,png} ... fig6_tier1_exact_and_finetune.{pdf,png}
 """
 from __future__ import annotations
@@ -15,6 +15,8 @@ from __future__ import annotations
 import json
 import math
 import os
+import shutil
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -54,6 +56,8 @@ MAIN_MODELS = [
     "xgb_tuned",
     "xgb_mono",
     "lightgbm",
+    "lgbm_tuned",
+    "lgbm_linear",
     "catboost",
     "catboost_tuned",
     "tabm",
@@ -62,13 +66,49 @@ MAIN_MODELS = [
     "econml_spline",
     "tabpfn3_local",
     "tabpfn4_api",
+    "kumo_tabular_api",
     "tabicl",
     "tabdpt",
     "ccpfn",
 ]
 ALL_MODELS = MAIN_MODELS + ["tabicl_ft"]
-FM_MODELS = ["tabpfn3_local", "tabpfn4_api", "tabicl", "tabdpt", "ccpfn"]
-COMP_BASELINES = ["catboost", "catboost_tuned", "xgboost", "xgb_tuned", "ridge"]
+FM_MODELS = ["tabpfn3_local", "tabpfn4_api", "kumo_tabular_api", "tabicl", "tabdpt", "ccpfn"]
+TUNED_GBDT_MODELS = ["catboost_tuned", "xgb_tuned", "lgbm_tuned", "lgbm_linear"]
+PAPER_MODELS_12 = [
+    "tabdpt", "ccpfn", "tabpfn3_local", "tabpfn4_api", "tabicl", "kumo_tabular_api",
+    "catboost_tuned", "xgb_tuned", "tabm", "econml_dml",
+    "xgb_mono", "dowhy_gcm",
+]
+PAPER_UNCONSTRAINED_10 = [m for m in PAPER_MODELS_12 if m not in ("xgb_mono", "dowhy_gcm")]
+PAPER_LABELS = {
+    "tabpfn3_local": "TabPFN-v3",
+    "tabpfn4_api": "TabPFN-4",
+    "kumo_tabular_api": "Kumo Tabular",
+    "tabicl": "TabICLv2",
+    "tabdpt": "TabDPT",
+    "ccpfn": "CCPFN",
+    "catboost_tuned": "CatBoost",
+    "xgb_tuned": "XGBoost",
+    "tabm": "TabM",
+    "econml_dml": "LinearDML",
+    "xgb_mono": "XGB-Mono",
+    "dowhy_gcm": "DoWhy GCM",
+}
+PAPER_SHORT = {
+    "tabpfn3_local": "PFN-v3",
+    "tabpfn4_api": "PFN-4",
+    "kumo_tabular_api": "Kumo",
+    "tabicl": "TabICL",
+    "tabdpt": "TabDPT",
+    "ccpfn": "CCPFN",
+    "catboost_tuned": "CatB",
+    "xgb_tuned": "XGB",
+    "tabm": "TabM",
+    "econml_dml": "DML",
+    "xgb_mono": "XGB-M",
+    "dowhy_gcm": "DoWhy",
+}
+COMP_BASELINES = ["catboost_tuned", "xgb_tuned", "lgbm_tuned", "lgbm_linear", "ridge"]
 
 MODEL_LABELS = {
     "linear": "Linear",
@@ -79,6 +119,8 @@ MODEL_LABELS = {
     "xgb_tuned": "XGBoost (Tuned)",
     "xgb_mono": "XGB-Mono",
     "lightgbm": "LightGBM",
+    "lgbm_tuned": "LightGBM (Tuned)",
+    "lgbm_linear": "LightGBM (Linear)",
     "catboost": "CatBoost",
     "catboost_tuned": "CatBoost (Tuned)",
     "tabm": "TabM",
@@ -87,6 +129,7 @@ MODEL_LABELS = {
     "econml_spline": "EconML Spline-DML",
     "tabpfn3_local": "TabPFN-v3",
     "tabpfn4_api": "TabPFN-4",
+    "kumo_tabular_api": "Kumo Tabular",
     "tabicl": "TabICLv2",
     "tabicl_ft": "TabICLv2-FT",
     "tabdpt": "TabDPT",
@@ -102,6 +145,8 @@ MODEL_SHORT = {
     "xgb_tuned": "XGB-T",
     "xgb_mono": "XGB-M",
     "lightgbm": "LGBM",
+    "lgbm_tuned": "LGBM-T",
+    "lgbm_linear": "LGBM-L",
     "catboost": "CatB",
     "catboost_tuned": "CatB-T",
     "tabm": "TabM",
@@ -110,6 +155,7 @@ MODEL_SHORT = {
     "econml_spline": "DML-Spl",
     "tabpfn3_local": "PFN-v3",
     "tabpfn4_api": "PFN-4",
+    "kumo_tabular_api": "Kumo",
     "tabicl": "TabICL",
     "tabicl_ft": "TabICL-FT",
     "tabdpt": "TabDPT",
@@ -126,6 +172,8 @@ MODEL_COLORS = {
     "xgb_tuned": "#EA580C",      # burnt orange
     "xgb_mono": "#F43F5E",       # rose red
     "lightgbm": "#84CC16",       # lime green
+    "lgbm_tuned": "#4D7C0F",     # olive green
+    "lgbm_linear": "#15803D",    # forest green
     "catboost": "#CC79A7",       # reddish purple
     "catboost_tuned": "#9333EA", # rich purple
     "tabm": "#A16207",           # warm ochre
@@ -134,6 +182,7 @@ MODEL_COLORS = {
     "econml_spline": "#DB2777",  # deep pink (Spline-Forest DML)
     "tabpfn3_local": "#0072B2",  # blue
     "tabpfn4_api": "#1D4ED8",    # royal blue
+    "kumo_tabular_api": "#76B900", # NVIDIA green
     "tabicl": "#009E73",         # bluish green
     "tabicl_ft": "#56B4E9",      # sky blue
     "tabdpt": "#8B5CF6",         # distinct violet
@@ -149,6 +198,8 @@ MODEL_MARKERS = {
     "xgb_tuned": "v",
     "xgb_mono": "<",
     "lightgbm": ">",
+    "lgbm_tuned": ">",
+    "lgbm_linear": "d",
     "catboost": "P",
     "catboost_tuned": "P",
     "tabm": "p",
@@ -157,18 +208,20 @@ MODEL_MARKERS = {
     "econml_spline": "X",
     "tabpfn3_local": "o",
     "tabpfn4_api": "H",
+    "kumo_tabular_api": "D",
     "tabicl": "*",
     "tabdpt": "X",
     "ccpfn": "d",
 }
 
-# 17 distinct biomedical task families in canonical Tier order (4 Tier-1 + 3 Tier-2 + 4 Tier-3 + 6 Tier-4)
+# 18 distinct biomedical task families in canonical Tier order (4 Tier-1 + 4 Tier-2 + 4 Tier-3 + 6 Tier-4)
 FAMILY_ORDER = [
     "clinical_formula",
     "hepatology_fib4",
     "hepatology_albi",
     "oncology_bsa",
     "cardiac_safety",
+    "cardiac_safety_itt",
     "exercise_physiology",
     "cis_eqtl",
     "nutrition",
@@ -188,9 +241,10 @@ FAMILY_LABELS = {
     "hepatology_fib4": "FIB-4 Liver Fibrosis",
     "hepatology_albi": "ALBI Liver Reserve",
     "oncology_bsa": "Du Bois BSA",
-    "cardiac_safety": "Cardiac Safety (QTc)",
+    "cardiac_safety": "Cardiac Safety (PK/PD QTc)",
+    "cardiac_safety_itt": "Cardiac Safety (ITT Arm)",
     "exercise_physiology": "Exercise Physiology",
-    "cis_eqtl": "Mendelian cis-eQTL",
+    "cis_eqtl": "cis-eQTL (Genetic)",
     "nutrition": "Postprandial Nutrition",
     "omics_cn_mrna": "Amplicon CN -> mRNA",
     "omics_mrna_protein": "mRNA -> Protein",
@@ -209,6 +263,7 @@ FAMILY_SHORT = {
     "hepatology_albi": "ALBI Liver",
     "oncology_bsa": "Du Bois BSA",
     "cardiac_safety": "Drug QTc",
+    "cardiac_safety_itt": "Drug QTc ITT",
     "exercise_physiology": "Exercise",
     "cis_eqtl": "cis-eQTL",
     "nutrition": "Meal Glucose",
@@ -224,7 +279,7 @@ FAMILY_SHORT = {
 }
 
 TIER_NAMES = {
-    1: "Tier 1: Exact Biophysical Law",
+    1: "Tier 1: Deterministic Clinical Law",
     2: "Tier 2: Experimental / Genetic",
     3: "Tier 3: Observational (Measured)",
     4: "Tier 4: Closed-Loop Clinical Traps",
@@ -244,7 +299,7 @@ KEY_BOOT_TASKS = [
 
 
 def map_task_to_tier_family(task_name: str) -> tuple[int, str]:
-    """Map each of the 35 paper_v1 tasks to its (tier, family) pair."""
+    """Map each of the 36 paper_v1 tasks to its (tier, family) pair."""
     if task_name == "creatinine_egfr":
         return 1, "clinical_formula"
     if task_name == "fib4_liver":
@@ -255,6 +310,8 @@ def map_task_to_tier_family(task_name: str) -> tuple[int, str]:
         return 1, "oncology_bsa"
     if task_name == "drug_qtc":
         return 2, "cardiac_safety"
+    if task_name == "drug_qtc_itt":
+        return 2, "cardiac_safety_itt"
     if task_name in ("treadmill_speed_hr", "treadmill_speed_vo2", "cycling_power_vo2"):
         return 2, "exercise_physiology"
     if task_name.startswith("eqtl_ENSG"):
@@ -332,12 +389,23 @@ def load_all_records() -> tuple[dict, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
             tname = tmeta["name"]
             tier, fam = map_task_to_tier_family(tname)
             d = json.loads((seed_dir / f"{tname}.json").read_text(encoding="utf-8"))
+            tol = float(d["tolerance"])
+            sd_y = float(d["outcome_sd"])
             causal_probes_spec = {p: pv for p, pv in d["probes"].items() if pv["sign"] != 0}
             grid_lens = [len(pv["grid"]) for pv in causal_probes_spec.values()]
             is_multipoint = all(g >= 3 for g in grid_lens)
             n_grid_min = min(grid_lens)
+            mp_probes = [p for p, pv in causal_probes_spec.items() if len(pv["grid"]) >= 3]
+            exact_truths = {}
+            if tier == 1:
+                with np.load(CACHE_DIR / f"seed{s}" / f"{tname}.npz") as c_t1:
+                    for pcol in causal_probes_spec:
+                        if f"exact_truth_{pcol}" in c_t1.files:
+                            exact_truths[pcol] = np.asarray(c_t1[f"exact_truth_{pcol}"], float)
 
             for mname, md in d["models"].items():
+                if mname not in ALL_MODELS:
+                    continue
                 causal_p = [pv for pv in md["probes"].values() if pv["sign"] != 0]
                 ov_in_s = float(np.mean([pv["overlap"]["overlap_in_sign"] for pv in causal_p]))
                 ov_out_s = float(np.mean([pv["overlap"]["overlap_out_sign"] for pv in causal_p]))
@@ -346,6 +414,31 @@ def load_all_records() -> tuple[dict, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
                 ov_drop = float(np.mean([pv["overlap"]["overlap_sign_drop"] for pv in causal_p]))
                 ov_dist_in = float(np.mean([pv["overlap"]["overlap_dist_in"] for pv in causal_p]))
                 ov_dist_out = float(np.mean([pv["overlap"]["overlap_dist_out"] for pv in causal_p]))
+
+                smooth_shape = np.nan
+                t1_exact_sd = np.nan
+                ice_path = ICE_DIR / f"seed{s}" / f"{tname}__{mname}.npz"
+                if ice_path.exists() and (mp_probes or exact_truths):
+                    with np.load(ice_path) as z_ice:
+                        if mp_probes:
+                            osc_rates = []
+                            for pcol in mp_probes:
+                                ice_a = np.asarray(z_ice[f"ice_{pcol}"], float)
+                                diffs = np.diff(ice_a, axis=1)
+                                osc_rates.append(float(((diffs > tol).any(axis=1) & (diffs < -tol).any(axis=1)).mean()))
+                            smooth_shape = float(1.0 - np.mean(osc_rates))
+                        if exact_truths:
+                            errs = []
+                            for pcol, tr_a in exact_truths.items():
+                                ice_a = np.asarray(z_ice[f"ice_{pcol}"], float)
+                                a0 = ice_a - ice_a[:, :1]
+                                t0 = tr_a - tr_a[:, :1]
+                                errs.append(float(np.sqrt(np.mean((a0 - t0) ** 2)) / max(sd_y, 1e-9)))
+                            t1_exact_sd = float(np.mean(errs))
+
+                c_abs = float(md["causal_abs_effect_sd"])
+                u_abs = np.nan if md["nc_unlinked_abs_effect_sd"] is None else float(md["nc_unlinked_abs_effect_sd"])
+                sel_unl = float(c_abs / (c_abs + u_abs)) if (np.isfinite(u_abs) and (c_abs + u_abs) > 1e-9) else np.nan
 
                 task_records.append(
                     dict(
@@ -357,8 +450,8 @@ def load_all_records() -> tuple[dict, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
                         design=d["design"],
                         n_rows=tmeta["n_rows"],
                         n_groups=tmeta["n_groups"],
-                        outcome_sd=float(d["outcome_sd"]),
-                        tolerance=float(d["tolerance"]),
+                        outcome_sd=sd_y,
+                        tolerance=tol,
                         n_grid_min=n_grid_min,
                         is_multipoint=is_multipoint,
                         model=mname,
@@ -370,23 +463,24 @@ def load_all_records() -> tuple[dict, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
                         causal_sign_agreement_conditional=float(md["causal_sign_agreement_conditional"]),
                         causal_flat_frac=float(md["causal_flat_frac"]),
                         causal_mono_row_viol=float(md["causal_mono_row_viol"]),
+                        smooth_shape=smooth_shape,
+                        t1_exact_rmse_sd=t1_exact_sd,
                         causal_mono_excursion_sd=float(md["causal_mono_excursion_sd"]),
                         causal_mono_tv_ratio=float(md["causal_mono_tv_ratio"]),
                         causal_pdp_mono_viol=float(md["causal_pdp_mono_viol"]),
                         causal_pdp_masking_gap=float(md["causal_pdp_masking_gap"]),
-                        causal_abs_effect_sd=float(md["causal_abs_effect_sd"]),
+                        causal_abs_effect_sd=c_abs,
                         control_abs_effect_sd=(
                             np.nan if md["control_abs_effect_sd"] is None else float(md["control_abs_effect_sd"])
                         ),
                         nc_linked_abs_effect_sd=(
                             np.nan if md["nc_linked_abs_effect_sd"] is None else float(md["nc_linked_abs_effect_sd"])
                         ),
-                        nc_unlinked_abs_effect_sd=(
-                            np.nan if md["nc_unlinked_abs_effect_sd"] is None else float(md["nc_unlinked_abs_effect_sd"])
-                        ),
+                        nc_unlinked_abs_effect_sd=u_abs,
                         selectivity_index=(
                             np.nan if md["selectivity_index"] is None else float(md["selectivity_index"])
                         ),
+                        selectivity_unlinked=sel_unl,
                         overlap_in_sign=ov_in_s,
                         overlap_out_sign=ov_out_s,
                         overlap_in_mono_viol=ov_in_m,
@@ -479,23 +573,34 @@ def _boot_ci(arr: np.ndarray) -> dict[str, float]:
 
 
 def compute_row_bootstrap(inv: dict, df_task: pd.DataFrame) -> dict[str, Any]:
-    """Compute 2,000-resample vectorized row bootstrap CIs from seed0 ICE & test arrays.
+    """Compute 2,000-resample vectorized subject-clustered bootstrap CIs from seed0 ICE & test arrays.
 
-    Returns:
-      - per_task_key: CIs for the 9 signature tasks across MAIN_MODELS (and tabicl_ft)
-      - family_boot: 2,000 bootstrap replicates aggregated to all 14 families (and 13 multipoint)
-      - tier_boot: 2,000 bootstrap replicates aggregated to Tiers 1-4 macro-means
+    Repeated-measures tasks resample unique test subjects (from group_ids_seed0.json) with replacement;
+    single-row-per-subject tasks resample rows (= subjects). Also returns Clean Equal-Tier ICS 95% CIs.
     """
     rng = np.random.default_rng(BOOT_SEED)
     seed0_dir = RESULTS_DIR / "seed0"
     cache0_dir = CACHE_DIR / "seed0"
     ice0_dir = ICE_DIR / "seed0"
+    gmap_path = cache0_dir / "group_ids_seed0.json"
+    gmap = json.loads(gmap_path.read_text(encoding="utf-8")) if gmap_path.exists() else {}
+
+    def _cluster_meta(group_labels: list[str] | None, n_items: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        if group_labels is None:
+            inv_g = np.arange(n_items, dtype=int)
+        else:
+            _, inv_g = np.unique(np.asarray(group_labels), return_inverse=True)
+        n_g = int(inv_g.max()) + 1 if n_items > 0 else 0
+        c_counts = np.bincount(inv_g, minlength=n_g).astype(float)
+        c_idx = rng.integers(0, n_g, size=(N_BOOT, n_g))
+        return inv_g, c_counts, c_idx
 
     task_boot_reps: dict[tuple[str, str], dict[str, np.ndarray]] = {}
     task_boot_summary: dict[str, dict[str, Any]] = {}
 
     for tmeta in inv["tasks"]:
         tname = tmeta["name"]
+        tier, _ = map_task_to_tier_family(tname)
         d = json.loads((seed0_dir / f"{tname}.json").read_text(encoding="utf-8"))
         tol = float(d["tolerance"])
         sd_y = float(d["outcome_sd"])
@@ -503,19 +608,30 @@ def compute_row_bootstrap(inv: dict, df_task: pd.DataFrame) -> dict[str, Any]:
 
         with np.load(cache0_dir / f"{tname}.npz") as cache:
             yte = np.asarray(cache["yte"], float)
-            exact_truth = np.asarray(cache["exact_truth_creatinine"], float) if "exact_truth_creatinine" in cache else None
+            exact_truths = {
+                k[len("exact_truth_"):]: np.asarray(cache[k], float)
+                for k in cache.files
+                if k.startswith("exact_truth_")
+            }
 
         n_test = len(yte)
-        idx_test = rng.integers(0, n_test, size=(N_BOOT, n_test))
-        yte_b = yte[idx_test]  # (B, n_test)
-        ss_tot_b = np.sum((yte_b - yte_b.mean(axis=1, keepdims=True)) ** 2, axis=1)
+        g_test_labels = gmap[tname]["test_groups"] if tname in gmap else None
+        inv_te, cnt_te, idx_te = _cluster_meta(g_test_labels, n_test)
+        n_g_te = len(cnt_te)
+        n_te_b = np.maximum(cnt_te[idx_te].sum(axis=1), 1.0)
+        g_y = np.bincount(inv_te, weights=yte, minlength=n_g_te)
+        g_y2 = np.bincount(inv_te, weights=yte ** 2, minlength=n_g_te)
+        sy_b = g_y[idx_te].sum(axis=1)
+        sy2_b = g_y2[idx_te].sum(axis=1)
+        ss_tot_b = np.maximum(sy2_b - (sy_b ** 2) / n_te_b, 1e-9)
 
-        # Pre-generate bootstrap row indices per probe (shared across models for identical paired comparison)
-        probe_idx: dict[str, np.ndarray] = {}
+        probe_clusters: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = {}
         for pcol in d["probes"]:
-            # All models share the exact same rows_{pcol}
             n_ice_rows = d["models"]["linear"]["probes"][pcol]["n_rows"]
-            probe_idx[pcol] = rng.integers(0, n_ice_rows, size=(N_BOOT, n_ice_rows))
+            g_p_labels = gmap[tname]["probe_groups"][pcol] if (tname in gmap and pcol in gmap[tname]["probe_groups"]) else None
+            inv_p, cnt_p, idx_p = _cluster_meta(g_p_labels, n_ice_rows)
+            n_p_b = np.maximum(cnt_p[idx_p].sum(axis=1), 1.0)
+            probe_clusters[pcol] = (inv_p, cnt_p, idx_p, n_p_b)
 
         is_key = tname in KEY_BOOT_TASKS
         if is_key:
@@ -527,13 +643,16 @@ def compute_row_bootstrap(inv: dict, df_task: pd.DataFrame) -> dict[str, Any]:
                 continue
             with np.load(ice_path) as z:
                 pred = np.asarray(z["y_pred_test"], float).ravel()
-                err_sq = (yte_b - pred[idx_test]) ** 2
-                mse_b = err_sq.mean(axis=1)
+                sq_err = (yte - pred) ** 2
+                g_sse = np.bincount(inv_te, weights=sq_err, minlength=n_g_te)
+                sse_b = g_sse[idx_te].sum(axis=1)
+                mse_b = sse_b / n_te_b
                 rmse_b = np.sqrt(mse_b)
-                r2_b = 1.0 - err_sq.sum(axis=1) / np.maximum(ss_tot_b, 1e-9)
+                r2_b = 1.0 - sse_b / ss_tot_b
 
                 causal_sa_list = []
                 causal_mv_list = []
+                causal_sm_list = []
                 causal_exc_list = []
                 causal_pdpv_list = []
                 causal_gap_list = []
@@ -541,26 +660,45 @@ def compute_row_bootstrap(inv: dict, df_task: pd.DataFrame) -> dict[str, Any]:
                 nc_all_list = []
                 nc_linked_list = []
                 nc_unlinked_list = []
+                t1_exact_sd_list = []
                 exact_ice_rmse_b = None
                 exact_pdp_rmse_b = None
                 exact_pdp_corr_b = None
 
                 for pcol, pspec in d["probes"].items():
                     ice = np.asarray(z[f"ice_{pcol}"], float)
-                    ib = probe_idx[pcol]
-                    ice_b = ice[ib]  # (B, n_rows, n_grid)
-                    end_b = ice_b[:, :, -1] - ice_b[:, :, 0]
-                    abs_eff_b = np.abs(end_b).mean(axis=1) / denom_sd
+                    inv_p, cnt_p, idx_p, n_p_b = probe_clusters[pcol]
+                    n_g_p = len(cnt_p)
+                    end_r = ice[:, -1] - ice[:, 0]
+                    abs_eff_r = np.abs(end_r) / denom_sd
+                    g_abs = np.bincount(inv_p, weights=abs_eff_r, minlength=n_g_p)
+                    abs_eff_b = g_abs[idx_p].sum(axis=1) / n_p_b
 
                     sign = int(pspec["sign"])
                     if sign != 0:
-                        big_b = np.abs(end_b) > tol
-                        sa_b = ((np.sign(end_b) == sign) & big_b).mean(axis=1)
-                        diff_b = np.diff(ice_b, axis=2) * sign
-                        mv_b = (diff_b < -tol).any(axis=2).mean(axis=1)
-                        exc_b = np.maximum(0.0, -diff_b).sum(axis=2).mean(axis=1) / denom_sd
+                        sa_r = ((np.sign(end_r) == sign) & (np.abs(end_r) > tol)).astype(float)
+                        g_sa = np.bincount(inv_p, weights=sa_r, minlength=n_g_p)
+                        sa_b = g_sa[idx_p].sum(axis=1) / n_p_b
 
-                        pdp_b = ice_b.mean(axis=1)  # (B, n_grid)
+                        d_raw = np.diff(ice, axis=1)
+                        d_dir = d_raw * sign
+                        mv_r = (d_dir < -tol).any(axis=1).astype(float)
+                        g_mv = np.bincount(inv_p, weights=mv_r, minlength=n_g_p)
+                        mv_b = g_mv[idx_p].sum(axis=1) / n_p_b
+
+                        if ice.shape[1] >= 3:
+                            osc_r = ((d_raw > tol).any(axis=1) & (d_raw < -tol).any(axis=1)).astype(float)
+                            g_osc = np.bincount(inv_p, weights=osc_r, minlength=n_g_p)
+                            sm_b = 1.0 - (g_osc[idx_p].sum(axis=1) / n_p_b)
+                            causal_sm_list.append(sm_b)
+
+                        exc_r = np.maximum(0.0, -d_dir).sum(axis=1) / denom_sd
+                        g_exc = np.bincount(inv_p, weights=exc_r, minlength=n_g_p)
+                        exc_b = g_exc[idx_p].sum(axis=1) / n_p_b
+
+                        g_ice = np.zeros((n_g_p, ice.shape[1]), float)
+                        np.add.at(g_ice, inv_p, ice)
+                        pdp_b = g_ice[idx_p].sum(axis=1) / n_p_b[:, None]
                         d_pdp_b = np.diff(pdp_b, axis=1) * sign
                         pdpv_b = (d_pdp_b < -tol).any(axis=1).astype(float)
                         gap_b = mv_b - pdpv_b
@@ -572,16 +710,23 @@ def compute_row_bootstrap(inv: dict, df_task: pd.DataFrame) -> dict[str, Any]:
                         causal_gap_list.append(gap_b)
                         causal_abs_list.append(abs_eff_b)
 
-                        if tname == "creatinine_egfr" and pcol == "creatinine" and exact_truth is not None:
-                            tr_b = exact_truth[ib]
-                            exact_ice_rmse_b = np.sqrt(np.mean((ice_b - tr_b) ** 2, axis=(1, 2)))
-                            pdp_t_b = tr_b.mean(axis=1)
-                            exact_pdp_rmse_b = np.sqrt(np.mean((pdp_b - pdp_t_b) ** 2, axis=1))
-                            # Pearson correlation per bootstrap draw
-                            pa_c = pdp_b - pdp_b.mean(axis=1, keepdims=True)
-                            pt_c = pdp_t_b - pdp_t_b.mean(axis=1, keepdims=True)
-                            denom = np.sqrt(np.sum(pa_c ** 2, axis=1) * np.sum(pt_c ** 2, axis=1))
-                            exact_pdp_corr_b = np.sum(pa_c * pt_c, axis=1) / np.maximum(denom, 1e-12)
+                        if tier == 1 and pcol in exact_truths:
+                            tr_arr = exact_truths[pcol]
+                            row_sq = np.mean(((ice - ice[:, :1]) - (tr_arr - tr_arr[:, :1])) ** 2, axis=1)
+                            g_sq = np.bincount(inv_p, weights=row_sq, minlength=n_g_p)
+                            rmse_sd_b = np.sqrt(g_sq[idx_p].sum(axis=1) / n_p_b) / denom_sd
+                            t1_exact_sd_list.append(rmse_sd_b)
+
+                            if tname == "creatinine_egfr" and pcol == "creatinine":
+                                exact_ice_rmse_b = np.sqrt(g_sq[idx_p].sum(axis=1) / n_p_b)
+                                g_tr = np.zeros((n_g_p, tr_arr.shape[1]), float)
+                                np.add.at(g_tr, inv_p, tr_arr)
+                                pdp_t_b = g_tr[idx_p].sum(axis=1) / n_p_b[:, None]
+                                exact_pdp_rmse_b = np.sqrt(np.mean((pdp_b - pdp_t_b) ** 2, axis=1))
+                                pa_c = pdp_b - pdp_b.mean(axis=1, keepdims=True)
+                                pt_c = pdp_t_b - pdp_t_b.mean(axis=1, keepdims=True)
+                                denom = np.sqrt(np.sum(pa_c ** 2, axis=1) * np.sum(pt_c ** 2, axis=1))
+                                exact_pdp_corr_b = np.sum(pa_c * pt_c, axis=1) / np.maximum(denom, 1e-12)
                     else:
                         nc_all_list.append(abs_eff_b)
                         if pspec["kind"] == "nc_linked":
@@ -606,15 +751,20 @@ def compute_row_bootstrap(inv: dict, df_task: pd.DataFrame) -> dict[str, Any]:
                 causal_pdp_masking_gap=causal_gap_b,
                 causal_abs_effect_sd=causal_abs_b,
             )
+            if causal_sm_list:
+                reps["smooth_shape"] = np.mean(causal_sm_list, axis=0)
+            if t1_exact_sd_list:
+                reps["t1_exact_rmse_sd"] = np.mean(t1_exact_sd_list, axis=0)
             if nc_all_list:
                 ctl_b = np.mean(nc_all_list, axis=0)
-                sel_b = causal_abs_b / np.maximum(causal_abs_b + ctl_b, 1e-9)
                 reps["control_abs_effect_sd"] = ctl_b
-                reps["selectivity_index"] = sel_b
+                reps["selectivity_index"] = causal_abs_b / np.maximum(causal_abs_b + ctl_b, 1e-9)
             if nc_linked_list:
                 reps["nc_linked_abs_effect_sd"] = np.mean(nc_linked_list, axis=0)
             if nc_unlinked_list:
-                reps["nc_unlinked_abs_effect_sd"] = np.mean(nc_unlinked_list, axis=0)
+                unl_b = np.mean(nc_unlinked_list, axis=0)
+                reps["nc_unlinked_abs_effect_sd"] = unl_b
+                reps["selectivity_unlinked"] = causal_abs_b / np.maximum(causal_abs_b + unl_b, 1e-9)
             if exact_ice_rmse_b is not None:
                 reps["exact_ice_rmse"] = exact_ice_rmse_b
                 reps["exact_pdp_rmse"] = exact_pdp_rmse_b
@@ -626,7 +776,7 @@ def compute_row_bootstrap(inv: dict, df_task: pd.DataFrame) -> dict[str, Any]:
             if is_key:
                 task_boot_summary[tname][mname] = {k: _boot_ci(v) for k, v in reps.items()}
 
-    # Aggregate bootstrap replicates up to 14 families and 4 tiers (seed0 row-bootstrap)
+    # Aggregate bootstrap replicates up to 17 families and 4 tiers (seed0 cluster-bootstrap)
     task_to_tf = {t["name"]: map_task_to_tier_family(t["name"]) for t in inv["tasks"]}
     task_is_multi = {
         row["task"]: bool(row["is_multipoint"])
@@ -636,14 +786,17 @@ def compute_row_bootstrap(inv: dict, df_task: pd.DataFrame) -> dict[str, Any]:
     boot_metrics = [
         "r2",
         "causal_sign_agreement",
+        "smooth_shape",
         "causal_mono_row_viol",
         "causal_mono_excursion_sd",
         "causal_pdp_mono_viol",
         "causal_pdp_masking_gap",
         "selectivity_index",
+        "selectivity_unlinked",
         "control_abs_effect_sd",
         "nc_linked_abs_effect_sd",
         "nc_unlinked_abs_effect_sd",
+        "t1_exact_rmse_sd",
     ]
 
     family_boot: dict[str, dict[str, Any]] = {}
@@ -661,7 +814,7 @@ def compute_row_bootstrap(inv: dict, df_task: pd.DataFrame) -> dict[str, Any]:
                     family_boot[fam][mname][met] = _boot_ci(mean_rep)
                     family_boot_reps[(fam, mname)][met] = mean_rep
 
-    # Tier macro-mean bootstrap CIs (all 14 families, and multipoint 13 families for mono)
+    # Tier macro-mean bootstrap CIs (all 17 families, and multipoint 16 families for mono)
     tier_boot: dict[str, dict[str, Any]] = {}
     tier_boot_multipoint: dict[str, dict[str, Any]] = {}
     for tier in [1, 2, 3, 4]:
@@ -675,7 +828,6 @@ def compute_row_bootstrap(inv: dict, df_task: pd.DataFrame) -> dict[str, Any]:
                 arrs = [family_boot_reps[(f, mname)][met] for f in tier_fams if met in family_boot_reps[(f, mname)]]
                 if arrs:
                     tier_boot[f"tier_{tier}"][mname][met] = _boot_ci(np.mean(arrs, axis=0))
-            # Multipoint subset
             mp_fams_arrs = []
             for f in tier_fams:
                 mp_tasks = [t for t, (_, ff) in task_to_tf.items() if ff == f and task_is_multi[t]]
@@ -688,9 +840,14 @@ def compute_row_bootstrap(inv: dict, df_task: pd.DataFrame) -> dict[str, Any]:
                 if sub:
                     tier_boot_multipoint[f"tier_{tier}"][mname][met] = _boot_ci(np.mean(sub, axis=0))
 
-    # Overall 14-family & 13-multipoint-family bootstrap CIs
+    # Overall 17-family, 16-multipoint-family, and Primary Clean Equal-Tier ICS bootstrap CIs
     overall_boot: dict[str, Any] = {}
     overall_boot_mp: dict[str, Any] = {}
+    ics_boot: dict[str, Any] = {}
+    t1_clean_fams = ["clinical_formula", "hepatology_fib4", "hepatology_albi"]
+    t2_fams = ["cardiac_safety", "cardiac_safety_itt", "exercise_physiology", "cis_eqtl"]
+    t3_fams = ["nutrition", "omics_cn_mrna", "omics_mrna_protein", "pharmacogenomics"]
+
     for mname in MAIN_MODELS:
         overall_boot[mname] = {}
         overall_boot_mp[mname] = {}
@@ -706,15 +863,37 @@ def compute_row_bootstrap(inv: dict, df_task: pd.DataFrame) -> dict[str, Any]:
                     mp_arrs.append(np.mean([task_boot_reps[(t, mname)][met] for t in mp_tasks], axis=0))
             overall_boot_mp[mname][met] = _boot_ci(np.mean(mp_arrs, axis=0))
 
+        # Clean Equal-Tier ICS bootstrap replicate vector
+        s_t1 = np.mean([family_boot_reps[(f, mname)]["causal_sign_agreement"] for f in t1_clean_fams], axis=0)
+        sm_t1 = np.mean([family_boot_reps[(f, mname)]["smooth_shape"] for f in t1_clean_fams if "smooth_shape" in family_boot_reps[(f, mname)]], axis=0)
+        sel_t1 = np.mean([family_boot_reps[(f, mname)]["selectivity_unlinked"] for f in t1_clean_fams if "selectivity_unlinked" in family_boot_reps[(f, mname)]], axis=0)
+        fid_t1 = np.maximum(0.0, 1.0 - np.mean([family_boot_reps[(f, mname)]["t1_exact_rmse_sd"] for f in t1_clean_fams], axis=0))
+        sc1 = 0.25 * (s_t1 + sm_t1 + sel_t1 + fid_t1)
+
+        s_t2 = np.mean([family_boot_reps[(f, mname)]["causal_sign_agreement"] for f in t2_fams], axis=0)
+        sm_t2 = np.mean([family_boot_reps[(f, mname)]["smooth_shape"] for f in t2_fams if "smooth_shape" in family_boot_reps[(f, mname)]], axis=0)
+        sel_t2 = np.mean([family_boot_reps[(f, mname)]["selectivity_unlinked"] for f in t2_fams if "selectivity_unlinked" in family_boot_reps[(f, mname)]], axis=0)
+        sc2 = (s_t2 + sm_t2 + sel_t2) / 3.0
+
+        s_t3 = np.mean([family_boot_reps[(f, mname)]["causal_sign_agreement"] for f in t3_fams], axis=0)
+        sm_t3 = np.mean([family_boot_reps[(f, mname)]["smooth_shape"] for f in t3_fams if "smooth_shape" in family_boot_reps[(f, mname)]], axis=0)
+        sel_t3 = np.mean([family_boot_reps[(f, mname)]["selectivity_unlinked"] for f in t3_fams if "selectivity_unlinked" in family_boot_reps[(f, mname)]], axis=0)
+        sc3 = (s_t3 + sm_t3 + sel_t3) / 3.0
+
+        ics_rep = 100.0 * (sc1 + sc2 + sc3) / 3.0
+        ics_boot[mname] = _boot_ci(ics_rep)
+
     return dict(
         n_resamples=N_BOOT,
         seed=0,
+        cluster_bootstrapped_tasks=sorted(gmap.keys()),
         per_task_95ci=task_boot_summary,
         family_95ci=family_boot,
         tier_95ci=tier_boot,
         tier_multipoint_95ci=tier_boot_multipoint,
         overall_95ci=overall_boot,
         overall_multipoint_95ci=overall_boot_mp,
+        clean_ics_95ci=ics_boot,
     )
 
 
@@ -822,36 +1001,50 @@ def analyze_tier1_exact(df_t1: pd.DataFrame) -> dict[str, Any]:
 # Statistical Tests: Wilcoxon & Kendall's tau_b
 # ---------------------------------------------------------------------------
 def compute_wilcoxon_tests(df_task_main: pd.DataFrame) -> dict[str, Any]:
-    """Paired Wilcoxon signed-rank tests (Holm-Bonferroni adjusted) comparing local FMs vs baselines."""
+    """Paired two-sided Wilcoxon signed-rank tests (Holm-Bonferroni adjusted) at family and task levels.
+
+    Compares the 5 foundation models + TabM (6 learners) against the 4 tuned GBDTs + Ridge (m=30 per metric,
+    plus a focused m=24 family comparing FMs+TabM vs the 4 tuned GBDTs).
+    """
     task_mean = df_task_main.groupby(["tier", "family", "task", "is_multipoint", "model"], as_index=False).mean(numeric_only=True)
     fam_mean = task_mean.groupby(["tier", "family", "model"], as_index=False).mean(numeric_only=True)
+
+    ident_fams = [
+        "clinical_formula", "hepatology_fib4", "hepatology_albi",
+        "cardiac_safety", "cardiac_safety_itt", "exercise_physiology", "cis_eqtl",
+        "nutrition", "omics_cn_mrna", "omics_mrna_protein", "pharmacogenomics",
+    ]
+    fam_ident = fam_mean[fam_mean["family"].isin(ident_fams)].copy()
+    fam_ident["t1_fid"] = np.where(
+        fam_ident["t1_exact_rmse_sd"].notna(),
+        np.maximum(0.0, 1.0 - fam_ident["t1_exact_rmse_sd"]),
+        np.nan,
+    )
+    fam_ident["fam_ics"] = 100.0 * fam_ident[["causal_sign_agreement", "smooth_shape", "selectivity_unlinked", "t1_fid"]].mean(axis=1)
 
     task_mp = task_mean[task_mean["is_multipoint"]]
     fam_mp = task_mp.groupby(["tier", "family", "model"], as_index=False).mean(numeric_only=True)
 
     test_specs = [
-        ("r2_all_14fam", fam_mean, "family", "r2"),
-        ("r2_all_32tasks", task_mean, "task", "r2"),
-        ("sign_all_14fam", fam_mean, "family", "causal_sign_agreement"),
-        ("sign_all_32tasks", task_mean, "task", "causal_sign_agreement"),
-        ("mono_viol_all_14fam", fam_mean, "family", "causal_mono_row_viol"),
-        ("mono_viol_all_32tasks", task_mean, "task", "causal_mono_row_viol"),
-        ("mono_viol_multipoint_13fam", fam_mp, "family", "causal_mono_row_viol"),
-        ("mono_viol_multipoint_29tasks", task_mp, "task", "causal_mono_row_viol"),
-        ("mono_excursion_all_14fam", fam_mean, "family", "causal_mono_excursion_sd"),
-        ("mono_excursion_all_32tasks", task_mean, "task", "causal_mono_excursion_sd"),
-        ("mono_excursion_multipoint_13fam", fam_mp, "family", "causal_mono_excursion_sd"),
-        ("mono_excursion_multipoint_29tasks", task_mp, "task", "causal_mono_excursion_sd"),
-        ("selectivity_6fam", fam_mean.dropna(subset=["selectivity_index"]), "family", "selectivity_index"),
-        ("selectivity_21tasks", task_mean.dropna(subset=["selectivity_index"]), "task", "selectivity_index"),
+        ("clean_ics_11ident_fam", fam_ident, "family", "fam_ics"),
+        ("r2_all_18fam", fam_mean, "family", "r2"),
+        ("r2_all_36tasks", task_mean, "task", "r2"),
+        ("sign_all_18fam", fam_mean, "family", "causal_sign_agreement"),
+        ("smooth_shape_17fam", fam_mp, "family", "smooth_shape"),
+        ("smooth_shape_33tasks", task_mp, "task", "smooth_shape"),
+        ("mono_viol_multipoint_17fam", fam_mp, "family", "causal_mono_row_viol"),
+        ("mono_viol_multipoint_33tasks", task_mp, "task", "causal_mono_row_viol"),
+        ("selectivity_unlinked_9fam", fam_mean.dropna(subset=["selectivity_unlinked"]), "family", "selectivity_unlinked"),
+        ("selectivity_all_10fam", fam_mean.dropna(subset=["selectivity_index"]), "family", "selectivity_index"),
     ]
 
+    fm_side = FM_MODELS + ["tabm"]
     results: dict[str, Any] = {}
     for label, sub_df, unit_col, metric in test_specs:
         piv = sub_df.pivot(index=unit_col, columns="model", values=metric)
         raw_p = []
         rows_out = []
-        for fm in FM_MODELS:
+        for fm in fm_side:
             for base in COMP_BASELINES:
                 x = piv[fm].to_numpy(float)
                 y = piv[base].to_numpy(float)
@@ -862,6 +1055,18 @@ def compute_wilcoxon_tests(df_task_main: pd.DataFrame) -> dict[str, Any]:
                 else:
                     res = stats.wilcoxon(x, y, zero_method="wilcox", alternative="two-sided", method="auto")
                     w_stat, p_val = float(res.statistic), float(res.pvalue)
+                n_u = len(diff)
+                mdiff = float(np.mean(diff))
+                sdiff = float(np.std(diff, ddof=1)) if n_u > 1 else 0.0
+                se = sdiff / np.sqrt(max(n_u, 1))
+                t_crit = float(stats.t.ppf(0.975, df=max(n_u - 1, 1))) if n_u > 1 else 0.0
+                delta_eq = 2.5 if metric == "fam_ics" else 0.025
+                if se > 1e-12 and n_u > 1:
+                    t1 = (mdiff - (-delta_eq)) / se
+                    t2 = (delta_eq - mdiff) / se
+                    p_tost = float(max(stats.t.sf(t1, df=n_u - 1), stats.t.sf(t2, df=n_u - 1)))
+                else:
+                    p_tost = 0.0 if abs(mdiff) < delta_eq else 1.0
                 raw_p.append(p_val)
                 rows_out.append(
                     dict(
@@ -871,8 +1076,12 @@ def compute_wilcoxon_tests(df_task_main: pd.DataFrame) -> dict[str, Any]:
                         n_nonzero=nz,
                         mean_fm=float(np.mean(x)),
                         mean_baseline=float(np.mean(y)),
-                        mean_diff=float(np.mean(diff)),
+                        mean_diff=mdiff,
                         median_diff=float(np.median(diff)),
+                        diff_ci95_low=float(mdiff - t_crit * se),
+                        diff_ci95_high=float(mdiff + t_crit * se),
+                        p_tost=p_tost,
+                        tost_margin=float(delta_eq),
                         W_statistic=w_stat,
                         p_raw=p_val,
                     )
@@ -880,6 +1089,11 @@ def compute_wilcoxon_tests(df_task_main: pd.DataFrame) -> dict[str, Any]:
         adj_p = holm_bonferroni(raw_p)
         for row, pa in zip(rows_out, adj_p):
             row["p_holm"] = pa
+            row["n_family_comparisons"] = len(raw_p)
+        tuned_idx = [i for i, r in enumerate(rows_out) if r["baseline"] in TUNED_GBDT_MODELS]
+        adj_24 = holm_bonferroni([rows_out[i]["p_raw"] for i in tuned_idx])
+        for idx_i, pa24 in zip(tuned_idx, adj_24):
+            rows_out[idx_i]["p_holm_vs_tuned4"] = pa24
         results[label] = rows_out
     return results
 
@@ -898,8 +1112,36 @@ def _corr_pair(x: np.ndarray, y: np.ndarray) -> dict[str, Any]:
     )
 
 
+MODEL_PARADIGM_FAMILY = {
+    "linear": "Linear",
+    "ridge": "Linear",
+    "rf": "Random Forest",
+    "ebm": "GAM",
+    "xgboost": "GBDT",
+    "xgb_tuned": "GBDT",
+    "xgb_mono": "Oracle",
+    "lightgbm": "GBDT",
+    "lgbm_tuned": "GBDT",
+    "lgbm_linear": "GBDT",
+    "catboost": "GBDT",
+    "catboost_tuned": "GBDT",
+    "tabm": "Deep Tabular",
+    "dowhy_gcm": "Oracle",
+    "econml_dml": "Causal DML",
+    "econml_spline": "Causal DML",
+    "tabpfn3_local": "Tabular FM",
+    "tabpfn4_api": "Tabular FM",
+    "kumo_tabular_api": "Tabular FM",
+    "tabicl": "Tabular FM",
+    "tabdpt": "Tabular FM",
+    "ccpfn": "Causal FM",
+}
+
+
 def compute_accuracy_conformance_correlations(df_task_main: pd.DataFrame) -> dict[str, Any]:
-    """Compute Kendall's tau_b & Spearman's rho correlating held-out R2 with conformance metrics."""
+    """Compute descriptive 21-model Kendall's tau_b & Spearman's rho, plus 8-paradigm aggregated
+    Kendall's tau_b and family-block permutation p-value on Tier 4b T1D CGM.
+    """
     task_mean = df_task_main.groupby(["tier", "family", "task", "is_multipoint", "model"], as_index=False).mean(numeric_only=True)
     fam_mean = task_mean.groupby(["tier", "family", "model"], as_index=False).mean(numeric_only=True)
     fam_mean["mono_ok"] = 1.0 - fam_mean["causal_mono_row_viol"]
@@ -920,9 +1162,23 @@ def compute_accuracy_conformance_correlations(df_task_main: pd.DataFrame) -> dic
             entry["r2_vs_selectivity"] = _corr_pair(g["r2"].values, g["selectivity_index"].values)
         else:
             entry["r2_vs_selectivity"] = None
+        if fam == "diabetes_t1d":
+            g_unc = g[~g["model"].isin(["xgb_mono", "dowhy_gcm"])].copy()
+            g_unc["paradigm"] = g_unc["model"].map(MODEL_PARADIGM_FAMILY)
+            p_agg = g_unc.groupby("paradigm", as_index=False).mean(numeric_only=True)
+            entry["paradigm_8_r2_vs_sign"] = _corr_pair(p_agg["r2"].values, p_agg["causal_sign_agreement"].values)
+            # Family-block permutation test (10,000 permutations preserving paradigm block labels)
+            rng_p = np.random.default_rng(BOOT_SEED)
+            obs_tau = float(stats.kendalltau(p_agg["r2"].values, p_agg["causal_sign_agreement"].values, variant="b").statistic)
+            x_p, y_p = p_agg["r2"].values, p_agg["causal_sign_agreement"].values
+            cnt_ext = 0
+            for _ in range(10000):
+                t_perm = float(stats.kendalltau(x_p, rng_p.permutation(y_p), variant="b").statistic)
+                if abs(t_perm) >= abs(obs_tau) - 1e-12:
+                    cnt_ext += 1
+            entry["paradigm_8_perm_p"] = float((cnt_ext + 1) / 10001)
         per_family[fam] = entry
 
-    # Tier macro-mean across the 8 models (n=8 per tier) AND pooled family-centered within tier
     centered = fam_mean.copy()
     for col in ("r2", "causal_sign_agreement", "mono_ok", "selectivity_index"):
         centered[col] = centered[col] - centered.groupby("family")[col].transform("mean")
@@ -971,7 +1227,7 @@ def compute_accuracy_conformance_correlations(df_task_main: pd.DataFrame) -> dic
     cent_sel = centered.dropna(subset=["selectivity_index"])
 
     overall = {
-        "macro_mean_across_8_models": {
+        "macro_mean_across_models": {
             "r2_vs_sign_agreement": _corr_pair(ov_macro["r2"].values, ov_macro["causal_sign_agreement"].values),
             "r2_vs_one_minus_mono_viol": _corr_pair(ov_macro["r2"].values, ov_macro["mono_ok"].values),
             "r2_vs_one_minus_mono_viol_multipoint": _corr_pair(ov_mp_macro["r2"].values, ov_mp_macro["mono_ok"].values),
@@ -986,6 +1242,61 @@ def compute_accuracy_conformance_correlations(df_task_main: pd.DataFrame) -> dic
     }
 
     return dict(per_family=per_family, per_tier=per_tier, overall=overall)
+
+
+def compute_pdp_masking_sensitivity() -> dict[str, Any]:
+    """Scan epsilon in {0.01, 0.02, 0.05, 0.10} * SD_Y across K >= 3 and K = 9 nonlinear probes."""
+    nl_models = [m for m in MAIN_MODELS if m not in ("linear", "ridge")]
+    eps_list = [0.01, 0.02, 0.05, 0.10]
+    out: dict[str, dict[str, Any]] = {"ge3": {}, "9pt": {}}
+
+    # Preload ICE arrays once so scanning 4 epsilons is fast
+    cache_items = []
+    for seed in SEEDS:
+        for jpath in sorted((RESULTS_DIR / f"seed{seed}").glob("*.json")):
+            d = json.loads(jpath.read_text(encoding="utf-8"))
+            tname = d["task"]
+            sd_y = float(d["outcome_sd"])
+            for col, pq in d["probes"].items():
+                sign = int(pq["sign"])
+                n_grid = len(pq["grid"])
+                if sign == 0 or n_grid < 3:
+                    continue
+                for m in nl_models:
+                    with np.load(ICE_DIR / f"seed{seed}" / f"{tname}__{m}.npz") as z:
+                        ice = np.asarray(z[f"ice_{col}"], float)
+                    diffs = np.diff(ice, axis=1) * sign
+                    pdp_d = np.diff(ice.mean(axis=0)) * sign
+                    exc = float(np.maximum(0.0, -diffs).sum(axis=1).mean() / max(sd_y, 1e-9))
+                    cache_items.append((n_grid, sd_y, diffs, pdp_d, exc))
+
+    for scope_key, min_g in [("ge3", 3), ("9pt", 9)]:
+        sub = [it for it in cache_items if it[0] >= min_g]
+        for eps in eps_list:
+            n_tot = len(sub)
+            rev_fracs_clean = []
+            exc_clean = []
+            n_clean = 0
+            for n_grid, sd_y, diffs, pdp_d, exc in sub:
+                tol = eps * sd_y
+                if not np.any(pdp_d < -tol):
+                    n_clean += 1
+                    row_viol = float((diffs < -tol).any(axis=1).mean())
+                    rev_fracs_clean.append(row_viol)
+                    exc_clean.append(exc)
+            arr = np.asarray(rev_fracs_clean, float)
+            out[scope_key][f"{eps:.2f}"] = {
+                "eps_sd": eps,
+                "n_total": int(n_tot),
+                "n_clean_pdp": int(n_clean),
+                "frac_clean_pdp": float(n_clean / max(n_tot, 1)),
+                "frac_any_rev": float((arr > 0.0).mean()) if len(arr) else 0.0,
+                "frac_ge5pct_rev": float((arr >= 0.05).mean()) if len(arr) else 0.0,
+                "frac_ge10pct_rev": float((arr >= 0.10).mean()) if len(arr) else 0.0,
+                "mean_rev_row_frac": float(arr.mean()) if len(arr) else 0.0,
+                "mean_exc_sd": float(np.mean(exc_clean)) if exc_clean else 0.0,
+            }
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -1085,7 +1396,7 @@ def compute_overlap_diagnostics(df_task_main: pd.DataFrame) -> dict[str, Any]:
     """Aggregate overlap_in vs overlap_out metrics across Tiers 1-4 and models."""
     out: dict[str, Any] = {}
     for scope_name, sub_df in [
-        ("multipoint_13fam", df_task_main[df_task_main["is_multipoint"]]),
+        ("multipoint_16fam", df_task_main[df_task_main["is_multipoint"]]),
         ("all_14fam", df_task_main),
     ]:
         tmean = sub_df.groupby(["tier", "family", "task", "model"], as_index=False).mean(numeric_only=True)
@@ -1141,6 +1452,46 @@ def compute_multicollinearity_and_controls(df_task_main: pd.DataFrame) -> dict[s
                 "selectivity_index": float(r["selectivity_index"]),
             }
 
+    # Stratify nc_linked leakage by training Pearson |r| bins (<0.70, 0.70-0.95, >=0.95)
+    linked_bins: dict[str, dict[str, list[float]]] = {
+        "lt_0.70": {m: [] for m in MAIN_MODELS},
+        "0.70_to_0.95": {m: [] for m in MAIN_MODELS},
+        "ge_0.95": {m: [] for m in MAIN_MODELS},
+    }
+    for s in SEEDS:
+        for jp in sorted((RESULTS_DIR / f"seed{s}").glob("*.json")):
+            d = json.loads(jp.read_text(encoding="utf-8"))
+            tname = d["task"]
+            feats = list(d["features"])
+            c_cols = [c for c, pq in d["probes"].items() if int(pq["sign"]) != 0]
+            l_cols = [c for c, pq in d["probes"].items() if int(pq["sign"]) == 0 and pq["kind"] == "nc_linked"]
+            if not (c_cols and l_cols):
+                continue
+            with np.load(CACHE_DIR / f"seed{s}" / f"{tname}.npz") as c_npz:
+                Xtr = np.asarray(c_npz["Xtr"], float)
+            for lc in l_cols:
+                li = feats.index(lc)
+                rs = []
+                for cc in c_cols:
+                    ci = feats.index(cc)
+                    mask = np.isfinite(Xtr[:, li]) & np.isfinite(Xtr[:, ci])
+                    if mask.sum() >= 10 and np.std(Xtr[mask, li]) > 1e-12 and np.std(Xtr[mask, ci]) > 1e-12:
+                        rs.append(abs(float(np.corrcoef(Xtr[mask, li], Xtr[mask, ci])[0, 1])))
+                rmax = max(rs) if rs else 0.0
+                bkey = "lt_0.70" if rmax < 0.70 else ("0.70_to_0.95" if rmax < 0.95 else "ge_0.95")
+                for mname in MAIN_MODELS:
+                    if mname in d["models"] and lc in d["models"][mname]["probes"]:
+                        linked_bins[bkey][mname].append(float(d["models"][mname]["probes"][lc]["abs_effect_sd"]))
+
+    linked_by_r_bin = {
+        bkey: {
+            m: (float(np.mean(vals)) if vals else None)
+            for m, vals in mdict.items()
+        }
+        for bkey, mdict in linked_bins.items()
+    }
+    linked_bin_counts = {bkey: len(next(iter(mdict.values()))) // len(SEEDS) for bkey, mdict in linked_bins.items()}
+
     overall_by_model = {}
     for mname in MAIN_MODELS:
         sub_f = fmean[fmean["model"] == mname]
@@ -1151,6 +1502,7 @@ def compute_multicollinearity_and_controls(df_task_main: pd.DataFrame) -> dict[s
             "family_macro_nc_linked_abs_sd": float(sub_f["nc_linked_abs_effect_sd"].dropna().mean()),
             "family_macro_nc_unlinked_abs_sd": float(sub_f["nc_unlinked_abs_effect_sd"].dropna().mean()),
             "family_macro_selectivity_index": float(sub_f["selectivity_index"].mean()),
+            "family_macro_selectivity_unlinked": float(sub_f["selectivity_unlinked"].dropna().mean()),
             "task_mean_selectivity_index": float(sub_t["selectivity_index"].mean()),
         }
 
@@ -1174,12 +1526,18 @@ def compute_multicollinearity_and_controls(df_task_main: pd.DataFrame) -> dict[s
                 "sign_agreement_mean": float(sub["causal_sign_agreement"].mean()),
             }
 
+    unl_fams = [f for f in ctrl_fams if by_family[f]["linear"]["nc_unlinked_abs_effect_sd"] is not None]
+    n_unl_tasks = int(ctrl_tasks[ctrl_tasks["nc_unlinked_abs_effect_sd"].notna()]["task"].nunique())
     return dict(
         n_control_tasks=int(ctrl_tasks["task"].nunique()),
         n_control_families=len(ctrl_fams),
         control_families=ctrl_fams,
+        unlinked_control_families=unl_fams,
+        n_unlinked_control_tasks=n_unl_tasks,
         by_family=by_family,
         overall_by_model=overall_by_model,
+        linked_by_r_bin=linked_by_r_bin,
+        linked_bin_probe_counts=linked_bin_counts,
         collinearity_stress_cases=stress_tasks,
     )
 
@@ -1328,10 +1686,12 @@ def build_summary_json(inv: dict, df_task: pd.DataFrame, df_probe: pd.DataFrame,
     metrics_list = [
         "r2", "rmse", "mae", "seconds",
         "causal_sign_agreement", "causal_sign_agreement_conditional", "causal_flat_frac",
-        "causal_mono_row_viol", "causal_mono_excursion_sd", "causal_mono_tv_ratio",
+        "causal_mono_row_viol", "smooth_shape", "t1_exact_rmse_sd",
+        "causal_mono_excursion_sd", "causal_mono_tv_ratio",
         "causal_pdp_mono_viol", "causal_pdp_masking_gap",
         "causal_abs_effect_sd", "control_abs_effect_sd",
-        "nc_linked_abs_effect_sd", "nc_unlinked_abs_effect_sd", "selectivity_index",
+        "nc_linked_abs_effect_sd", "nc_unlinked_abs_effect_sd",
+        "selectivity_index", "selectivity_unlinked",
         "overlap_in_sign", "overlap_out_sign", "overlap_in_mono_viol", "overlap_out_mono_viol", "overlap_sign_drop",
     ]
     t_mean = df_main.groupby(["tier", "family", "task", "is_multipoint", "model"], as_index=False)[metrics_list].mean()
@@ -1431,29 +1791,29 @@ def build_summary_json(inv: dict, df_task: pd.DataFrame, df_probe: pd.DataFrame,
                 for col in metrics_list
             })
 
-    # Overall macro-means across 14 families and 13 multipoint families
+    # Overall macro-means across 17 families and 16 multipoint families
     ov_all = f_mean.groupby("model", as_index=False)[metrics_list].mean()
     ov_all_sd = f_per_seed.groupby(["seed", "model"], as_index=False)[metrics_list].mean().groupby("model", as_index=False)[metrics_list].std(ddof=1)
     ov_mp = f_mp_mean.groupby("model", as_index=False)[metrics_list].mean()
     ov_mp_sd = f_mp_seed.groupby(["seed", "model"], as_index=False)[metrics_list].mean().groupby("model", as_index=False)[metrics_list].std(ddof=1)
 
-    overall_dict = {"all_14_families": {}, "multipoint_13_families": {}}
+    overall_dict = {"all_17_families": {}, "multipoint_16_families": {}}
     for mname in MAIN_MODELS:
         rm = ov_all[ov_all["model"] == mname].iloc[0]
         rs = ov_all_sd[ov_all_sd["model"] == mname].iloc[0]
-        overall_dict["all_14_families"][mname] = {
+        overall_dict["all_17_families"][mname] = {
             f"{col}_mean": float(rm[col]) if not np.isnan(rm[col]) else None for col in metrics_list
         }
-        overall_dict["all_14_families"][mname].update({
+        overall_dict["all_17_families"][mname].update({
             f"{col}_seed_sd": float(rs[col]) if not np.isnan(rs[col]) else None for col in metrics_list
         })
 
         rm2 = ov_mp[ov_mp["model"] == mname].iloc[0]
         rs2 = ov_mp_sd[ov_mp_sd["model"] == mname].iloc[0]
-        overall_dict["multipoint_13_families"][mname] = {
+        overall_dict["multipoint_16_families"][mname] = {
             f"{col}_mean": float(rm2[col]) if not np.isnan(rm2[col]) else None for col in metrics_list
         }
-        overall_dict["multipoint_13_families"][mname].update({
+        overall_dict["multipoint_16_families"][mname].update({
             f"{col}_seed_sd": float(rs2[col]) if not np.isnan(rs2[col]) else None for col in metrics_list
         })
 
@@ -1491,8 +1851,9 @@ def build_summary_json(inv: dict, df_task: pd.DataFrame, df_probe: pd.DataFrame,
     print("Running accuracy vs conformance Kendall tau_b / Spearman...", flush=True)
     corr_res = compute_accuracy_conformance_correlations(df_main)
 
-    print("Running PDP masking, overlap, multicollinearity & fine-tuning diagnostics...", flush=True)
+    print("Running PDP masking, sensitivity, overlap, multicollinearity & fine-tuning diagnostics...", flush=True)
     pdp_masking = compute_pdp_masking_diagnostics(df_main, df_probe)
+    pdp_sens = compute_pdp_masking_sensitivity()
     overlap_res = compute_overlap_diagnostics(df_main)
     controls_res = compute_multicollinearity_and_controls(df_main)
     finetune_res = compute_finetune_comparison(df_task)
@@ -1519,6 +1880,7 @@ def build_summary_json(inv: dict, df_task: pd.DataFrame, df_probe: pd.DataFrame,
         wilcoxon_tests=wilcoxon_res,
         accuracy_conformance_correlations=corr_res,
         pdp_masking=pdp_masking,
+        pdp_masking_sensitivity=pdp_sens,
         overlap_stratification=overlap_res,
         negative_controls_and_multicollinearity=controls_res,
         tier1_exact_ckdepi=tier1_exact,
@@ -1575,22 +1937,23 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
     (TABLES_DIR / "tier1_exact_sd.json").write_text(json.dumps(clean_json(t1sd), indent=1), encoding="utf-8")
     inv_map = {t["name"]: t for t in inv["tasks"]}
 
-    # --- Table 1: 17 Biomedical Task Families across Tiers 1-4 ---
+    # --- Table 1: 18 Biomedical Task Families across Tiers 1-4 ---
     t1_specs = [
         ("1", "Nephrology", "CKD-EPI 2021 (eGFR)", "creatinine_egfr", "Creatinine ($-$)", "Linked: urea, uric acid; Unlinked: albumin, glucose"),
         ("1", "Hepatology", "FIB-4 Liver Fibrosis", "fib4_liver", "AST ($+$), ALT ($-$), Platelets ($-$)", "Correlated AST--ALT ($r{=}0.71$); Linked: GGT, ALP, bili; Unlinked: SCr, glu"),
         ("1", "Hepatology", "ALBI Liver Reserve", "albi_liver", "Bilirubin ($+$), Albumin ($-$)", "Log--linear law; Linked: AST, ALT, GGT, ALP; Unlinked: SCr, K$^+$"),
         ("1", "Oncology", "Du Bois BSA", "dubois_bsa", "Weight ($+$), Height ($+$)", "Power law; Linked: BMI, waist, arm ($r{\\approx}0.89$); Unlinked: age, sex"),
-        ("2", "Cardiology", "Cardiac Safety (QTc)", "drug_qtc", "Dofetilide, Quinidine, Ranolazine ($+$)", "Unlinked: verapamil (randomized 5-arm crossover)"),
-        ("2", "Exercise Physiol.", "Exercise Physiology (3 tasks)", "treadmill_speed_hr, treadmill_speed_vo2, cycling_power_vo2", "Speed / Power ($+$)", "Protocol ramp; elapsed time collinear with load"),
-        ("2", "Genomics", "Mendelian \\textit{cis}-eQTL (8 genes)", "eqtl_ENSG*", "Lead \\textit{cis}-SNP dosage ($7+, 1-$)", "Unlinked: 4 \\textit{trans} SNPs per gene; ancestry PCs"),
-        ("3", "Nutrition", "Postprandial Nutrition", "meal_glucose_peak", "Carbohydrates ($+$), Fibre ($-$)", "Measured macronutrients, baseline glucose, A1c, BMI"),
+        ("2", "Cardiology", "Cardiac Safety (PK/PD QTc)", "drug_qtc", "Dofetilide, Quinidine, Ranolazine ($+$)", "Unlinked: verapamil (randomized 5-arm crossover)"),
+        ("2", "Cardiology", "Cardiac Safety (ITT Arm)", "drug_qtc_itt", "Randomized arm vs.\\ placebo ($+$)", "Peak 1.5--5.0\\,h; Unlinked: verapamil arm"),
+        ("2", "Exercise Physiol.", "Exercise Physiology (3 tasks)", "treadmill_speed_hr, treadmill_speed_vo2, cycling_power_vo2", "Speed / Power ($+$)", "Protocol ramp; \\texttt{time\\_s} omitted (ablated)"),
+        ("2", "Genomics", "\\textit{cis}-eQTL (8 genes)", "eqtl_ENSG*", "Lead \\textit{cis}-SNP dosage ($7+, 1-$)", "Unlinked: 4 \\textit{trans} SNPs/gene; top-5 genotype PCs"),
+        ("3", "Nutrition", "Postprandial Nutrition", "meal_glucose_peak", "Net carbs ($+$), Fibre ($-$)", "Cyclic hour, sensor, baseline glucose, A1c, BMI"),
         ("3", "Cancer Genomics", "Amplicon CN $\\rightarrow$ mRNA (6 genes)", "copynumber_mrna_*", "Target gene copy number ($+$)", "Linked: 4 amplicon neighbours ($r{\\approx}0.86$--$1.0$); Unlinked: 2"),
         ("3", "Proteomics", "mRNA $\\rightarrow$ Protein (2 genes)", "mrna_protein_ERBB2, EGFR", "Target gene mRNA ($+$)", "Linked: 4 co-amplified neighbour mRNAs"),
-        ("3", "Pharmacogenomics", "Drug Sensitivity IC50 (3 drugs)", "tp53_nutlin3a_ic50, braf_dabrafenib_ic50, erbb2_lapatinib_ic50", "TP53 mut ($+$), BRAF mut ($-$), ERBB2 CN ($-$)", "Linked: 4 17q12 CN (ERBB2); Unlinked: 4 mut / 2 CN"),
-        ("4", "Endocrinology", "T1D Closed-Loop CGM", "diabetes_glucose_h60", "Insulin on board ($-$), Carbs ($+$)", "Confounding by indication: bolus dosed to meals/glucose"),
+        ("3", "Pharmacogenomics", "Drug Sensitivity IC50 (3 drugs)", "tp53_nutlin3a_ic50, braf_dabrafenib_ic50, erbb2_lapatinib_ic50", "TP53 mut ($+$), BRAF mut ($-$), ERBB2 CN ($-$)", "Linked: 4 17q12 CN; Unlinked: 4 passenger mut / 2 CN; top-20 lineages"),
+        ("4", "Endocrinology", "T1D Closed-Loop CGM", "diabetes_glucose_h60", "Insulin on board ($-$), Carbs ($+$)", "13 open cohorts; bolus dosed to meals/glucose"),
         ("4", "Anaesthesia", "Propofol $\\rightarrow$ BIS", "propofol_bis_h5", "Effect-site propofol $C_e$ ($-$)", "Titrated to BIS under unmeasured surgical stimulus"),
-        ("4", "Anaesthesia", "Volatile Agent $\\rightarrow$ BIS (2)", "sevo_bis_h5, des_bis_h5", "End-tidal sevoflurane / desflurane ($-$)", "Closed-loop titration to BIS and surgical stress"),
+        ("4", "Anaesthesia", "Volatile Agent $\\rightarrow$ BIS (2)", "sevo_bis_h5, des_bis_h5", "End-tidal sevoflurane / desflurane ($-$)", "Closed-loop titration; BIS/SR $\\le 10$ filter"),
         ("4", "Anaesthesia", "Ventilation $\\rightarrow$ EtCO$_2$", "ventilation_etco2_h5", "Minute ventilation ($-$)", "Closed-loop feedback titration to measured EtCO$_2$"),
         ("4", "Anaesthesia", "Vasopressor $\\rightarrow$ MAP", "phenylephrine_map_h5", "Phenylephrine infusion ($+$)", "Initiated for hypotension, weaned on recovery"),
         ("4", "Cardiovascular", "Antihypertensive $\\rightarrow$ SBP", "bp_meds_sbp", "On BP medication ($-$)", "Unidentifiable trap: pre-treatment BP unmeasured"),
@@ -1599,13 +1962,13 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
     lines1 = [
         r"\begin{table}[t]",
         r"\centering",
-        r"\caption{Overview of the 17 Clever Hans Biomedical Bench task families (35 tasks) organized into four causal identifiability tiers.}",
+        r"\caption{Overview of the 18 Clever Hans Biomedical Bench task families (36 tasks) grouped into Identifiable Tasks (27 tasks, 11 families) and Confounded Clinical Traps (9 tasks, 7 families).}",
         r"\label{tab:tasks}",
         r"\scriptsize",
-        r"\setlength{\tabcolsep}{4pt}",
-        r"\begin{tabular}{@{}clllll@{}}",
+        r"\setlength{\tabcolsep}{4.5pt}",
+        r"\begin{tabular}{@{}clll>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}",
         r"\toprule",
-        r"Tier & Domain & Task Family (Tasks) & $N$ (Groups) & Causal Probe (Dir.) & Controls / Confounding Structure \\",
+        r"Bucket & Domain & Task Family (Tasks) & $N$ (Groups) & Causal Probe (Dir.) & Controls / Confounding Structure \\",
         r"\midrule",
     ]
     prev_t = None
@@ -1627,16 +1990,23 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
         elif "treadmill" in tkey:
             ng_str = "791--29.3k (18--857)"
         else:
-            ng_str = "945--959 (945--959)"
-        lines1.append(f"T{tier} & {dom} & {fam_disp} & {ng_str} & {probe_str} & {ctrl_str} \\\\")
+            gdsc_keys = ["tp53_nutlin3a_ic50", "braf_dabrafenib_ic50", "erbb2_lapatinib_ic50"]
+            g_rows = [inv_map[k]["n_rows"] for k in gdsc_keys if k in inv_map]
+            g_grps = [inv_map[k]["n_groups"] for k in gdsc_keys if k in inv_map]
+            if g_rows:
+                ng_str = f"{min(g_rows):,}--{max(g_rows):,} ({min(g_grps):,}--{max(g_grps):,})"
+            else:
+                ng_str = "1,822--1,869 (1,822--1,869)"
+        bkt = "Identifiable" if str(tier) in ("1", "2", "3") else "Confounded"
+        lines1.append(f"{bkt} & {dom} & {fam_disp} & {ng_str} & {probe_str} & {ctrl_str} \\\\")
     lines1.extend([r"\botrule", r"\end{tabular}", r"\end{table}"])
     (TABLES_DIR / "table1_tasks.tex").write_text("\n".join(lines1) + "\n", encoding="utf-8")
 
-    # --- Table 2: Model-by-Tier Summary (Portrait: 16 models in 3 blocks) ---
+    # --- Table 2: Model-by-Tier Summary (Portrait: 21 models in 3 blocks) ---
     tm_all = summary["tier_macro_means"]
     tm_mp = summary["tier_multipoint_macro_means"]
-    ov_all = summary["overall_macro_means"]["all_14_families"]
-    ov_mp = summary["overall_macro_means"]["multipoint_13_families"]
+    ov_all = summary["overall_macro_means"]["all_17_families"]
+    ov_mp = summary["overall_macro_means"]["multipoint_16_families"]
     ORACLE_MODELS = ["dowhy_gcm", "xgb_mono"]
     BASE_UNCONSTRAINED = [m for m in MAIN_MODELS if m not in FM_MODELS and m not in ORACLE_MODELS]
     UNCONSTRAINED_MODELS = BASE_UNCONSTRAINED + FM_MODELS
@@ -1670,13 +2040,13 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
     lines2 = [
         r"\begin{table}[t]",
         r"\centering",
-        r"\caption{Cross-tier macro-mean held-out $R^2$ and ICE causal conformance across the 17 biomedical task families (3-seed means; 16 primary models). Multi-point monotonicity violation rate (MV$^*$) and wrong-way excursion SD (Exc$^*$) are averaged over the 16 multi-point families ($n_{\text{grid}}\ge 3$, 32 tasks). Oracle-structural reference bounds (\texttt{DoWhy GCM} with known DAG; \texttt{XGB-Mono} with known signs) are separated in the bottom block.}",
+        f"\\caption{{Cross-tier macro-mean held-out $R^2$ and ICE causal conformance across the {len(FAMILY_ORDER)} biomedical task families (3-seed means; {len(MAIN_MODELS)} models: {len(UNCONSTRAINED_MODELS)} unconstrained learners and 2 oracle-structural reference bounds). Multi-point monotonicity violation rate (MV$^*$) and wrong-way excursion SD (Exc$^*$) are averaged over the 16 multi-point families ($n_{{\\text{{grid}}}}\\ge 3$, 32 tasks). Oracle-structural reference bounds (\\texttt{{DoWhy GCM}} with known DAG; \\texttt{{XGB-Mono}} with known signs) are separated in the bottom block.}}",
         r"\label{tab:tier_summary}",
         r"\scriptsize",
         r"\setlength{\tabcolsep}{2.8pt}",
         r"\begin{tabular}{@{}lcccc|cc|cc|cc|ccc@{}}",
         r"\toprule",
-        r" & \multicolumn{4}{c|}{\textbf{Overall (17 / 16$^*$ fam.)}} & \multicolumn{2}{c|}{\textbf{Tier 1}} & \multicolumn{2}{c|}{\textbf{Tier 2}} & \multicolumn{2}{c|}{\textbf{Tier 3}} & \multicolumn{3}{c}{\textbf{Tier 4 (Traps)}} \\",
+        f" & \\multicolumn{{4}}{{c|}}{{\\textbf{{Overall ({len(FAMILY_ORDER)} / 16$^*$ fam.)}}}} & \\multicolumn{{2}}{{c|}}{{\\textbf{{Tier 1}}}} & \\multicolumn{{2}}{{c|}}{{\\textbf{{Tier 2}}}} & \\multicolumn{{2}}{{c|}}{{\\textbf{{Tier 3}}}} & \\multicolumn{{3}}{{c}}{{\\textbf{{Tier 4 (Traps)}}}} \\\\",
         r"Model & $R^2$ ($\uparrow$) & Sign ($\uparrow$) & MV$^*$ ($\downarrow$) & Exc$^*$ ($\downarrow$) & $R^2$ & MV & $R^2$ & MV & $R^2$ & MV & $R^2$ & Sign & MV \\",
         r"\midrule",
     ]
@@ -1716,12 +2086,12 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
         r"\footnotetext{Top block: unconstrained classical, deep (\texttt{TabM}), and Double ML baselines; middle block: foundation models; bottom block: oracle-structural reference bounds. $^\ddagger$Fitted per designated treatment column $T$. Bold marks the best unconstrained model per column (for MV$^*$ and Exc$^*$, best unconstrained nonlinear model).}",
         r"\end{table}",
     ])
-    (TABLES_DIR / "table2_tier_summary.tex").write_text("\n".join(lines2) + "\n", encoding="utf-8")
 
-    # --- Table 3: Negative-Control Selectivity & Tier 1 Exact Fidelity (Portrait: 16 models in 3 blocks) ---
+    # --- Table 3: Negative-Control Selectivity & Tier 1 Exact Fidelity (Portrait: 21 models in 3 blocks) ---
     nc = summary["negative_controls_and_multicollinearity"]
     t1x = summary["tier1_exact_ckdepi"]
     best_sel_ng = max(nc["overall_by_model"][m]["family_macro_selectivity_index"] for m in UNCONSTRAINED_MODELS)
+    best_sel_un = max(nc["overall_by_model"][m]["family_macro_selectivity_unlinked"] for m in UNCONSTRAINED_MODELS)
     best_lnk = min(nc["overall_by_model"][m]["family_macro_nc_linked_abs_sd"] for m in UNCONSTRAINED_MODELS)
     best_unl = min(nc["overall_by_model"][m]["family_macro_nc_unlinked_abs_sd"] for m in UNCONSTRAINED_MODELS)
 
@@ -1729,23 +2099,32 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
     best_t1 = {t: min(t1sd[m]["per_task"][t] for m in UNCONSTRAINED_MODELS if m in t1sd) for t in t1_names}
     best_t1_mean = min(t1sd[m]["mean_sd"] for m in UNCONSTRAINED_MODELS if m in t1sd)
 
+    n_all_ctrl_fams = len(nc["control_families"])
+    n_all_ctrl_tasks = int(nc.get("n_control_tasks", 24))
+    unl_fams = nc.get("unlinked_control_families") or [
+        f for f in nc["control_families"] if nc["by_family"][f]["linear"].get("nc_unlinked_abs_effect_sd") is not None
+    ]
+    n_unl_ctrl_fams = len(unl_fams)
+    n_unl_ctrl_tasks = int(nc.get("n_unlinked_control_tasks", sum(
+        1 for info in summary["per_task"].values() if info["models"]["linear"].get("nc_unlinked_abs_effect_sd_mean") is not None
+    )))
     lines3 = [
         r"\begin{table}[t]",
         r"\centering",
-        r"\caption{Negative-control selectivity across the 9 control-equipped families (24 tasks) and exact analytical counterfactual fidelity across the four Tier~1 clinical formulas (baseline-centered ICE RMSE versus analytical truth, in outcome-SD units; 3-seed means).}",
+        f"\\caption{{Negative-control selectivity (all-control pooled across {n_all_ctrl_fams} control-equipped families, {n_all_ctrl_tasks} tasks; unlinked-only across {n_unl_ctrl_fams} families, {n_unl_ctrl_tasks} tasks) and exact analytical counterfactual fidelity across the four Tier~1 clinical formulas (baseline-centered ICE RMSE versus analytical truth, in outcome-SD units; 3-seed means, {len(MAIN_MODELS)} models).}}",
         r"\label{tab:controls_exact}",
         r"\scriptsize",
-        r"\setlength{\tabcolsep}{2.8pt}",
-        r"\begin{tabular}{@{}lccccc|ccccc@{}}",
+        r"\setlength{\tabcolsep}{2.4pt}",
+        r"\begin{tabular}{@{}lcccccc|ccccc@{}}",
         r"\toprule",
-        r" & \multicolumn{5}{c|}{\textbf{Negative-Control Selectivity \& Leakage}} & \multicolumn{5}{c}{\textbf{Tier 1 Exact ICE RMSE (SD, $\downarrow$)}} \\",
-        r"Model & Sel ($\uparrow$) & Link SD & Unl SD & CN Sel & eQTL Sel & eGFR & FIB-4 & ALBI & BSA & Mean \\",
+        r" & \multicolumn{6}{c|}{\textbf{Negative-Control Selectivity \& Leakage}} & \multicolumn{5}{c}{\textbf{Tier 1 Exact ICE RMSE (SD, $\downarrow$)}} \\",
+        r"Model & All Sel ($\uparrow$) & Unl Sel ($\uparrow$) & Link SD & Unl SD & CN Sel & eQTL Sel & eGFR & FIB-4 & ALBI & BSA & Mean \\",
         r"\midrule",
     ]
     ordered_blocks3 = [
         (None, BASE_UNCONSTRAINED),
         (r"\midrule", FM_MODELS),
-        (r"\midrule" + "\n" + r"\multicolumn{11}{@{}l}{\textit{Oracle-structural reference bounds (known DAG omits null edges; known causal signs)}} \\", ORACLE_MODELS),
+        (r"\midrule" + "\n" + r"\multicolumn{12}{@{}l}{\textit{Oracle-structural reference bounds (known DAG omits null edges; known causal signs)}} \\", ORACLE_MODELS),
     ]
     for sep, block in ordered_blocks3:
         if sep:
@@ -1754,6 +2133,7 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
             is_unc = m in UNCONSTRAINED_MODELS
             o = nc["overall_by_model"][m]
             sel_s = _b(o["family_macro_selectivity_index"], best_sel_ng, allow=is_unc)
+            usel_s = _b(o["family_macro_selectivity_unlinked"], best_sel_un, allow=is_unc)
             lv = o["family_macro_nc_linked_abs_sd"]
             lnk_s = f"{lv:.2f}" if lv >= 1.0 else _b(lv, best_lnk, allow=is_unc)
             uv = o["family_macro_nc_unlinked_abs_sd"]
@@ -1763,25 +2143,53 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
             t1_cells = [_b(t1sd[m]["per_task"][t], best_t1[t], fmt=".3f", allow=is_unc) for t in t1_names]
             t1_mean = _b(t1sd[m]["mean_sd"], best_t1_mean, fmt=".3f", allow=is_unc)
             lines3.append(
-                f"{_mlabel(m)} & {sel_s} & {lnk_s} & {unl_s} & {cn_s} & {eq_s} & "
+                f"{_mlabel(m)} & {sel_s} & {usel_s} & {lnk_s} & {unl_s} & {cn_s} & {eq_s} & "
                 + " & ".join(t1_cells) + f" & {t1_mean} \\\\"
             )
 
     lines3.extend([
         r"\botrule",
         r"\end{tabular}",
-        r"\footnotetext{$^\dagger$Under $r \approx 0.86$--$1.00$ amplicon collinearity, unregularized \texttt{Linear} suffers extreme variance inflation. $^\ddagger$Fitted per designated treatment column $T$. Bold marks the best unconstrained model per column; \texttt{DoWhy GCM} achieves $1.000$ selectivity by construction because negative-control edges are excluded from its DAG. Tier~1 exact RMSE averages all causal probes per formula (eGFR: creatinine; FIB-4: AST, ALT, platelets; ALBI: bilirubin, albumin; BSA: weight, height).}",
+        r"\footnotetext{$^\dagger$Under $r \approx 0.86$--$1.00$ amplicon collinearity, unregularized \texttt{Linear} suffers extreme variance inflation. $^\ddagger$Fitted per designated treatment column $T$. \textit{All Sel} averages pooled linked+unlinked selectivity across all control-equipped families; \textit{Unl Sel} restricts to unlinked orthogonal controls (so Tier-balanced Unl.~Sel.\ differs slightly from the 8-family macro \textit{Unl Sel} here). Bold marks the best unconstrained model per column; \texttt{DoWhy GCM} achieves $1.000$ selectivity by construction because negative-control edges are excluded from its DAG. Tier~1 BSA exact RMSE uses marginal BMI clamping ($W,H$ marginal vs.\ joint formula; Section~\ref{sec:failures} and Fig.~\ref{fig:three_failures}B present the first-order ALE and joint-$W/H^2$ ablations).}",
         r"\end{table}",
     ])
-    (TABLES_DIR / "table3_controls_and_exact.tex").write_text("\n".join(lines3) + "\n", encoding="utf-8")
 
-    # --- Supplementary Tables (Portrait): Split cleanly into A1a (R2) and A1b (Sign / MV) ---
-    n_m = len(MAIN_MODELS)
-    col_spec_s = "@{}l" + ("c" * n_m) + "@{}"
-    hdr_models = " & ".join(MODEL_SHORT[m] for m in MAIN_MODELS)
+    # --- Supplementary Table: PDP Masking Threshold & Grid Sensitivity ---
+    pms = summary.get("pdp_masking_sensitivity", {})
+    if pms:
+        lines_pdp = [
+            r"\begin{table}[t]",
+            r"\centering",
+            r"\caption{PDP masking sensitivity across monotonicity tolerance thresholds ($\varepsilon \in \{0.01, 0.02, 0.05, 0.10\}\,\mathrm{SD}_Y$) and grid densities ($K \ge 3$ all multi-point nonlinear probes vs.\ $K = 9$ dense continuous probes).}",
+            r"\label{tab:pdp_sensitivity}",
+            r"\scriptsize",
+            r"\setlength{\tabcolsep}{3.5pt}",
+            r"\begin{tabular}{@{}lccccccccc@{}}",
+            r"\toprule",
+            r"Probe Scope & $\varepsilon$ ($\mathrm{SD}_Y$) & Total Cells & Clean PDP & Any Rev. ($>0$) & $\ge 5\%$ Rev. & $\ge 10\%$ Rev. & Mean Rev.\ Rows & Mean Exc.\ (SD) \\",
+            r"\midrule",
+        ]
+        for sc_idx, (skey, slabel) in enumerate([("ge3", r"All multi-point ($K\ge 3$)"), ("9pt", r"Dense continuous ($K=9$)")]):
+            if sc_idx > 0:
+                lines_pdp.append(r"\midrule")
+            sc_map = pms.get(skey, {})
+            for ek in sorted(sc_map.keys(), key=float):
+                r = sc_map[ek]
+                lines_pdp.append(
+                    f"{slabel} & {r['eps_sd']:.2f} & {r['n_total']:,} & "
+                    f"{r['n_clean_pdp']:,} ({100*r['frac_clean_pdp']:.1f}\\%) & "
+                    f"{100*r['frac_any_rev']:.1f}\\% & {100*r['frac_ge5pct_rev']:.1f}\\% & "
+                    f"{100*r['frac_ge10pct_rev']:.1f}\\% & {100*r['mean_rev_row_frac']:.1f}\\% & "
+                    f"{r['mean_exc_sd']:.4f} \\\\"
+                )
+        lines_pdp.extend([r"\botrule", r"\end{tabular}", r"\end{table}"])
+        (TABLES_DIR / "table_pdp_sensitivity.tex").write_text("\n".join(lines_pdp) + "\n", encoding="utf-8")
+
+    # --- Supplementary Tables (Compact 12-model tables across all 36 tasks) ---
     ordered_tasks = sorted(
         inv["tasks"],
         key=lambda t: (
+            0 if map_task_to_tier_family(t["name"])[0] in (1, 2, 3) else 1,
             map_task_to_tier_family(t["name"])[0],
             FAMILY_ORDER.index(map_task_to_tier_family(t["name"])[1]),
             t["name"],
@@ -1792,48 +2200,60 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
         s = f"{v:.2f}"
         return "0.00" if s == "-0.00" else s
 
+    col_spec_p = "@{}l" + ("c" * len(PAPER_MODELS_12)) + "@{}"
+    hdr_p = " & ".join(PAPER_SHORT[m] for m in PAPER_MODELS_12)
     lines_s = [
         r"\begin{table}[t]",
         r"\centering",
-        r"\caption{Per-task 3-seed mean held-out $R^2$ across all 35 tasks and 16 primary models. Binary probes ($n_{\text{grid}}=2$) are marked with $^\dagger$.}",
+        f"\\caption{{Per-task 3-seed mean held-out $R^2$ across all {len(ordered_tasks)} tasks for the 12 evaluated models. Binary probes ($n_{{\\text{{grid}}}}=2$) are marked with $^\\dagger$.}}",
         r"\label{tab:supp_all_tasks}",
-        r"\tiny",
-        r"\setlength{\tabcolsep}{2.0pt}",
-        f"\\begin{{tabular}}{{{col_spec_s}}}",
+        r"\scriptsize",
+        r"\setlength{\tabcolsep}{2.8pt}",
+        f"\\begin{{tabular}}{{{col_spec_p}}}",
         r"\toprule",
-        f"Tier / Task & {hdr_models} \\\\",
+        f"Task & {hdr_p} \\\\",
         r"\midrule",
     ]
+    prev_bkt = None
     for tmeta in ordered_tasks:
         tname = tmeta["name"]
         info = pt[tname]
+        bkt = "ID" if info["tier"] in (1, 2, 3) else "Trap"
+        if prev_bkt is not None and bkt != prev_bkt:
+            lines_s.append(r"\midrule")
+        prev_bkt = bkt
         dag = "" if info["is_multipoint"] else "$^\\dagger$"
-        tdisp = f"T{info['tier']} \\texttt{{{_tex_esc(tname)}}}{dag}"
-        r2s = [_f2(info['models'][m]['r2_mean']) for m in MAIN_MODELS]
+        tdisp = f"{bkt}: \\texttt{{{_tex_esc(tname)}}}{dag}"
+        r2s = [_f2(info['models'][m]['r2_mean']) for m in PAPER_MODELS_12]
         lines_s.append(f"{tdisp} & " + " & ".join(r2s) + r" \\")
     lines_s.extend([r"\botrule", r"\end{tabular}", r"\end{table}", ""])
 
     lines_s.extend([
         r"\begin{table}[t]",
         r"\centering",
-        r"\caption{Per-task 3-seed mean causal sign agreement / ICE monotonicity violation rate (Sign/MV) across all 35 tasks and 16 primary models.}",
+        f"\\caption{{Per-task 3-seed mean causal sign agreement / ICE monotonicity violation rate (Sign/MV) across all {len(ordered_tasks)} tasks for the 12 evaluated models. Binary probes ($n_{{\\text{{grid}}}}=2$) are marked with $^\\dagger$.}}",
         r"\label{tab:supp_all_tasks_conf}",
-        r"\tiny",
-        r"\setlength{\tabcolsep}{1.6pt}",
-        f"\\begin{{tabular}}{{{col_spec_s}}}",
+        r"\scriptsize",
+        r"\setlength{\tabcolsep}{2.8pt}",
+        f"\\begin{{tabular}}{{{col_spec_p}}}",
         r"\toprule",
-        f"Tier / Task & {hdr_models} \\\\",
+        f"Task & {hdr_p} \\\\",
         r"\midrule",
     ])
+    prev_bkt = None
     for tmeta in ordered_tasks:
         tname = tmeta["name"]
         info = pt[tname]
+        bkt = "ID" if info["tier"] in (1, 2, 3) else "Trap"
+        if prev_bkt is not None and bkt != prev_bkt:
+            lines_s.append(r"\midrule")
+        prev_bkt = bkt
         dag = "" if info["is_multipoint"] else "$^\\dagger$"
-        tdisp = f"T{info['tier']} \\texttt{{{_tex_esc(tname)}}}{dag}"
-        signs = [_f2(info['models'][m]['causal_sign_agreement_mean']) for m in MAIN_MODELS]
-        mvs = [_f2(info['models'][m]['causal_mono_row_viol_mean']) for m in MAIN_MODELS]
+        tdisp = f"{bkt}: \\texttt{{{_tex_esc(tname)}}}{dag}"
+        signs = [_f2(info['models'][m]['causal_sign_agreement_mean']) for m in PAPER_MODELS_12]
+        mvs = [_f2(info['models'][m]['causal_mono_row_viol_mean']) for m in PAPER_MODELS_12]
         lines_s.append(f"{tdisp} & " + " & ".join(f"{a}/{b}" for a, b in zip(signs, mvs)) + r" \\")
-    lines_s.extend([r"\botrule", r"\end{tabular}", r"\end{table}"])
+    lines_s.extend([r"\botrule", r"\end{tabular}", r"\end{table}", ""])
     (TABLES_DIR / "supp_all_tasks.tex").write_text("\n".join(lines_s) + "\n", encoding="utf-8")
 
 
@@ -1863,10 +2283,21 @@ def setup_mpl() -> None:
     })
 
 
+DOCS_ASSETS_DIR = REPO_ROOT / "docs" / "assets"
+WEB_FIG_STEMS = {
+    "fig_main2_pareto_and_ics",
+    "fig_main3_biology_vs_failures",
+    "fig_main3_three_failures",
+    "fig_main5_negative_controls",
+    "fig_main6_causal_stress",
+}
+
+
 def save_fig(fig: plt.Figure, stem: str) -> None:
     FIGS_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIGS_DIR / f"{stem}.pdf", bbox_inches="tight", pad_inches=0.08)
-    fig.savefig(FIGS_DIR / f"{stem}.png", dpi=300, bbox_inches="tight", pad_inches=0.08)
+    if stem in WEB_FIG_STEMS and DOCS_ASSETS_DIR.exists():
+        fig.savefig(DOCS_ASSETS_DIR / f"{stem}.png", dpi=300, bbox_inches="tight", pad_inches=0.08)
     plt.close(fig)
 
 
@@ -1910,7 +2341,7 @@ def plot_fig1(summary: dict[str, Any]) -> None:
     ax_a1.set_ylim(-108, 8)
     ax_a1.legend(loc="lower left", fontsize=7.3, handlelength=1.8)
     ax_a1.text(-0.22, 1.18, "A", transform=ax_a1.transAxes, fontsize=13, fontweight="bold", va="top")
-    fig.text(0.285, 0.945, "Tier 1: Exact CKD-EPI 2021 Law (creatinine_egfr)", ha="center", fontsize=10.5, fontweight="bold")
+    fig.text(0.285, 0.945, "A. Clinical Equation (CKD-EPI 2021)", ha="center", fontsize=10.5, fontweight="bold")
 
     # --- Panel B: Tier 2 cycling_power_vo2 (Ridge vs TabICLv2 vs TabDPT: PDP masking) ---
     gs_b = gridspec.GridSpecFromSubplotSpec(1, 3, subplot_spec=outer[0, 1], wspace=0.10)
@@ -1944,7 +2375,7 @@ def plot_fig1(summary: dict[str, Any]) -> None:
     b_axes[0].set_ylabel("$\\Delta$ $\\dot{V}$O$_2$ (L/min)", fontsize=8.8)
     b_axes[0].set_ylim(-1.6, 3.0)
     b_axes[0].text(-0.34, 1.18, "B", transform=b_axes[0].transAxes, fontsize=13, fontweight="bold", va="top")
-    fig.text(0.735, 0.945, "Tier 2: Protocol Ramp (cycling_power_vo2, PDP Masking)", ha="center", fontsize=10.5, fontweight="bold")
+    fig.text(0.735, 0.945, "B. Experimental Ramp (Cycling VO2, PDP Masking)", ha="center", fontsize=10.5, fontweight="bold")
 
     # --- Panel C: Tier 3 copynumber_mrna_ERBB2 (Causal cn_ERBB2 vs Linked Control cn_GRB7) ---
     gs_c = gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[1, 0], wspace=0.12)
@@ -1979,7 +2410,7 @@ def plot_fig1(summary: dict[str, Any]) -> None:
                    ha="center", va="top", fontsize=7.6, color="#444444",
                    bbox=dict(boxstyle="round,pad=0.25", fc="#F7F7F7", ec="#CCCCCC", lw=0.6))
         ax_c1.text(-0.24, 1.24, "C", transform=ax_c1.transAxes, fontsize=13, fontweight="bold", va="top")
-        fig.text(0.305, 0.474, "Tier 3: 17q12 Amplicon Collinearity (copynumber_mrna_ERBB2)", ha="center", fontsize=10.2, fontweight="bold")
+        fig.text(0.305, 0.474, "C. Collinear Genomics (ERBB2 Copy Number)", ha="center", fontsize=10.2, fontweight="bold")
 
     # --- Panel D: Tier 4 Closed-Loop Traps (diabetes_glucose_h60 IOB + bp_meds_sbp) ---
     gs_d = gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[1, 1], wspace=0.28)
@@ -2028,7 +2459,7 @@ def plot_fig1(summary: dict[str, Any]) -> None:
     ax_d2.legend(loc="upper left", fontsize=7.0, ncol=1)
     ax_d2.grid(axis="y", alpha=0.2, lw=0.6)
     ax_d1.text(-0.24, 1.18, "D", transform=ax_d1.transAxes, fontsize=13, fontweight="bold", va="top")
-    fig.text(0.735, 0.468, "Tier 4: Confounding-by-Indication Sign Inversion", ha="center", fontsize=10.5, fontweight="bold")
+    fig.text(0.735, 0.468, "D. Confounded Clinical Traps (T1D & BP Meds)", ha="center", fontsize=10.5, fontweight="bold")
 
     save_fig(fig, "fig1_framework_and_curves")
 
@@ -2085,25 +2516,7 @@ def plot_fig2(summary: dict[str, Any]) -> None:
             ax.axhline(ydiv, color="#FFFFFF", lw=2.2, zorder=4)
             ax.axhline(ydiv, color="#222222", lw=0.8, zorder=5)
 
-        # Annotate cell values with contrast-aware text color
-        norm = matplotlib.colors.Normalize(vmin=vmin, vmax=vmax)
-        for i in range(len(fams)):
-            for j in range(len(models)):
-                val = raw_mat[i, j]
-                disp_v = disp_mat[i, j]
-                rgba = cmap(norm(np.clip(disp_v, vmin, vmax)))
-                lum = 0.299 * rgba[0] + 0.587 * rgba[1] + 0.114 * rgba[2]
-                txt_col = "#FFFFFF" if lum < 0.48 else "#111111"
-
-                if p_idx == 3 and val >= 1.0:
-                    s_txt = f"{val:.1f}" if val < 10 else f"{val:.0f}"
-                elif p_idx == 2 and fams[i] == "cv_bp_trap":
-                    s_txt = f"{val:{fmt}}*"
-                else:
-                    s_txt = f"{val:{fmt}}"
-                ax.text(j, i, s_txt, ha="center", va="center", color=txt_col, fontsize=6.0,
-                        fontweight="bold" if (p_idx == 3 and val >= 1.0) else "normal")
-
+        # Clean heatmap without overlapping cell numbers (exact values are tabulated in Supp. Tables C6-C9)
         ax.set_xticks(range(len(models)))
         ax.set_xticklabels([MODEL_SHORT[m] for m in models], rotation=40, ha="right", fontsize=7.6)
         ax.set_title(title, fontsize=10.5, pad=24)
@@ -2130,8 +2543,8 @@ def plot_fig2(summary: dict[str, Any]) -> None:
 
     fig.text(
         0.5, 0.01,
-        "* Binary 2-point probe (BP Meds SBP); Drug IC50 includes 2 binary + 1 multi-point probe. "
-        "Excursion clipped at 0.65 SD (Linear reaches 8.8 SD on CN->mRNA and 26.7 SD on Drug IC50).",
+        "* Binary 2-point probes (Drug QTc ITT, BP Meds SBP); Drug IC50 includes 2 binary + 1 multi-point probe. "
+        f"Excursion clipped at 0.65 SD (Linear reaches {mat_exc[fams.index('omics_cn_mrna'), 0]:.1f} SD on CN->mRNA and {mat_exc[fams.index('pharmacogenomics'), 0]:.1f} SD on Drug IC50).",
         ha="center", fontsize=8.2, color="#444444",
     )
     save_fig(fig, "fig2_conformance_heatmap")
@@ -2182,7 +2595,13 @@ def plot_fig3(summary: dict[str, Any]) -> None:
             if tier > 1 and c_sign_w["kendall_tau_b"] is not None:
                 txt_top += f"\nWithin-fam $\\tau_b={c_sign_w['kendall_tau_b']:+.2f}$"
             if tier == 4:
-                txt_top += "\nT1D CGM: $\\tau_b=-0.73$ ($p<10^{-4}$)"
+                t1d_c = summary["accuracy_conformance_correlations"]["per_family"]["diabetes_t1d"]
+                p8 = t1d_c["paradigm_8_r2_vs_sign"]
+                d21 = t1d_c["r2_vs_sign_agreement"]
+                txt_top += (
+                    f"\nT1D CGM: 8-par. $\\tau_b={p8['kendall_tau_b']:+.2f}$ ($p_{{perm}}={t1d_c['paradigm_8_perm_p']:.3f}$)"
+                    f"\n({len(MAIN_MODELS)}-mod descr. $\\tau_b={d21['kendall_tau_b']:+.2f}$)"
+                )
         ax_top.text(0.04, 0.06, txt_top, transform=ax_top.transAxes, fontsize=7.5, va="bottom",
                     bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="#CCCCCC", alpha=0.92))
 
@@ -2207,7 +2626,7 @@ def plot_fig3(summary: dict[str, Any]) -> None:
                    markersize=9)
         for m in MAIN_MODELS
     ]
-    fig.legend(handles=handles, loc="lower center", ncol=7, bbox_to_anchor=(0.5, 0.015), fontsize=8.0, handletextpad=0.3, columnspacing=1.0)
+    fig.legend(handles=handles, loc="lower center", ncol=7, bbox_to_anchor=(0.5, 0.01), fontsize=7.6, handletextpad=0.3, columnspacing=0.9)
     save_fig(fig, "fig3_accuracy_vs_conformance")
 
 
@@ -2226,32 +2645,37 @@ def plot_fig4(summary: dict[str, Any]) -> None:
 
     # --- Panel A: Causal Effect vs Linked Control vs Unlinked Control (macro-mean across control families) ---
     ax1 = fig.add_subplot(gs[0, 0])
-    x = np.arange(len(MAIN_MODELS))
+    f4_models = PAPER_MODELS_12
+    x = np.arange(len(f4_models))
     w = 0.26
-    causal_v = [ov[m]["family_macro_causal_abs_sd"] for m in MAIN_MODELS]
-    linked_v = [ov[m]["family_macro_nc_linked_abs_sd"] for m in MAIN_MODELS]
-    unlinked_v = [ov[m]["family_macro_nc_unlinked_abs_sd"] for m in MAIN_MODELS]
+    causal_v = [ov[m]["family_macro_causal_abs_sd"] for m in f4_models]
+    linked_v = [ov[m]["family_macro_nc_linked_abs_sd"] for m in f4_models]
+    unlinked_v = [ov[m]["family_macro_nc_unlinked_abs_sd"] for m in f4_models]
 
     cap = 3.0
     ax1.bar(x - w, np.minimum(causal_v, cap), width=w, color="#0072B2", label="Causal Probe ($|$effect$|$ SD)")
     ax1.bar(x, np.minimum(linked_v, cap), width=w, color="#D55E00", label="Linked Control (null, collinear)")
     ax1.bar(x + w, np.minimum(unlinked_v, cap), width=w, color="#E69F00", label="Unlinked Control (null, orthogonal)")
 
-    # Annotate Linear explosion cleanly without overlapping labels
-    if causal_v[0] > cap:
-        ax1.text(0 - w - 0.04, cap + 0.05, f"{causal_v[0]:.1f}*", ha="center", va="bottom", fontsize=7.4, fontweight="bold", color="#0072B2")
-    if linked_v[0] > cap:
-        ax1.text(0 + 0.05, cap + 0.24, f"{linked_v[0]:.1f}*", ha="center", va="bottom", fontsize=7.4, fontweight="bold", color="#D55E00")
-    for idx in range(1, len(MAIN_MODELS)):
-        ax1.text(idx, linked_v[idx] + 0.04, f"{linked_v[idx]:.2f}", ha="center", va="bottom", fontsize=7.0, color="#A84300")
+    # Annotate clipped bars cleanly without overlapping labels
+    for idx in range(len(f4_models)):
+        if causal_v[idx] > cap:
+            ax1.text(idx - w - 0.02, cap + 0.05, f"{causal_v[idx]:.1f}*",
+                     ha="center", va="bottom", fontsize=7.0, fontweight="bold", color="#0072B2")
+        if linked_v[idx] > cap:
+            ax1.text(idx + 0.04, cap + 0.24, f"{linked_v[idx]:.1f}*",
+                     ha="center", va="bottom", fontsize=7.0, fontweight="bold", color="#D55E00")
+        elif idx >= 1:
+            ax1.text(idx + 0.02, linked_v[idx] + 0.03, f"{linked_v[idx]:.2f}",
+                     ha="center", va="bottom", fontsize=5.8, rotation=45, color="#A84300")
 
     ax1.set_xticks(x)
-    ax1.set_xticklabels([MODEL_SHORT[m] for m in MAIN_MODELS], rotation=30, ha="right", fontsize=8.6)
+    ax1.set_xticklabels([MODEL_SHORT[m] for m in f4_models], rotation=38, ha="right", fontsize=7.8)
     ax1.set_ylim(0, 3.55)
     ax1.set_ylabel("Absolute Perturbation Effect (Outcome SDs)", fontsize=9.2)
     ax1.set_title("A. Causal Signal vs. Negative-Control Leakage", fontsize=10.2, pad=8)
     ax1.legend(loc="upper right", fontsize=8.0)
-    ax1.text(0.02, 0.96, "*Linear bars clipped at 3.0 SD", transform=ax1.transAxes, va="top", fontsize=7.3, color="#555555")
+    ax1.text(0.02, 0.96, "*Bars clipped at 3.0 SD", transform=ax1.transAxes, va="top", fontsize=7.3, color="#555555")
     ax1.grid(axis="y", alpha=0.22, lw=0.6)
 
     # --- Panel B: Selectivity Index across 6 Control-Equipped Families + Overall Macro-Mean (95% CI) ---
@@ -2259,14 +2683,14 @@ def plot_fig4(summary: dict[str, Any]) -> None:
     y_pos = np.arange(len(ctrl_fams) + 1)
     row_labels = [FAMILY_SHORT[f] for f in ctrl_fams] + [f"Macro-Mean ({len(ctrl_fams)} fam)"]
 
-    offsets = np.linspace(-0.28, 0.28, len(MAIN_MODELS))
-    for m_idx, m in enumerate(MAIN_MODELS):
+    offsets = np.linspace(-0.28, 0.28, len(f4_models))
+    for m_idx, m in enumerate(f4_models):
         vals = [by_fam[f][m]["selectivity_index"] for f in ctrl_fams] + [ov[m]["family_macro_selectivity_index"]]
         ys = y_pos + offsets[m_idx]
         ms = 55 if m in FM_MODELS else 40
         ec = "#111111" if m in FM_MODELS else "white"
         ax2.scatter(vals, ys, s=ms, color=MODEL_COLORS[m], marker=MODEL_MARKERS[m], edgecolor=ec, lw=0.75,
-                    label=MODEL_LABELS[m], zorder=4)
+                    label=PAPER_LABELS.get(m, MODEL_LABELS[m]), zorder=4)
         # Bootstrap 95% CI bar on Macro-Mean row
         ci_lo = boot_ov[m]["selectivity_index"]["ci_low"]
         ci_hi = boot_ov[m]["selectivity_index"]["ci_high"]
@@ -2281,7 +2705,7 @@ def plot_fig4(summary: dict[str, Any]) -> None:
     ax2.set_xlabel("Selectivity Index = $|$Causal$| / (|$Causal$| + |$Control$|)$ ($\\uparrow$)", fontsize=9.0)
     ax2.set_title("B. Selectivity Across Control-Equipped Families", fontsize=10.2, pad=8)
     ax2.grid(axis="x", alpha=0.22, lw=0.6)
-    ax2.legend(loc="upper left", fontsize=7.6, ncol=2)
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), fontsize=6.4, ncol=4, framealpha=0.95)
 
     save_fig(fig, "fig4_negative_controls")
 
@@ -2291,12 +2715,12 @@ def plot_fig4(summary: dict[str, Any]) -> None:
 # ---------------------------------------------------------------------------
 def plot_fig5(summary: dict[str, Any]) -> None:
     mask = summary["pdp_masking"]["by_model"]
-    ov = summary["overlap_stratification"]["multipoint_13fam"]["by_tier_model"]
+    ov = summary["overlap_stratification"]["multipoint_16fam"]["by_tier_model"]
 
-    fig = plt.figure(figsize=(14.0, 5.8))
-    gs = gridspec.GridSpec(1, 2, figure=fig, width_ratios=[1.0, 1.18], wspace=0.26)
+    fig = plt.figure(figsize=(14.4, 6.2))
+    gs = gridspec.GridSpec(1, 2, figure=fig, width_ratios=[1.0, 1.20], wspace=0.26)
 
-    # --- Panel A: PDP Masking Gap across 13 multipoint families (29 tasks) ---
+    # --- Panel A: PDP Masking Gap across 16 multipoint families (32 tasks) ---
     ax1 = fig.add_subplot(gs[0, 0])
     y = np.arange(len(MAIN_MODELS))
     ice_v = [mask[m]["fam_macro_ice_mono_viol"] for m in MAIN_MODELS]
@@ -2331,16 +2755,17 @@ def plot_fig5(summary: dict[str, Any]) -> None:
     ax2_top = fig.add_subplot(gs_b[0, 0])
     ax2_bot = fig.add_subplot(gs_b[1, 0], sharex=ax2_top)
 
-    # Group models cleanly into Linear/Ridge, Tree GBDTs (RF/XGB/CatBoost), and Local FMs (TabPFN-v3/TabICLv2/TabDPT)
+    # Group models cleanly into Linear/Ridge, Default Trees/GBDTs, Tuned GBDTs, and FMs
     groups = [
         ("Linear / Ridge", ["linear", "ridge"], "#4A4E69"),
-        ("Tree Ensembles", ["rf", "xgboost", "lightgbm", "catboost"], "#D55E00"),
-        ("Foundation Models", ["tabpfn3_local", "tabpfn4_api", "tabicl", "tabdpt", "ccpfn"], "#0072B2"),
+        ("Default Trees / GBDTs", ["rf", "xgboost", "lightgbm", "catboost"], "#94A3B8"),
+        ("Tuned CV-Bagged GBDTs", ["xgb_tuned", "lgbm_tuned", "lgbm_linear", "catboost_tuned"], "#D55E00"),
+        ("Foundation Models", ["tabpfn3_local", "tabpfn4_api", "kumo_tabular_api", "tabicl", "tabdpt", "ccpfn"], "#0072B2"),
     ]
     tiers = [1, 2, 3, 4]
     x_base = np.arange(len(tiers))
-    g_offsets = [-0.26, 0.0, 0.26]
-    bar_w = 0.11
+    g_offsets = [-0.30, -0.10, 0.10, 0.30]
+    bar_w = 0.082
 
     for g_idx, (g_name, g_models, g_col) in enumerate(groups):
         in_s = [np.mean([ov[f"tier_{t}"][m]["in_sign"] for m in g_models]) for t in tiers]
@@ -2369,7 +2794,7 @@ def plot_fig5(summary: dict[str, Any]) -> None:
         mpatches.Patch(facecolor="#555555", alpha=0.9, label="In-support (bottom tertile)"),
         mpatches.Patch(facecolor="#CCCCCC", hatch="//", edgecolor="#555555", label="Off-manifold (top tertile)"),
     ]
-    ax2_top.legend(handles=class_handles, loc="upper center", fontsize=7.8, ncol=3)
+    ax2_top.legend(handles=class_handles, loc="upper center", fontsize=7.0, ncol=2)
     ax2_bot.legend(handles=sup_handles, loc="upper left", fontsize=7.6, ncol=2)
 
     ax2_bot.set_ylim(0, 1.08)
@@ -2390,7 +2815,7 @@ def plot_fig6(summary: dict[str, Any]) -> None:
     ft_fams = summary["finetuning_tabicl"]["by_14_families"]
     stab = summary["cross_seed_stability"]
 
-    fig = plt.figure(figsize=(15.5, 5.8))
+    fig = plt.figure(figsize=(16.0, 6.4))
     gs = gridspec.GridSpec(1, 3, figure=fig, width_ratios=[1.08, 1.15, 0.92], wspace=0.28)
 
     # --- Panel A: 4-Formula Tier 1 Exact ICE RMSE (SD) + CKD-EPI Sex Kink ---
@@ -2457,13 +2882,13 @@ def plot_fig6(summary: dict[str, Any]) -> None:
     ax_b.invert_yaxis()
     ax_b.set_xlim(-0.18, 0.08)
     ax_b.set_xlabel("Fine-Tuning Change (TabICLv2-FT $-$ TabICLv2)", fontsize=8.8)
-    ax_b.set_title("B. Plain Task Fine-Tuning Across 14 Families", fontsize=10.0, pad=6)
+    ax_b.set_title(f"B. Plain Task Fine-Tuning Across {len(ft_order)} Families", fontsize=10.0, pad=6)
     ax_b.legend(loc="lower left", fontsize=7.6)
     fam_mean_dr2 = float(np.mean(dr2))
     fam_mean_dmv = float(np.mean(dmv))
     ax_b.text(
         0.03, 0.56,
-        f"14-fam mean (bars):\n$\\Delta R^2={fam_mean_dr2:+.3f}$, $\\Delta$Mono$={fam_mean_dmv:+.3f}$\n"
+        f"{len(ft_order)}-fam mean (bars):\n$\\Delta R^2={fam_mean_dr2:+.3f}$, $\\Delta$Mono$={fam_mean_dmv:+.3f}$\n"
         f"14-task 3-seed:\n$\\Delta R^2={summary['finetuning_tabicl']['seeds_0_1_2_14_tasks']['mean_delta_r2']:+.3f}$, "
         f"$\\Delta$Mono$={summary['finetuning_tabicl']['seeds_0_1_2_14_tasks']['mean_delta_mono_viol']:+.3f}$",
         transform=ax_b.transAxes, va="center", fontsize=6.9,
@@ -2489,9 +2914,9 @@ def plot_fig6(summary: dict[str, Any]) -> None:
         med.set_linewidth(1.3)
 
     ax_c.set_xticks(pos)
-    ax_c.set_xticklabels([MODEL_SHORT[m] for m in MAIN_MODELS], rotation=35, ha="right", fontsize=8.0)
+    ax_c.set_xticklabels([MODEL_SHORT[m] for m in MAIN_MODELS], rotation=42, ha="right", fontsize=7.0)
     ax_c.set_ylim(-0.005, 0.248)
-    ax_c.set_ylabel("Cross-Seed SD (3 splits, 35 tasks)", fontsize=8.8)
+    ax_c.set_ylabel(f"Cross-Seed SD (3 splits, {summary['metadata']['n_tasks']} tasks)", fontsize=8.8)
     ax_c.set_title("C. Cross-Seed Stability", fontsize=10.0, pad=6)
     h_c = [
         mpatches.Patch(color="#0072B2", alpha=0.7, label="$R^2$ SD"),
@@ -2506,13 +2931,23 @@ def plot_fig6(summary: dict[str, Any]) -> None:
 # ---------------------------------------------------------------------------
 # Unified Identifiable Conformance Score (ICS, 0-100) + Streamlined Main Tables & Figs
 # ---------------------------------------------------------------------------
-def compute_ics_metrics(summary: dict[str, Any]) -> dict[str, dict[str, float]]:
-    """Compute Tier-Balanced Identifiable Conformance Score (ICS, 0-100) with 3-seed SDs,
-    sign-invariant multi-point smoothness (K>=3, zero double-counting of sign inversions),
-    Equal-Tier sensitivity score (33.3% T1 / 33.3% T2 / 33.3% T3), and Tier 4a/4b split.
+def compute_ics_metrics(summary: dict[str, Any]) -> tuple[dict[str, dict[str, float]], dict[str, Any]]:
+    """Compute Primary Strictly Equal-Tier Clean ICS (T1 clean 3 non-derived laws + T2 + T3,
+    with unlinked selectivity), plus full ICS sensitivity variants, LOFO rank stability across
+    all 10 identifiable families, and pillar deltas relative to CatBoost (Tuned).
     """
     TRAP_FAMS = {"diabetes_t1d", "cv_bp_trap"}
     TITR_FAMS = {"anaesthesia_propofol", "anaesthesia_volatile", "anaesthesia_ventilation", "anaesthesia_vasopressor"}
+    T1_CLEAN = {"clinical_formula", "hepatology_fib4", "hepatology_albi"}
+    T1_ALL = T1_CLEAN | {"oncology_bsa"}
+    T2_FAMS = {"cardiac_safety", "cardiac_safety_itt", "exercise_physiology", "cis_eqtl"}
+    T3_FAMS = {"nutrition", "omics_cn_mrna", "omics_mrna_protein", "pharmacogenomics"}
+    IDENT_CLEAN_FAMS = [f for f in FAMILY_ORDER if f in (T1_CLEAN | T2_FAMS | T3_FAMS)]
+    ORACLE = {"xgb_mono", "dowhy_gcm"}
+    UNC_MODELS = [m for m in MAIN_MODELS if m not in ORACLE]
+
+    bsa_ab_path = TABLES_DIR / "dubois_bsa_ablation.json"
+    bsa_ab = json.loads(bsa_ab_path.read_text(encoding="utf-8")) if bsa_ab_path.exists() else {}
 
     recs = []
     for seed in SEEDS:
@@ -2544,379 +2979,1366 @@ def compute_ics_metrics(summary: dict[str, Any]) -> dict[str, dict[str, float]]:
                             a0 = ice - ice[:, :1]
                             t0 = truth - truth[:, :1]
                             exact_sds.append(float(np.sqrt(np.mean((a0 - t0) ** 2)) / sd_y))
+                c_abs = float(md["causal_abs_effect_sd"])
+                u_abs = md.get("nc_unlinked_abs_effect_sd")
+                sel_unl = (
+                    float(c_abs / (c_abs + float(u_abs)))
+                    if (u_abs is not None and (c_abs + float(u_abs)) > 1e-9)
+                    else np.nan
+                )
+                t1_sd_val = float(np.mean(exact_sds)) if exact_sds else np.nan
+                t1_sd_joint = (
+                    float(bsa_ab[m]["joint_recomputed_rmse_sd"])
+                    if (tname == "dubois_bsa" and m in bsa_ab)
+                    else t1_sd_val
+                )
                 recs.append(dict(
                     seed=seed, task=tname, tier=tier, family=fam, model=m,
                     r2=float(md["r2"]),
                     sign=float(md["causal_sign_agreement"]),
                     smooth_shape=(1.0 - float(np.mean(osc_rates))) if osc_rates else np.nan,
-                    sel=float(md["selectivity_index"]) if md["selectivity_index"] is not None else np.nan,
-                    t1_sd=float(np.mean(exact_sds)) if exact_sds else np.nan,
+                    sel_all=float(md["selectivity_index"]) if md["selectivity_index"] is not None else np.nan,
+                    sel_unl=sel_unl,
+                    t1_sd=t1_sd_val,
+                    t1_sd_joint=t1_sd_joint,
                 ))
     df = pd.DataFrame(recs)
 
-    out: dict[str, dict[str, float]] = {}
+    def _calc_variant(
+        fam_df: pd.DataFrame,
+        t1_set: set[str],
+        sel_col: str,
+        use_fid: bool = True,
+        t1_sd_col: str = "t1_sd",
+        include_t1: bool = True,
+        equal_pillar: bool = False,
+        drop_fam: str | None = None,
+    ) -> dict[str, float]:
+        t1f = [f for f in t1_set if f != drop_fam]
+        t2f = [f for f in T2_FAMS if f != drop_fam]
+        t3f = [f for f in T3_FAMS if f != drop_fam]
+        t1 = fam_df[fam_df["family"].isin(t1f)]
+        t2 = fam_df[fam_df["family"].isin(t2f)]
+        t3 = fam_df[fam_df["family"].isin(t3f)]
+
+        s_t1, sm_t1, sel_t1 = float(t1["sign"].mean()), float(t1["smooth_shape"].mean()), float(t1[sel_col].dropna().mean())
+        fid_t1 = max(0.0, 1.0 - float(t1[t1_sd_col].mean()))
+        s_t2, sm_t2, sel_t2 = float(t2["sign"].mean()), float(t2["smooth_shape"].mean()), float(t2[sel_col].dropna().mean())
+        s_t3, sm_t3, sel_t3 = float(t3["sign"].mean()), float(t3["smooth_shape"].mean()), float(t3[sel_col].dropna().mean())
+
+        sc1 = 0.25 * (s_t1 + sm_t1 + sel_t1 + fid_t1) if use_fid else (s_t1 + sm_t1 + sel_t1) / 3.0
+        sc2 = (s_t2 + sm_t2 + sel_t2) / 3.0
+        sc3 = (s_t3 + sm_t3 + sel_t3) / 3.0
+
+        if not include_t1:
+            score = 50.0 * (sc2 + sc3)
+        elif equal_pillar:
+            sb = (s_t1 + s_t2 + s_t3) / 3.0
+            smb = (sm_t1 + sm_t2 + sm_t3) / 3.0
+            selb = (sel_t1 + sel_t2 + sel_t3) / 3.0
+            score = 25.0 * (sb + smb + selb + fid_t1)
+        else:
+            score = 100.0 * (sc1 + sc2 + sc3) / 3.0
+        return dict(
+            score=score, sc1=sc1, sc2=sc2, sc3=sc3,
+            s_t1=s_t1, sm_t1=sm_t1, sel_t1=sel_t1, fid_t1=fid_t1,
+            s_t2=s_t2, sm_t2=sm_t2, sel_t2=sel_t2,
+            s_t3=s_t3, sm_t3=sm_t3, sel_t3=sel_t3,
+            sign_bal=(s_t1 + s_t2 + s_t3) / 3.0,
+            sm_bal=(sm_t1 + sm_t2 + sm_t3) / 3.0,
+            sel_bal=(sel_t1 + sel_t2 + sel_t3) / 3.0,
+        )
+
+    boot_clean_ci = summary.get("bootstrap_95ci", {}).get("clean_ics_95ci", {})
+    out: dict[str, dict[str, Any]] = {}
+    sens_variants = {
+        "primary_clean_eqtier": dict(t1_set=T1_CLEAN, sel_col="sel_unl", use_fid=True, t1_sd_col="t1_sd", include_t1=True, equal_pillar=False),
+        "joint_bmi_4law": dict(t1_set=T1_ALL, sel_col="sel_unl", use_fid=True, t1_sd_col="t1_sd_joint", include_t1=True, equal_pillar=False),
+        "no_fid_t1": dict(t1_set=T1_CLEAN, sel_col="sel_unl", use_fid=False, t1_sd_col="t1_sd", include_t1=True, equal_pillar=False),
+        "t2_t3_only": dict(t1_set=T1_CLEAN, sel_col="sel_unl", use_fid=False, t1_sd_col="t1_sd", include_t1=False, equal_pillar=False),
+        "all_control_eqtier": dict(t1_set=T1_CLEAN, sel_col="sel_all", use_fid=True, t1_sd_col="t1_sd", include_t1=True, equal_pillar=False),
+        "pillar_balanced_clean": dict(t1_set=T1_CLEAN, sel_col="sel_unl", use_fid=True, t1_sd_col="t1_sd", include_t1=True, equal_pillar=True),
+    }
+
     for m in MAIN_MODELS:
         dm = df[df["model"] == m]
-        seed_ics, seed_eqtier, seed_r2 = [], [], []
+        seed_prim, seed_r2 = [], []
+        variant_seeds: dict[str, list[float]] = {k: [] for k in sens_variants}
         for s in SEEDS:
             dms = dm[dm["seed"] == s]
             fam_df = dms.groupby(["tier", "family"], as_index=False).mean(numeric_only=True)
-            t1, t2, t3 = [fam_df[fam_df["tier"] == k] for k in (1, 2, 3)]
-            s_t1, s_t2, s_t3 = float(t1["sign"].mean()), float(t2["sign"].mean()), float(t3["sign"].mean())
-            sm_t1, sm_t2, sm_t3 = float(t1["smooth_shape"].mean()), float(t2["smooth_shape"].mean()), float(t3["smooth_shape"].mean())
-            sel_t1, sel_t2, sel_t3 = float(t1["sel"].dropna().mean()), float(t2["sel"].dropna().mean()), float(t3["sel"].dropna().mean())
-            fid_t1 = max(0.0, 1.0 - float(t1["t1_sd"].mean()))
-            sign_b = (s_t1 + s_t2 + s_t3) / 3.0
-            sm_b = (sm_t1 + sm_t2 + sm_t3) / 3.0
-            sel_b = (sel_t1 + sel_t2 + sel_t3) / 3.0
-            seed_ics.append(25.0 * (sign_b + sm_b + sel_b + fid_t1))
-            sc1 = (s_t1 + sm_t1 + sel_t1 + fid_t1) / 4.0
-            sc2 = (s_t2 + sm_t2 + sel_t2) / 3.0
-            sc3 = (s_t3 + sm_t3 + sel_t3) / 3.0
-            seed_eqtier.append(100.0 * (sc1 + sc2 + sc3) / 3.0)
+            res_p = _calc_variant(fam_df, **sens_variants["primary_clean_eqtier"])
+            seed_prim.append(res_p["score"])
             seed_r2.append(float(fam_df["r2"].mean()))
+            for vk, vkw in sens_variants.items():
+                variant_seeds[vk].append(_calc_variant(fam_df, **vkw)["score"])
 
         fam_all = dm.groupby(["tier", "family"], as_index=False).mean(numeric_only=True)
-        t1, t2, t3, t4 = [fam_all[fam_all["tier"] == k] for k in (1, 2, 3, 4)]
-        sign_bal = float(np.mean([t1["sign"].mean(), t2["sign"].mean(), t3["sign"].mean()]))
-        sm_bal = float(np.mean([t1["smooth_shape"].mean(), t2["smooth_shape"].mean(), t3["smooth_shape"].mean()]))
-        sel_bal = float(np.mean([t1["sel"].dropna().mean(), t2["sel"].dropna().mean(), t3["sel"].dropna().mean()]))
-        fid_t1 = float(max(0.0, 1.0 - t1["t1_sd"].mean()))
+        res_m = _calc_variant(fam_all, **sens_variants["primary_clean_eqtier"])
+        t4 = fam_all[fam_all["tier"] == 4]
         t4a_sign = float(fam_all[fam_all["family"].isin(TITR_FAMS)]["sign"].mean())
         t4a_smooth = float(fam_all[fam_all["family"].isin(TITR_FAMS)]["smooth_shape"].mean())
         t4b_trap_sign = float(fam_all[fam_all["family"].isin(TRAP_FAMS)]["sign"].mean())
 
+        ci_m = boot_clean_ci.get(m, {})
         out[m] = {
-            "ics": float(np.mean(seed_ics)),
-            "ics_sd": float(np.std(seed_ics, ddof=1)),
-            "ics_eqtier": float(np.mean(seed_eqtier)),
-            "ics_eqtier_sd": float(np.std(seed_eqtier, ddof=1)),
+            "ics": float(np.mean(seed_prim)),
+            "ics_sd": float(np.std(seed_prim, ddof=1)),
+            "ics_seed0": float(seed_prim[0]),
+            "ics_seed0_95ci": [float(ci_m["ci_low"]), float(ci_m["ci_high"])] if ci_m else [np.nan, np.nan],
             "r2_all": float(np.mean(seed_r2)),
             "r2_sd": float(np.std(seed_r2, ddof=1)),
-            "sign_13": sign_bal,
-            "smooth_13": sm_bal,
-            "sel_13": sel_bal,
-            "t1_fid": fid_t1,
-            "t1_rmse_sd": float(t1["t1_sd"].mean()),
+            "s_t1": res_m["sc1"],
+            "s_t2": res_m["sc2"],
+            "s_t3": res_m["sc3"],
+            "sign_13": res_m["sign_bal"],
+            "smooth_13": res_m["sm_bal"],
+            "sel_13": res_m["sel_bal"],
+            "t1_fid": res_m["fid_t1"],
+            "t1_rmse_sd": float(fam_all[fam_all["family"].isin(T1_CLEAN)]["t1_sd"].mean()),
             "t4_sign": float(t4["sign"].mean()),
             "t4a_sign": t4a_sign,
             "t4a_smooth": t4a_smooth,
             "t4b_trap_sign": t4b_trap_sign,
             "t4_bp_sign": float(fam_all[fam_all["family"] == "cv_bp_trap"]["sign"].mean()),
             "t4_t1d_sign": float(fam_all[fam_all["family"] == "diabetes_t1d"]["sign"].mean()),
+            "variants": {vk: float(np.mean(vvals)) for vk, vvals in variant_seeds.items()},
+            "variants_sd": {vk: float(np.std(vvals, ddof=1)) for vk, vvals in variant_seeds.items()},
         }
-    return out
+
+    # Leave-one-family-out (LOFO) rank and score stability across the 10 clean identifiable families
+    lofo_scores: dict[str, list[float]] = {m: [] for m in UNC_MODELS}
+    lofo_ranks: dict[str, list[int]] = {m: [] for m in UNC_MODELS}
+    fam_by_model = {
+        m: df[df["model"] == m].groupby(["tier", "family"], as_index=False).mean(numeric_only=True)
+        for m in UNC_MODELS
+    }
+    for dfam in IDENT_CLEAN_FAMS:
+        row_sc = {
+            m: _calc_variant(fam_by_model[m], **sens_variants["primary_clean_eqtier"], drop_fam=dfam)["score"]
+            for m in UNC_MODELS
+        }
+        ranked_m = sorted(UNC_MODELS, key=lambda mm: row_sc[mm], reverse=True)
+        for r_idx, mm in enumerate(ranked_m, start=1):
+            lofo_scores[mm].append(float(row_sc[mm]))
+            lofo_ranks[mm].append(int(r_idx))
+
+    # Pillar deltas relative to CatBoost (Tuned)
+    cbt = out["catboost_tuned"]
+    pillar_deltas_vs_cbt = {}
+    for m in UNC_MODELS:
+        dm_out = out[m]
+        pillar_deltas_vs_cbt[m] = {
+            "d_ics": float(dm_out["ics"] - cbt["ics"]),
+            "d_r2": float(dm_out["r2_all"] - cbt["r2_all"]),
+            "d_s_t1": float(dm_out["s_t1"] - cbt["s_t1"]),
+            "d_s_t2": float(dm_out["s_t2"] - cbt["s_t2"]),
+            "d_s_t3": float(dm_out["s_t3"] - cbt["s_t3"]),
+            "d_sign": float(dm_out["sign_13"] - cbt["sign_13"]),
+            "d_smooth": float(dm_out["smooth_13"] - cbt["smooth_13"]),
+            "d_sel_unl": float(dm_out["sel_13"] - cbt["sel_13"]),
+            "d_t1_fid": float(dm_out["t1_fid"] - cbt["t1_fid"]),
+            "d_t4a_smooth": float(dm_out["t4a_smooth"] - cbt["t4a_smooth"]),
+        }
+
+    for m in UNC_MODELS:
+        out[m]["lofo_ics_min"] = float(min(lofo_scores[m]))
+        out[m]["lofo_ics_max"] = float(max(lofo_scores[m]))
+        out[m]["lofo_rank_min"] = int(min(lofo_ranks[m]))
+        out[m]["lofo_rank_max"] = int(max(lofo_ranks[m]))
+
+    ics_sens = {
+        "identifiable_clean_families": IDENT_CLEAN_FAMS,
+        "variant_definitions": {
+            "primary_clean_eqtier": "Primary Clean Equal-Tier ICS: (S_T1 + S_T2 + S_T3)/3 on 3 non-derived T1 laws + unlinked selectivity",
+            "joint_bmi_4law": "Joint-BMI 4-Law Equal-Tier: adds Du Bois BSA with recomputed joint BMI=W/H^2 into T1",
+            "no_fid_t1": "No-Fid_T1 Ablation: removes Tier 1 exact RMSE fidelity from S_T1",
+            "t2_t3_only": "Real-Data Only (T2-3): removes all deterministic Tier 1 formulas (50*(S_T2 + S_T3))",
+            "all_control_eqtier": "All-Control Equal-Tier: replaces unlinked selectivity with all-control selectivity",
+            "pillar_balanced_clean": "Equal-Pillar Clean: 25*(Sign + Smooth + UnlSel + Fid_T1) on clean families",
+        },
+        "models": {
+            m: {
+                "ics_primary": out[m]["ics"],
+                "ics_sd": out[m]["ics_sd"],
+                "variants": out[m]["variants"],
+                "variants_sd": out[m]["variants_sd"],
+                "lofo_ics_range": [out[m]["lofo_ics_min"], out[m]["lofo_ics_max"]] if m in UNC_MODELS else None,
+                "lofo_rank_range": [out[m]["lofo_rank_min"], out[m]["lofo_rank_max"]] if m in UNC_MODELS else None,
+            }
+            for m in MAIN_MODELS
+        },
+        "pillar_deltas_vs_catboost_tuned": pillar_deltas_vs_cbt,
+    }
+    return out, ics_sens
 
 
-def write_main_leaderboard_table(summary: dict[str, Any]) -> dict[str, dict[str, float]]:
-    ics_map = compute_ics_metrics(summary)
+def write_main_leaderboard_table(summary: dict[str, Any]) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
+    ics_map, ics_sens = compute_ics_metrics(summary)
     (TABLES_DIR / "ics_leaderboard.json").write_text(json.dumps(clean_json(ics_map), indent=2), encoding="utf-8")
+    (TABLES_DIR / "ics_sensitivity.json").write_text(json.dumps(clean_json(ics_sens), indent=2), encoding="utf-8")
 
     PARADIGM = {
-        "linear": "Linear",
-        "ridge": "Linear",
-        "rf": "Trees",
-        "ebm": "GAM",
-        "xgboost": "GBDT (default)",
-        "xgb_tuned": "GBDT (tuned)",
-        "xgb_mono": "Constrained GBDT",
-        "lightgbm": "GBDT (default)",
-        "catboost": "GBDT (default)",
-        "catboost_tuned": "GBDT (tuned)",
-        "tabm": "Deep Tabular",
-        "dowhy_gcm": "DAG SCM",
-        "econml_dml": "Linear DML",
-        "econml_spline": "Spline-Forest DML",
         "tabpfn3_local": "Tabular FM",
         "tabpfn4_api": "Tabular FM (API)",
+        "kumo_tabular_api": "Tabular FM (API)",
         "tabicl": "Tabular FM",
         "tabdpt": "Tabular FM",
         "ccpfn": "Causal FM",
+        "catboost_tuned": "GBDT (Group-CV)",
+        "xgb_tuned": "GBDT (Group-CV)",
+        "tabm": "Deep Tabular",
+        "econml_dml": "Linear DML",
+        "xgb_mono": "Constrained GBDT",
+        "dowhy_gcm": "Causal DAG",
     }
     ORACLE = ["xgb_mono", "dowhy_gcm"]
-    UNC = sorted([m for m in MAIN_MODELS if m not in ORACLE], key=lambda m: ics_map[m]["ics"], reverse=True)
-    PER_PROBE = {"econml_dml", "econml_spline", "ccpfn"}
+    UNC = list(PAPER_UNCONSTRAINED_10)
+    PER_PROBE = {"econml_dml", "ccpfn"}
+
+    CORE_GROUPS = [
+        ("Pretrained Tabular \& Causal Foundation Models (zero-shot)", sorted(list(FM_MODELS), key=lambda m: ics_map[m]["ics"], reverse=True)),
+        ("Fair Reference Controls (50-trial Group-CV)", ["catboost_tuned", "xgb_tuned", "tabm", "econml_dml"]),
+    ]
 
     best = {
         "ics": max(ics_map[m]["ics"] for m in UNC),
+        "real": max(ics_map[m]["variants"]["t2_t3_only"] for m in UNC),
         "r2_all": max(ics_map[m]["r2_all"] for m in UNC),
-        "sign_13": max(ics_map[m]["sign_13"] for m in UNC),
-        "smooth_13": max(ics_map[m]["smooth_13"] for m in UNC if m not in ("linear", "ridge", "econml_dml")),
-        "sel_13": max(ics_map[m]["sel_13"] for m in UNC),
+        "sign": max(ics_map[m]["sign_13"] for m in UNC),
+        "smooth": max(ics_map[m]["smooth_13"] for m in UNC if m != "econml_dml"),
+        "sel": max(ics_map[m]["sel_13"] for m in UNC),
         "t1_fid": max(ics_map[m]["t1_fid"] for m in UNC),
-        "t4a_smooth": max(ics_map[m]["t4a_smooth"] for m in UNC if m not in ("linear", "ridge", "econml_dml")),
-        "t4b_trap_sign": max(ics_map[m]["t4b_trap_sign"] for m in UNC),
+        "trap": max(ics_map[m]["t4b_trap_sign"] for m in UNC),
     }
 
-    def _fmt(val: float, bval: float, fmt: str = ".3f", allow: bool = True, tol: float = 5e-4) -> str:
+    def _fmt(val: float, bval: float, fmt: str = ".3f", allow: bool = True, tol: float = 1e-6) -> str:
         s = f"{val:{fmt}}"
         return f"\\textbf{{{s}}}" if (allow and abs(val - bval) < tol) else s
 
     lines = [
         r"\begin{table}[t]",
         r"\centering",
-        r"\caption{Headline leaderboard across 17 biomedical task families (35 tasks, 3 subject-grouped splits; mean $\pm$ cross-seed SD). Models are ranked by the \textbf{Identifiable Conformance Score (ICS, 0--100)}: $25 \cdot (\mathrm{Sign} + \mathrm{Smooth} + \mathrm{Select.} + \mathrm{T1\ Fid.})$, where Sign, sign-invariant Smoothness ($K \ge 3$), and Selectivity weight Tiers~1, 2, and~3 equally ($\frac{1}{3}$ each). Tier~4 is split into \textbf{T4a} closed-loop titration smoothness (VitalDB) and \textbf{T4b} unmeasured-indication sign traps (T1D CGM + BP meds).}",
+        r"\caption{Unified benchmark performance across 18 biomedical task families (36 tasks, 3 subject-disjoint splits) for 12 models: six foundation models, four Group-CV-tuned reference controls, and two structural bounds (per-task results appear in Supplementary Tables~\ref{tab:tasks}--\ref{tab:supp_all_tasks_conf}). \textbf{Physiological Conformance Score (PCS, 0--100)} aggregates causal sign agreement, shape smoothness, unlinked negative-control selectivity (Unl.\ Sel.), and exact-law fidelity across the 27 Identifiable Tasks; \textbf{Real-Data} restricts PCS to the 21 non-equation tasks. \textbf{Conf.\ Trap} reports the unweighted two-family mean sign agreement across the unmeasured-indication traps (Type~1 diabetes CGM and NHANES antihypertensive therapy).}",
         r"\label{tab:main_leaderboard}",
         r"\scriptsize",
-        r"\setlength{\tabcolsep}{2.7pt}",
-        r"\begin{tabular}{@{}llcc|cccc|cc@{}}",
+        r"\setlength{\tabcolsep}{4.2pt}",
+        r"\begin{tabular}{@{}llcccccccc@{}}",
         r"\toprule",
-        r" & & \multicolumn{2}{c|}{\textbf{Headline (mean $\pm$ SD)}} & \multicolumn{4}{c|}{\textbf{ICS Pillars (Tier-Balanced T1--3)}} & \multicolumn{2}{c}{\textbf{Tier 4 Care}} \\",
-        r"Model & Paradigm & \textbf{ICS} ($\uparrow$) & $R^2$ ($\uparrow$) & Sign & Smooth & Select. & T1 Fid. & T4a Smo. & T4b Trap \\",
-        r"\midrule",
+        r"Model & Paradigm & \textbf{PCS} ($\pm$SD) & Real-Data & $R^2$ ($\pm$SD) & Sign & Smooth & Unl.\ Sel. & Eq.\ Fid. & Conf.\ Trap \\",
     ]
-    for m in UNC:
-        d = ics_map[m]
-        lbl = MODEL_LABELS[m] + ("$^\\ddagger$" if m in PER_PROBE else "")
-        is_nl = m not in ("linear", "ridge", "econml_dml")
-        ics_cell = f"{_fmt(d['ics'], best['ics'], '.1f', tol=0.15)}$\\pm${d['ics_sd']:.1f}"
-        r2_cell = f"{_fmt(d['r2_all'], best['r2_all'])}$\\pm${d['r2_sd']:.3f}"
-        lines.append(
-            f"{lbl} & {PARADIGM[m]} & {ics_cell} & {r2_cell} & "
-            f"{_fmt(d['sign_13'], best['sign_13'])} & {_fmt(d['smooth_13'], best['smooth_13'], allow=is_nl)} & "
-            f"{_fmt(d['sel_13'], best['sel_13'])} & {_fmt(d['t1_fid'], best['t1_fid'])} & "
-            f"{_fmt(d['t4a_smooth'], best['t4a_smooth'], allow=is_nl)} & {_fmt(d['t4b_trap_sign'], best['t4b_trap_sign'])} \\\\"
-        )
+    for gtitle, gmodels in CORE_GROUPS:
+        lines.append(r"\midrule")
+        lines.append(f"\\multicolumn{{10}}{{@{{}}l}}{{\\textit{{{gtitle}}}}} \\\\")
+        for m in gmodels:
+            d = ics_map[m]
+            lbl = PAPER_LABELS[m] + ("$^\\ddagger$" if m in PER_PROBE else "")
+            is_nl = m != "econml_dml"
+            ics_cell = f"{_fmt(d['ics'], best['ics'], '.1f', tol=1e-4)}$\\,\\pm\\,${d['ics_sd']:.1f}"
+            real_cell = _fmt(d["variants"]["t2_t3_only"], best["real"], ".1f", tol=1e-4)
+            r2_cell = f"{_fmt(d['r2_all'], best['r2_all'])}$\\,\\pm\\,${d['r2_sd']:.3f}"
+            lines.append(
+                f"{lbl} & {PARADIGM[m]} & {ics_cell} & {real_cell} & {r2_cell} & "
+                f"{_fmt(d['sign_13'], best['sign'])} & {_fmt(d['smooth_13'], best['smooth'], allow=is_nl)} & "
+                f"{_fmt(d['sel_13'], best['sel'])} & {_fmt(d['t1_fid'], best['t1_fid'])} & "
+                f"{_fmt(d['t4b_trap_sign'], best['trap'])} \\\\"
+            )
     lines.append(r"\midrule")
-    lines.append(r"\multicolumn{10}{@{}l}{\textit{Oracle-structural reference bounds (ground-truth signs or causal DAG supplied at fit time)}} \\")
+    lines.append(r"\multicolumn{10}{@{}l}{\textit{Structural bounds (ground-truth signs or causal DAG supplied at fit time)}} \\")
     for m in ORACLE:
         d = ics_map[m]
-        lbl = MODEL_LABELS[m] + (" (signs)" if m == "xgb_mono" else " (DAG)")
+        lbl = PAPER_LABELS[m] + (" (signs)" if m == "xgb_mono" else " (DAG)")
         lines.append(
-            f"{lbl} & {PARADIGM[m]} & {d['ics']:.1f}$\\pm${d['ics_sd']:.1f} & {d['r2_all']:.3f}$\\pm${d['r2_sd']:.3f} & "
-            f"{d['sign_13']:.3f} & {d['smooth_13']:.3f} & {d['sel_13']:.3f} & {d['t1_fid']:.3f} & "
-            f"{d['t4a_smooth']:.3f} & {d['t4b_trap_sign']:.3f} \\\\"
+            f"{lbl} & {PARADIGM[m]} & {d['ics']:.1f}$\\,\\pm\\,${d['ics_sd']:.1f} & {d['variants']['t2_t3_only']:.1f} & "
+            f"{d['r2_all']:.3f}$\\,\\pm\\,${d['r2_sd']:.3f} & {d['sign_13']:.3f} & {d['smooth_13']:.3f} & "
+            f"{d['sel_13']:.3f} & {d['t1_fid']:.3f} & {d['t4b_trap_sign']:.3f} \\\\"
         )
     lines.extend([
         r"\botrule",
         r"\end{tabular}",
-        r"\footnotetext{$^\ddagger$Fitted per designated probe column $T$. Smoothness measures fraction of rows without internal zig-zag reversals ($K \ge 3$; linear/partially linear models are $1.000$ by construction, so bold marks best nonlinear learner). Under an alternative Equal-Tier ICS ($\frac{1}{3}\mathrm{T1} + \frac{1}{3}\mathrm{T2} + \frac{1}{3}\mathrm{T3}$), the exact same six models (\texttt{TabPFN-4} $94.0$, \texttt{TabM} $93.5$, \texttt{CCPFN} $93.4$, \texttt{TabDPT} $93.3$, \texttt{TabPFN-v3} $92.7$, \texttt{TabICLv2} $92.6$) occupy ranks 1--6 ahead of tuned GBDTs ($90.6$--$90.8$) and all other baselines.}",
+        r"\par\vspace{3pt}\noindent\parbox{\linewidth}{\scriptsize\raggedright $^\ddagger$Fitted per designated exposure column. LinearDML achieves $1.000$ smoothness by linear specification; bold marks the best unconstrained model per column. Conf.\ Trap reports the unweighted two-family mean across Type~1 diabetes CGM and antihypertensive therapy (shown rounded to two decimals in Fig.~\ref{fig:pareto_ics}C), whereas Fig.~\ref{fig:biology_anatomy}C--D disaggregates Type~1 diabetes CGM and antihypertensive therapy separately.}",
         r"\end{table}",
     ])
     (TABLES_DIR / "table_main_leaderboard.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return ics_map
+
+    # --- Supplementary Table: ICS Sensitivity, LOFO Rank Ranges, and Pillar Deltas vs CatBoost (Tuned) ---
+    pdelt = ics_sens["pillar_deltas_vs_catboost_tuned"]
+    lines_s = [
+        r"\begin{table}[t]",
+        r"\centering",
+        r"\caption{Identifiable Conformance Score (ICS) robustness across 6 formulation variants, leave-one-family-out (LOFO) rank ranges across the 11 clean identifiable families, and pillar deltas relative to \texttt{CatBoost (Tuned)}.}",
+        r"\label{tab:ics_sensitivity}",
+        r"\scriptsize",
+        r"\setlength{\tabcolsep}{2.4pt}",
+        r"\begin{tabular}{@{}lcccccc|c|cccc@{}}",
+        r"\toprule",
+        r" & \multicolumn{6}{c|}{\textbf{ICS Sensitivity Variants (0--100)}} & \textbf{LOFO} & \multicolumn{4}{c}{\textbf{$\Delta$ vs.\ CatBoost (Tuned)}} \\",
+        r"Model & Clean & +JointBSA & No-Fid & T2--3 Only & All-Ctrl & Eq-Pillar & Rank & $\Delta$Sign & $\Delta$Smo. & $\Delta$Sel & $\Delta$Fid$_3$ \\",
+        r"\midrule",
+    ]
+    for m in UNC:
+        v = ics_map[m]["variants"]
+        rmin, rmax = ics_map[m]["lofo_rank_min"], ics_map[m]["lofo_rank_max"]
+        rk_str = f"{rmin}" if rmin == rmax else f"{rmin}--{rmax}"
+        pd_m = pdelt[m]
+        lines_s.append(
+            f"{MODEL_LABELS[m]} & {v['primary_clean_eqtier']:.1f} & {v['joint_bmi_4law']:.1f} & "
+            f"{v['no_fid_t1']:.1f} & {v['t2_t3_only']:.1f} & {v['all_control_eqtier']:.1f} & "
+            f"{v['pillar_balanced_clean']:.1f} & {rk_str} & "
+            f"{pd_m['d_sign']:+.3f} & {pd_m['d_smooth']:+.3f} & {pd_m['d_sel_unl']:+.3f} & {pd_m['d_t1_fid']:+.3f} \\\\"
+        )
+    lines_s.append(r"\midrule")
+    for m in ORACLE:
+        v = ics_map[m]["variants"]
+        lbl = MODEL_LABELS[m] + (" (signs)" if m == "xgb_mono" else " (DAG)")
+        lines_s.append(
+            f"{lbl} & {v['primary_clean_eqtier']:.1f} & {v['joint_bmi_4law']:.1f} & "
+            f"{v['no_fid_t1']:.1f} & {v['t2_t3_only']:.1f} & {v['all_control_eqtier']:.1f} & "
+            f"{v['pillar_balanced_clean']:.1f} & -- & -- & -- & -- & -- \\\\"
+        )
+    lines_s.extend([r"\botrule", r"\end{tabular}", r"\end{table}"])
+    return ics_map, ics_sens
 
 
-def plot_fig_main2_pareto(summary: dict[str, Any], ics_map: dict[str, dict[str, float]]) -> None:
-    fig = plt.figure(figsize=(14.6, 6.4))
+def plot_fig_main1_overview() -> None:
+    """Visual-first 3-column graphical abstract: 4-Tier Causal DAGs + ICE Micro-Checks + Stress Tests."""
+    fig = plt.figure(figsize=(15.4, 6.4), facecolor="white")
+    ax = fig.add_axes([0.008, 0.02, 0.984, 0.95])
+    ax.set_xlim(0, 100)
+    ax.set_ylim(0, 56)
+    ax.axis("off")
+
+    def card(x, y, w, h, fc, ec, lw=1.15, r=0.9, zorder=2):
+        patch = mpatches.FancyBboxPatch(
+            (x, y), w, h,
+            boxstyle=f"round,pad=0.22,rounding_size={r}",
+            facecolor=fc, edgecolor=ec, linewidth=lw, zorder=zorder,
+        )
+        ax.add_patch(patch)
+        return patch
+
+    def pill(x, y, w, h, txt, fc, tc="white", fs=7.0, zorder=5, ec="none"):
+        card(x, y, w, h, fc=fc, ec=ec, lw=0.8 if ec != "none" else 0.0, r=0.75, zorder=zorder)
+        ax.text(x + w / 2, y + h / 2, txt, ha="center", va="center",
+                fontsize=fs, fontweight="bold", color=tc, zorder=zorder + 1)
+
+    def node(cx, cy, label, fc="#FFFFFF", ec="#0F172A", tc="#0F172A", r=1.15, fs=7.2, ls="-", lw=1.2, alpha=1.0):
+        c = mpatches.Circle((cx, cy), radius=r, facecolor=fc, edgecolor=ec, linestyle=ls, linewidth=lw, alpha=alpha, zorder=6)
+        ax.add_patch(c)
+        ax.text(cx, cy, label, ha="center", va="center", fontsize=fs, fontweight="bold", color=tc, alpha=alpha, zorder=7)
+
+    def darrow(p1, p2, col="#334155", ls="-", lw=1.15, rad=0.0, shrink=1.35, alpha=1.0):
+        arr = mpatches.FancyArrowPatch(
+            p1, p2,
+            connectionstyle=f"arc3,rad={rad}",
+            arrowstyle="-|>,head_length=3.6,head_width=2.2",
+            color=col, linestyle=ls, linewidth=lw,
+            shrinkA=shrink * 6.0, shrinkB=shrink * 6.0, alpha=alpha, zorder=5,
+        )
+        ax.add_patch(arr)
+
+    # Column Headers
+    ax.text(1.2, 53.6, "A. Four-Tier Causal Ladder (36 Tasks · 18 Families)",
+            fontsize=10.1, fontweight="bold", color="#0F172A", va="center")
+    ax.text(41.0, 53.6, "B. Patient-Level ICE Audit",
+            fontsize=10.1, fontweight="bold", color="#0F172A", va="center")
+    ax.text(76.5, 53.6, "C. Stress Tests & Output",
+            fontsize=10.1, fontweight="bold", color="#0F172A", va="center")
+    for x0, x1 in [(1.2, 38.6), (41.0, 74.0), (76.5, 98.8)]:
+        ax.plot([x0, x1], [51.9, 51.9], color="#CBD5E1", lw=1.0)
+
+    # --- COLUMN A: 4-Tier Causal Ladder with Drawn Mini-DAGs ---
+    grad_x = 1.25
+    tier_y = [39.6, 27.6, 15.6, 3.4]
+    tier_h = [10.0, 10.0, 10.0, 10.2]
+    grad_colors = ["#059669", "#0284C7", "#D97706", "#DC2626"]
+    for cy, ch, col in zip(tier_y, tier_h, grad_colors):
+        card(grad_x, cy, 1.1, ch, fc=col, ec="none", lw=0, r=0.4, zorder=3)
+    ax.text(grad_x + 0.55, 50.4, "Exact", ha="center", va="bottom", fontsize=6.5, fontweight="bold", color="#059669")
+    ax.text(grad_x + 0.55, 2.5, "Confounded", ha="center", va="top", fontsize=6.4, fontweight="bold", color="#DC2626")
+
+    tiers_meta = [
+        (39.6, 10.0, "#ECFDF5", "#10B981", "#065F46", "Tier 1 · Exact Laws",
+         "4 tasks · eGFR, FIB-4, ALBI, BSA", "Clean ICS", "#059669", "t1"),
+        (27.6, 10.0, "#EFF6FF", "#3B82F6", "#1E40AF", "Tier 2 · RCT & Genetic",
+         "13 tasks · QTc ITT, Exercise, eQTL", "Clean ICS", "#0284C7", "t2"),
+        (15.6, 10.0, "#FFFBEB", "#F59E0B", "#92400E", "Tier 3 · Observational",
+         "12 tasks · CGM, DepMap, GDSC2", "Clean ICS", "#D97706", "t3"),
+        (3.4, 10.2, "#FEF2F2", "#EF4444", "#991B1B", "Tier 4 · Closed-Loop",
+         "7 tasks · VitalDB (4a), T1D & BP (4b)", "Guardrail", "#DC2626", "t4"),
+    ]
+    for y0, h0, fc, ec, tc, title, sub, badge, bc, kind in tiers_meta:
+        card(3.5, y0, 35.1, h0, fc=fc, ec=ec, lw=1.2, r=0.95)
+        # Left mini-DAG box inside card (x = 4.3 .. 16.5)
+        dag_fc = "#FFFFFF"
+        card(4.2, y0 + 0.8, 12.6, h0 - 1.6, fc=dag_fc, ec=ec, lw=0.75, r=0.7, zorder=3)
+        ym = y0 + h0 / 2.0
+        if kind == "t1":
+            node(6.2, ym + 0.7, "X", fc="#ECFDF5", ec="#059669", tc="#065F46", r=1.15)
+            node(10.5, ym + 0.7, "f", fc="#059669", ec="#059669", tc="white", r=1.05, fs=7.5)
+            node(14.8, ym + 0.7, "Y", fc="#ECFDF5", ec="#059669", tc="#065F46", r=1.15)
+            darrow((6.2, ym + 0.7), (10.5, ym + 0.7), col="#059669")
+            darrow((10.5, ym + 0.7), (14.8, ym + 0.7), col="#059669")
+            ax.text(10.5, y0 + 1.55, "$W,H \\rightarrow$ BMI", ha="center", va="center", fontsize=6.1, color="#047857", fontweight="bold", zorder=6)
+        elif kind == "t2":
+            node(6.6, ym - 0.8, "A", fc="#EFF6FF", ec="#0284C7", tc="#1E40AF", r=1.15)
+            node(14.4, ym - 0.8, "Y", fc="#EFF6FF", ec="#0284C7", tc="#1E40AF", r=1.15)
+            node(10.5, ym + 2.2, "U", fc="#F1F5F9", ec="#94A3B8", tc="#64748B", r=0.95, ls="--", alpha=0.75)
+            darrow((6.6, ym - 0.8), (14.4, ym - 0.8), col="#0284C7", lw=1.35)
+            ax.plot([9.6, 11.4], [ym + 1.5, ym + 2.9], color="#DC2626", lw=1.3, zorder=8)
+        elif kind == "t3":
+            node(6.2, ym - 1.5, "X", fc="#FFFBEB", ec="#D97706", tc="#92400E", r=1.1)
+            node(10.5, ym - 1.5, "M", fc="#FEF3C7", ec="#D97706", tc="#92400E", r=1.0)
+            node(14.8, ym - 1.5, "Y", fc="#FFFBEB", ec="#D97706", tc="#92400E", r=1.1)
+            node(10.5, ym + 2.0, "C", fc="#FFFFFF", ec="#64748B", tc="#334155", r=1.0)
+            darrow((6.2, ym - 1.5), (10.5, ym - 1.5), col="#D97706")
+            darrow((10.5, ym - 1.5), (14.8, ym - 1.5), col="#D97706")
+            darrow((10.5, ym + 2.0), (6.2, ym - 1.5), col="#64748B", lw=0.95)
+            darrow((10.5, ym + 2.0), (14.8, ym - 1.5), col="#64748B", lw=0.95)
+        elif kind == "t4":
+            node(6.5, ym - 1.5, "A", fc="#FEF2F2", ec="#DC2626", tc="#991B1B", r=1.1)
+            node(14.5, ym - 1.5, "Y", fc="#FEF2F2", ec="#DC2626", tc="#991B1B", r=1.1)
+            node(10.5, ym + 2.1, "U", fc="#FEE2E2", ec="#DC2626", tc="#991B1B", r=1.05, ls="--")
+            darrow((10.5, ym + 2.1), (6.5, ym - 1.5), col="#DC2626", ls="--", lw=1.1)
+            darrow((10.5, ym + 2.1), (14.5, ym - 1.5), col="#DC2626", ls="--", lw=1.1)
+            darrow((6.5, ym - 1.5), (14.5, ym - 1.5), col="#334155", rad=0.18)
+            darrow((14.5, ym - 1.5), (6.5, ym - 1.5), col="#DC2626", rad=0.18, ls=":")
+
+        # Right labels inside Tier card
+        ax.text(17.9, y0 + h0 - 2.2, title, fontsize=8.8, fontweight="bold", color=tc, va="center", zorder=4)
+        ax.text(17.9, y0 + h0 / 2.0 - 0.5, sub, fontsize=7.0, color="#334155", va="center", zorder=4)
+        pill(17.9, y0 + 1.15, 7.6, 2.05, badge, fc=bc, fs=6.6)
+
+    for ya in [39.1, 27.1, 15.1]:
+        ax.annotate("", xy=(21.0, ya - 0.9), xytext=(21.0, ya + 0.25),
+                    arrowprops=dict(arrowstyle="->", color="#64748B", lw=1.25))
+
+    # --- COLUMN B: Patient-Level ICE Audit (Pipeline Ribbon + 2x2 Micro-Charts) ---
+    # Top 3-step compact ribbon
+    rib_y, rib_h = 44.6, 5.0
+    pill(41.0, rib_y, 10.2, rib_h, "22 Models\n(Group-CV)", fc="#F8FAFC", tc="#0F172A", fs=6.8, ec="#475569")
+    pill(52.8, rib_y, 9.8, rib_h, "K=9 Quantile\nSweep", fc="#F8FAFC", tc="#0F172A", fs=6.8, ec="#475569")
+    pill(64.2, rib_y, 9.8, rib_h, "150 Patient\nICE Curves", fc="#EFF6FF", tc="#1E40AF", fs=6.8, ec="#3B82F6")
+    ax.annotate("", xy=(52.7, rib_y + rib_h / 2), xytext=(51.3, rib_y + rib_h / 2),
+                arrowprops=dict(arrowstyle="->", color="#475569", lw=1.3))
+    ax.annotate("", xy=(64.1, rib_y + rib_h / 2), xytext=(62.7, rib_y + rib_h / 2),
+                arrowprops=dict(arrowstyle="->", color="#475569", lw=1.3))
+
+    # 2x2 Minimalist Micro-Charts (y = 12.8 .. 42.6)
+    checks = [
+        (41.0, 28.4, "1. Sign", "#0072B2", "sign"),
+        (58.0, 28.4, "2. Smoothness", "#D55E00", "smooth"),
+        (41.0, 12.6, "3. Selectivity", "#7C3AED", "sel"),
+        (58.0, 12.6, "4. Fidelity & Joint Fix", "#059669", "fid"),
+    ]
+    cw, ch = 15.8, 14.2
+    for cx, cy, ctitle, ccol, ckind in checks:
+        card(cx, cy, cw, ch, fc="#FFFFFF", ec="#CBD5E1", lw=1.05, r=0.85)
+        ax.text(cx + 0.9, cy + ch - 1.65, ctitle, fontsize=8.0, fontweight="bold", color=ccol, va="center")
+        px0, px1 = cx + 1.2, cx + cw - 1.2
+        py0, py1 = cy + 1.4, cy + ch - 3.3
+        ax.plot([px0, px1], [py0, py0], color="#94A3B8", lw=0.8)
+        ax.plot([px0, px0], [py0, py1], color="#94A3B8", lw=0.8)
+        xs = np.linspace(px0 + 0.3, px1 - 0.3, 9)
+
+        if ckind == "sign":
+            yg = py0 + (py1 - py0) * np.linspace(0.14, 0.80, 9)
+            yb = py0 + (py1 - py0) * np.linspace(0.78, 0.14, 9)
+            ax.plot(xs, yg, color="#059669", lw=2.0)
+            ax.plot(xs, yb, color="#DC2626", lw=1.7, ls="--")
+            ax.text(px1 - 0.1, yg[-1] + 0.45, "Pass (+)", fontsize=6.4, color="#059669", ha="right", va="bottom", fontweight="bold")
+            ax.text(px1 - 0.1, yb[-1] + 1.05, "Trap (4b)", fontsize=6.2, color="#DC2626", ha="right", va="bottom")
+        elif ckind == "smooth":
+            base = np.linspace(0.14, 0.84, 9)
+            j1 = np.clip(base + np.array([0, 0.22, -0.18, 0.21, -0.22, 0.18, -0.16, 0.14, 0]), 0.06, 0.94)
+            j2 = np.clip(base - np.array([0, 0.22, -0.18, 0.21, -0.22, 0.18, -0.16, 0.14, 0]), 0.06, 0.94)
+            ax.plot(xs, py0 + (py1 - py0) * j1, color="#D55E00", lw=1.2, alpha=0.85)
+            ax.plot(xs, py0 + (py1 - py0) * j2, color="#D55E00", lw=1.2, alpha=0.55)
+            ax.plot(xs, py0 + (py1 - py0) * base, color="#0284C7", lw=2.1)
+            ax.text(px0 + 0.3, py1 - 0.15, "Clean PDP", fontsize=6.2, color="#0284C7", va="top", fontweight="bold")
+            ax.text(px1 - 0.1, py0 + 0.3, "ICE zig-zag", fontsize=6.2, color="#D55E00", ha="right", va="bottom", fontweight="bold")
+        elif ckind == "sel":
+            yc = py0 + (py1 - py0) * (0.12 + 0.72 * (np.linspace(0, 1, 9) ** 0.85))
+            yn = py0 + (py1 - py0) * (0.12 + 0.04 * np.sin(np.linspace(0, 6, 9)))
+            yl = py0 + (py1 - py0) * (0.12 + 0.36 * np.linspace(0, 1, 9))
+            ax.plot(xs, yc, color="#7C3AED", lw=2.0)
+            ax.plot(xs, yn, color="#64748B", lw=1.5, ls=":")
+            ax.plot(xs, yl, color="#EA580C", lw=1.4, ls="--")
+            ax.text(px1 - 0.1, yc[-1] + 0.25, "Causal", fontsize=6.3, color="#7C3AED", ha="right", va="bottom", fontweight="bold")
+            ax.text(px1 - 0.1, yl[-1] + 0.25, "Linked", fontsize=6.0, color="#EA580C", ha="right", va="bottom")
+            ax.text(px1 - 0.1, yn[-1] + 0.25, "Null $\\approx 0$", fontsize=6.0, color="#475569", ha="right", va="bottom")
+        elif ckind == "fid":
+            yt = py0 + (py1 - py0) * (0.86 - 0.74 * (1 - np.exp(-3.2 * np.linspace(0, 1, 9))))
+            y_bad = py0 + (py1 - py0) * (0.82 - 0.30 * np.linspace(0, 1, 9))
+            ax.plot(xs, yt, color="#0F172A", lw=1.9, ls="--")
+            ax.plot(xs, yt + 0.14, color="#059669", lw=1.7, alpha=0.85)
+            ax.plot(xs, y_bad, color="#DC2626", lw=1.5, ls=":")
+            ax.text(px1 - 0.1, y_bad[-1] + 0.90, "Clamped", fontsize=6.2, color="#DC2626", ha="right", va="bottom")
+            ax.text(px1 - 0.1, yt[-1] + 0.85, "Joint BMI", fontsize=6.2, color="#059669", ha="right", va="bottom", fontweight="bold")
+
+    # --- COLUMN C: Stress Tests & Summary ---
+    # Card C1: Mediation Attenuation
+    card(76.5, 38.4, 22.3, 11.2, fc="#F8FAFC", ec="#CBD5E1", lw=1.05, r=0.85)
+    ax.text(77.5, 47.9, "Mediation (CN$\\rightarrow$mRNA$\\rightarrow$Prot)", fontsize=7.6, fontweight="bold", color="#0F172A", va="center")
+    # Tiny paired horizontal bars: Tuned GBDT vs FM
+    ax.text(77.5, 44.6, "GBDT-T", fontsize=6.5, color="#334155", va="center")
+    ax.barh([44.9], [7.8], left=83.2, height=0.95, color="#0284C7", zorder=5)
+    ax.barh([43.9], [1.1], left=83.2, height=0.95, color="#D97706", zorder=5)
+    ax.text(91.5, 44.4, "-87%", fontsize=6.5, fontweight="bold", color="#059669", va="center")
+    ax.text(77.5, 40.9, "FM", fontsize=6.5, color="#334155", va="center")
+    ax.barh([41.3], [6.5], left=83.2, height=0.95, color="#0284C7", zorder=5)
+    ax.barh([40.3], [3.6], left=83.2, height=0.95, color="#D97706", zorder=5)
+    ax.text(90.3, 40.8, "-36%", fontsize=6.5, fontweight="bold", color="#D97706", va="center")
+
+    # Card C2: OOD Spurious-Shift R2
+    card(76.5, 25.5, 22.3, 11.2, fc="#F8FAFC", ec="#CBD5E1", lw=1.05, r=0.85)
+    ax.text(77.5, 35.0, "OOD Shift (EUR$\\rightarrow$YRI $R^2$)", fontsize=7.6, fontweight="bold", color="#0F172A", va="center")
+    ax.plot([87.5, 87.5], [26.6, 33.4], color="#64748B", lw=0.8)
+    ax.text(77.5, 32.1, "GBDT-T", fontsize=6.4, color="#334155", va="center")
+    ax.barh([32.1], [6.5], left=87.5, height=1.2, color="#059669", zorder=5)
+    ax.text(94.4, 32.1, "+0.34", fontsize=6.3, fontweight="bold", color="#059669", va="center")
+    ax.text(77.5, 29.8, "FMs", fontsize=6.4, color="#334155", va="center")
+    ax.barh([29.8], [3.9], left=87.5, height=1.2, color="#0284C7", zorder=5)
+    ax.text(91.8, 29.8, "+0.20", fontsize=6.3, fontweight="bold", color="#0284C7", va="center")
+    ax.text(77.5, 27.5, "Ridge", fontsize=6.4, color="#334155", va="center")
+    ax.barh([27.5], [-4.4], left=87.5, height=1.2, color="#DC2626", zorder=5)
+    ax.text(82.7, 27.5, "-2.77*", fontsize=6.3, fontweight="bold", color="#DC2626", ha="right", va="center")
+
+    # Card C3: 10k-Row Scaling Sparkline
+    card(76.5, 12.6, 22.3, 11.2, fc="#F8FAFC", ec="#CBD5E1", lw=1.05, r=0.85)
+    ax.text(77.5, 22.1, "Scaling (500 $\\rightarrow$ 10k rows)", fontsize=7.6, fontweight="bold", color="#0F172A", va="center")
+    sx = np.array([79.0, 87.0, 95.0])
+    s_gbdt = np.array([15.8, 17.6, 19.2])
+    s_fm = np.array([17.0, 17.4, 13.9])
+    ax.plot([78.2, 96.5], [13.6, 13.6], color="#94A3B8", lw=0.8)
+    ax.plot(sx, s_gbdt, color="#EA580C", marker="o", ms=3.8, lw=1.9, zorder=5)
+    ax.plot(sx, s_fm, color="#7C3AED", marker="X", ms=4.2, lw=1.7, ls="--", zorder=5)
+    ax.text(95.4, 19.3, "GBDT 0.48", fontsize=6.2, fontweight="bold", color="#EA580C", ha="right", va="bottom")
+    ax.text(93.8, 16.0, "DPT/ICL $\\downarrow$", fontsize=6.2, fontweight="bold", color="#7C3AED", ha="right", va="bottom")
+
+    # Bottom Summary Bar spanning Columns B + C
+    card(41.0, 3.4, 57.8, 6.8, fc="#0F172A", ec="#0F172A", lw=1.0, r=0.95)
+    ax.text(42.6, 7.9, "Outputs:  Clean Equal-Tier ICS (T1–T3)   ·   Real-Data T2–3   ·   Held-Out $R^2$   ·   T4 Guardrail",
+            fontsize=8.1, fontweight="bold", color="#F8FAFC", va="center")
+    ax.text(42.6, 5.1, "Separates fixable modeling flaws (Tiers 1–3, 4a) from unidentifiable confounding traps (Tier 4b)",
+            fontsize=7.2, color="#CBD5E1", va="center")
+
+    save_fig(fig, "fig_main1_overview")
+
+
+def plot_fig_main2_pareto(summary: dict[str, Any], ics_map: dict[str, Any]) -> None:
+    fig = plt.figure(figsize=(14.6, 6.2))
     gs = gridspec.GridSpec(1, 2, figure=fig, width_ratios=[1.12, 1.0], wspace=0.28)
 
-    # --- Panel A: Accuracy (R2) vs Identifiable Conformance Score (ICS 0-100) ---
+    # --- Panel A: Accuracy (R2) vs Unified Physiological Conformance Score (12 Models) ---
     ax1 = fig.add_subplot(gs[0, 0])
     ORACLE = {"xgb_mono", "dowhy_gcm"}
-    TUNED_GBDT = {"xgb_tuned", "catboost_tuned"}
-    ax1.axhspan(91.0, 96.2, color="#0072B2", alpha=0.06, zorder=0)
-    ax1.text(0.402, 95.5, "Foundation Model & Deep Tabular Zone (ICS > 91)", fontsize=7.8, color="#005B8E", fontweight="bold")
+    CTRLS = {"catboost_tuned", "xgb_tuned", "tabm", "econml_dml"}
+
+    ax1.axhspan(92.5, 97.8, color="#1d4ed8", alpha=0.06, zorder=0)
+    ax1.text(0.415, 97.95, "High-Conformance Zone (PCS $\\geq 92.5$)",
+             fontsize=7.7, color="#1e40af", fontweight="bold")
 
     offsets = {
-        "tabpfn4_api": (-6, 8),
-        "ccpfn": (7, 2),
-        "tabdpt": (-8, 8),
-        "tabicl": (7, -7),
-        "tabpfn3_local": (-8, -9),
-        "tabm": (-8, 7),
-        "catboost_tuned": (7, -4),
-        "xgb_tuned": (7, -6),
-        "xgb_mono": (7, 4),
-        "dowhy_gcm": (-9, 6),
-        "lightgbm": (-9, 6),
-        "ebm": (7, -3),
-        "catboost": (7, -5),
-        "rf": (-9, -9),
-        "econml_dml": (7, 3),
-        "econml_spline": (7, -5),
-        "xgboost": (7, 3),
-        "ridge": (7, -5),
-        "linear": (-8, 6),
+        "tabpfn4_api": (8, 5),
+        "kumo_tabular_api": (8, -6),
+        "ccpfn": (-12, -8),
+        "tabdpt": (-12, 8),
+        "tabicl": (-10, -4),
+        "tabpfn3_local": (-10, -16),
+        "tabm": (8, -4),
+        "catboost_tuned": (12, 12),
+        "xgb_tuned": (12, -10),
+        "xgb_mono": (9, 4),
+        "dowhy_gcm": (-10, 7),
+        "econml_dml": (8, 4),
     }
 
-    # Draw arrows from default -> tuned GBDTs!
-    for raw_m, tun_m in [("xgboost", "xgb_tuned"), ("catboost", "catboost_tuned")]:
-        ax1.annotate(
-            "", xy=(ics_map[tun_m]["r2_all"], ics_map[tun_m]["ics"]),
-            xytext=(ics_map[raw_m]["r2_all"], ics_map[raw_m]["ics"]),
-            arrowprops=dict(arrowstyle="->", color="#64748B", lw=1.1, ls=":"), zorder=2,
-        )
-
-    for m in MAIN_MODELS:
+    for m in PAPER_MODELS_12:
         d = ics_map[m]
         is_fm = m in FM_MODELS
         is_or = m in ORACLE
-        is_tu = m in TUNED_GBDT
-        ms = 135 if is_fm else (105 if (is_or or is_tu) else 78)
-        ec = "#111111" if (is_fm or is_or or is_tu) else "white"
+        ms = 135 if is_fm else (112 if is_or else 95)
+        ec = "#111111" if (is_fm or is_or) else "#334155"
         lw = 1.2 if is_fm else 0.9
         ax1.scatter(d["r2_all"], d["ics"], s=ms, color=MODEL_COLORS[m], marker=MODEL_MARKERS[m],
-                    edgecolor=ec, lw=lw, zorder=5 if is_fm else 4)
+                    edgecolor=ec, lw=lw, zorder=6 if is_fm else 5)
         dx, dy = offsets.get(m, (6, 4))
         ha = "right" if dx < 0 else "left"
-        lbl = MODEL_SHORT[m] + ("*" if is_or else "")
+        lbl = PAPER_LABELS[m] + ("*" if is_or else "")
+        use_arrow = abs(dx) >= 10 or abs(dy) >= 10
         ax1.annotate(
             lbl, (d["r2_all"], d["ics"]), xytext=(dx, dy), textcoords="offset points",
-            fontsize=7.7, fontweight="bold" if (is_fm or is_tu) else "normal",
-            color="#0F172A" if is_fm else "#333333", ha=ha, va="center", zorder=6,
+            fontsize=7.8, fontweight="bold" if is_fm else "normal",
+            color="#0F172A" if is_fm else "#334155", ha=ha, va="center", zorder=7,
+            arrowprops=dict(arrowstyle="-", color="#94A3B8", lw=0.65) if use_arrow else None,
         )
 
-    ax1.set_xlim(0.39, 0.59)
-    ax1.set_ylim(75.5, 96.5)
-    ax1.set_xlabel("Held-out Predictive Accuracy (17-Family Mean $R^2$, $\\uparrow$)", fontsize=9.2)
-    ax1.set_ylabel("Identifiable Conformance Score (ICS, 0–100, $\\uparrow$)", fontsize=9.2)
-    ax1.set_title("A. Accuracy vs. Identifiable Conformance (with Tuned GBDTs)", fontsize=10.2, pad=8)
+    ax1.set_xlim(0.405, 0.615)
+    ax1.set_ylim(87.0, 98.5)
+    ax1.set_xlabel("Held-out Predictive Accuracy (18-Family Mean $R^2$, $\\uparrow$)", fontsize=9.2)
+    ax1.set_ylabel("Physiological Conformance Score (0–100, $\\uparrow$)", fontsize=9.2)
+    ax1.set_title("A. Accuracy vs. Conformance Across 12 Models", fontsize=10.1, pad=8)
     ax1.grid(True, alpha=0.22, lw=0.6)
-    ax1.text(0.02, 0.03, "*Oracle bounds; dotted arrows show Default $\\rightarrow$ Tuned GBDT gain",
-             transform=ax1.transAxes, fontsize=7.2, color="#555555")
+    ax1.text(0.02, 0.03, "*Structural bounds supplied with ground-truth causal signs or DAG",
+             transform=ax1.transAxes, fontsize=7.0, color="#475569")
 
-    # --- Panel B: Ranked ICS Bars (with ±SD error bars) + Separate Tier 4b Trap Sign ---
-    gs_b = gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=gs[0, 1], width_ratios=[1.68, 1.0], wspace=0.08)
+    # --- Panels B & C: Real-Data PCS vs Confounded Trap Sign (12 Models) ---
+    gs_b = gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=gs[0, 1], width_ratios=[1.65, 1.0], wspace=0.08)
     ax2 = fig.add_subplot(gs_b[0, 0])
     ax3 = fig.add_subplot(gs_b[0, 1], sharey=ax2)
 
-    order = sorted([m for m in MAIN_MODELS if m not in ORACLE], key=lambda m: ics_map[m]["ics"], reverse=True) + ["xgb_mono", "dowhy_gcm"]
-    y = np.arange(len(order))
-    ics_vals = [ics_map[m]["ics"] for m in order]
-    ics_sds = [ics_map[m]["ics_sd"] for m in order]
-    t4b_vals = [ics_map[m]["t4b_trap_sign"] for m in order]
+    g_fm = sorted(list(FM_MODELS), key=lambda m: ics_map[m]["variants"]["t2_t3_only"], reverse=True)
+    g_ct = ["catboost_tuned", "xgb_tuned", "tabm", "econml_dml"]
+    g_or = ["xgb_mono", "dowhy_gcm"]
+    order = g_fm + g_ct + g_or
 
-    bar_cols = [MODEL_COLORS[m] if m in FM_MODELS else ("#94A3B8" if m in ORACLE else ("#FB923C" if m in TUNED_GBDT else "#CBD5E1")) for m in order]
-    ax2.barh(y, ics_vals, xerr=ics_sds, height=0.68, color=bar_cols, edgecolor="#334155", lw=0.55,
-             error_kw=dict(ecolor="#1E293B", elinewidth=0.9, capsize=1.8))
-    ax2.axhline(len(order) - 2.5, color="#475569", lw=0.9, ls="--")
-    for i, (m, v, sdv) in enumerate(zip(order, ics_vals, ics_sds)):
-        ax2.text(v + sdv + 0.4, i, f"{v:.1f}", va="center", ha="left", fontsize=7.2,
+    y_coords, dividers = [], []
+    cur = 0.0
+    for g_idx, grp in enumerate([g_fm, g_ct, g_or]):
+        for _ in grp:
+            y_coords.append(cur)
+            cur += 1.0
+        if g_idx < 2:
+            dividers.append(cur - 0.22)
+            cur += 0.55
+    y = np.array(y_coords)
+
+    real_vals = [ics_map[m]["variants"]["t2_t3_only"] for m in order]
+    real_sds = [ics_map[m]["variants_sd"]["t2_t3_only"] for m in order]
+    trap_vals = [ics_map[m]["t4b_trap_sign"] for m in order]
+
+    bar_cols = [MODEL_COLORS[m] if m in FM_MODELS else ("#94A3B8" if m in ORACLE else "#CBD5E1") for m in order]
+    ax2.barh(y, real_vals, xerr=real_sds, height=0.68, color=bar_cols, edgecolor="#334155", lw=0.6,
+             error_kw=dict(ecolor="#1E293B", elinewidth=0.9, capsize=1.9))
+    for dy in dividers:
+        ax2.axhline(dy, color="#94A3B8", lw=0.85, ls="--")
+        ax3.axhline(dy, color="#94A3B8", lw=0.85, ls="--")
+    for yi, m, v, sdv in zip(y, order, real_vals, real_sds):
+        ax2.text(v + sdv + 0.45, yi, f"{v:.1f}", va="center", ha="left", fontsize=7.5,
                  fontweight="bold" if m in FM_MODELS else "normal", color="#0F172A")
-    ax2.set_xlim(72, 100.5)
+    ax2.set_xlim(78, 103.5)
+    ax2.set_ylim(-0.7, cur - 0.3)
     ax2.set_yticks(y)
-    ax2.set_yticklabels([MODEL_LABELS[m] + ("*" if m in ORACLE else "") for m in order], fontsize=7.8)
+    ax2.set_yticklabels([PAPER_LABELS[m] + ("*" if m in ORACLE else "") for m in order], fontsize=8.0)
     ax2.invert_yaxis()
-    ax2.set_xlabel("ICS (0–100, mean $\\pm$ SD)", fontsize=8.6)
-    ax2.set_title("B. Unified ICS Score", fontsize=10.0, pad=8)
+    ax2.set_xlabel("Real-Data PCS (21 Non-Equation Tasks)", fontsize=8.6)
+    ax2.set_title("B. Real-Data Conformance", fontsize=10.0, pad=8)
     ax2.grid(axis="x", alpha=0.22, lw=0.6)
 
-    # Right strip: Tier 4b True Sign-Inversion Traps (T1D + BP Meds: 0.11-0.30 collapse!)
-    ax3.axvspan(0.0, 0.35, color="#DC2626", alpha=0.07, zorder=0)
-    t4_cols = ["#059669" if v > 0.45 else "#DC2626" for v in t4b_vals]
-    ax3.barh(y, t4b_vals, height=0.62, color=t4_cols, alpha=0.82, edgecolor="#334155", lw=0.5)
-    ax3.axhline(len(order) - 2.5, color="#475569", lw=0.9, ls="--")
-    for i, v in enumerate(t4b_vals):
-        ax3.text(v + 0.02, i, f"{v:.2f}", va="center", ha="left", fontsize=7.2, color="#1E293B")
-    ax3.set_xlim(0.0, 0.72)
-    ax3.set_xlabel("T4b Trap Sign (T1D+BP)", fontsize=8.4)
-    ax3.set_title("C. Trap Inversion", fontsize=10.0, pad=8)
+    ax3.axvspan(0.0, 0.35, color="#DC2626", alpha=0.075, zorder=0)
+    t4_cols = ["#059669" if v > 0.45 else "#DC2626" for v in trap_vals]
+    ax3.barh(y, trap_vals, height=0.64, color=t4_cols, alpha=0.84, edgecolor="#334155", lw=0.55)
+    for yi, v in zip(y, trap_vals):
+        ax3.text(v + 0.02, yi, f"{v:.2f}", va="center", ha="left", fontsize=7.4, color="#1E293B")
+    ax3.set_xlim(0.0, 0.55)
+    ax3.set_xlabel("Confounded-Trap Sign (T1D + BP)", fontsize=8.3)
+    ax3.set_title("C. Unmeasured Confounding", fontsize=10.0, pad=8)
     ax3.grid(axis="x", alpha=0.22, lw=0.6)
     plt.setp(ax3.get_yticklabels(), visible=False)
 
     save_fig(fig, "fig_main2_pareto_and_ics")
 
 
-def plot_fig_main3_failures(summary: dict[str, Any]) -> None:
-    fig = plt.figure(figsize=(15.2, 5.4))
-    gs = gridspec.GridSpec(1, 3, figure=fig, width_ratios=[1.05, 1.08, 1.0], wspace=0.30)
+def plot_fig_main3_biology_vs_failures(summary: dict[str, Any]) -> None:
+    """2x2 biological ground-truth vs model overfitting & confounding figure (seed 0 ICE)."""
+    from matplotlib.lines import Line2D
+    from matplotlib.patches import Patch
 
-    # --- Panel A: PDP Masking Gap (including Tuned GBDTs) ---
+    rng = np.random.default_rng(17)
+    fig = plt.figure(figsize=(14.4, 9.2), facecolor="white")
+    outer = gridspec.GridSpec(
+        2, 2, figure=fig, wspace=0.26, hspace=0.46,
+        top=0.855, bottom=0.065, left=0.06, right=0.98,
+    )
+
+    plot_models = [
+        ("tabpfn4_api", "TabPFN-4", "#1D4ED8", "-", 2.3, 5),
+        ("tabpfn3_local", "TabPFN-v3", "#DC2626", "-", 2.1, 4),
+        ("catboost_tuned", "CatBoost", "#D97706", "-", 2.0, 4),
+        ("xgb_mono", "XGB-Mono*", "#111111", "--", 2.0, 6),
+    ]
+
+    # Shared figure-top legend + row section banners
+    handles = [
+        Patch(facecolor="#059669", alpha=0.18, edgecolor="#059669", lw=0.8, label="Biological ground truth"),
+    ] + [
+        Line2D([0], [0], color=col, ls=ls, lw=lw, label=lbl)
+        for _, lbl, col, ls, lw, _ in plot_models
+    ]
+    fig.legend(
+        handles=handles, loc="upper center", bbox_to_anchor=(0.52, 0.985),
+        ncol=5, fontsize=8.6, frameon=True, facecolor="#F8FAFC", edgecolor="#CBD5E1",
+        handlelength=2.2, columnspacing=1.5,
+    )
+    fig.text(
+        0.52, 0.922,
+        "IDENTIFIABLE TASKS: Models Overfit Despite Anchored Biology",
+        ha="center", va="center", fontsize=9.8, fontweight="bold", color="#1E3A8A",
+    )
+    fig.text(
+        0.52, 0.458,
+        "CONFOUNDED CLINICAL TRAPS: Unmeasured Confounding Inverts or Scrambles Biology",
+        ha="center", va="center", fontsize=9.8, fontweight="bold", color="#991B1B",
+    )
+
+    def _plot_ice_panel(ax: plt.Axes, task: str, key: str, x_vals: np.ndarray,
+                        sub_idx: np.ndarray, marker: str | None = None) -> None:
+        for mname, _, col, ls, lw, zord in plot_models:
+            with np.load(ICE_DIR / "seed0" / f"{task}__{mname}.npz") as z:
+                ice = z[key]
+            for idx in sub_idx:
+                ax.plot(x_vals, ice[idx], color=col, alpha=0.12, lw=0.65, zorder=2)
+            pdp = ice.mean(axis=0)
+            if marker:
+                ax.plot(x_vals, pdp, color=col, ls=ls, lw=lw, marker=marker, ms=4.8, zorder=zord)
+            else:
+                ax.plot(x_vals, pdp, color=col, ls=ls, lw=lw, zorder=zord)
+
+    # --- Panel A: Exercise Ramp Overfitting (cycling_power_vo2) ---
+    ax_a = fig.add_subplot(outer[0, 0])
+    with np.load(CACHE_DIR / "seed0" / "cycling_power_vo2.npz") as c:
+        grid_a = c["grid_power"]
+    with np.load(ICE_DIR / "seed0" / "cycling_power_vo2__tabpfn4_api.npz") as z0:
+        sub_a = np.sort(rng.choice(len(z0["ice_power"]), 20, replace=False))
+    ax_a.fill_between(
+        grid_a, 0.0055 * grid_a, 0.0095 * grid_a,
+        color="#059669", alpha=0.12, zorder=0,
+    )
+    ax_a.axhline(0.0, color="#64748B", lw=0.8, ls=":", zorder=1)
+    _plot_ice_panel(ax_a, "cycling_power_vo2", "ice_power", grid_a, sub_a)
+    ax_a.set_ylim(-0.25, 2.65)
+    ax_a.set_title("A. Exercise Ramp Overfitting (Power $\\rightarrow$ $\\dot{V}$O$_2$)", fontsize=9.8, fontweight="bold", pad=16)
+    ax_a.set_xlabel("Cycling Power (W)", fontsize=8.6)
+    ax_a.set_ylabel("$\\Delta$ $\\dot{V}$O$_2$ (L/min)", fontsize=8.6)
+    ax_a.grid(True, alpha=0.22, lw=0.6)
+    ax_a.text(
+        0.97, 0.06, "Expected: monotonic aerobic ramp\n(MV = 0%)",
+        transform=ax_a.transAxes, ha="right", va="bottom", fontsize=7.3, color="#065F46",
+        bbox=dict(boxstyle="round,pad=0.25", fc="#ECFDF5", ec="#6EE7B7", alpha=0.95),
+    )
+    ax_a.annotate(
+        "FM kink & dip\nTabPFN-4 MV 84%\nTabPFN-v3 MV 63%",
+        xy=(68.7, 0.56), xytext=(155, 0.62),
+        ha="left", va="center", fontsize=7.3, color="#991B1B",
+        bbox=dict(boxstyle="round,pad=0.25", fc="#FEF2F2", ec="#FCA5A5", alpha=0.95),
+        arrowprops=dict(arrowstyle="->", color="#991B1B", lw=1.0),
+    )
+
+    # --- Panel B: Collinear 17q12 Amplicon Leakage (copynumber_mrna_ERBB2) ---
+    gs_b = gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[0, 1], wspace=0.12)
+    with np.load(CACHE_DIR / "seed0" / "copynumber_mrna_ERBB2.npz") as c:
+        grid_b1 = c["grid_cn_ERBB2"]
+        grid_b2 = c["grid_cn_GRB7"]
+    with np.load(ICE_DIR / "seed0" / "copynumber_mrna_ERBB2__tabpfn4_api.npz") as z0:
+        sub_b = np.sort(rng.choice(len(z0["ice_cn_ERBB2"]), 20, replace=False))
+
+    ax_b1 = fig.add_subplot(gs_b[0, 0])
+    ax_b2 = fig.add_subplot(gs_b[0, 1], sharey=ax_b1)
+    ax_b1.axhspan(0.15, 3.85, color="#059669", alpha=0.07, zorder=0)
+    ax_b1.axhline(0.0, color="#64748B", lw=0.85, ls="--", zorder=1)
+    _plot_ice_panel(ax_b1, "copynumber_mrna_ERBB2", "ice_cn_ERBB2", grid_b1, sub_b)
+    ax_b1.set_ylim(-0.35, 3.85)
+    ax_b1.set_title("Causal: ERBB2 CN (+)", fontsize=8.8, pad=4)
+    ax_b1.set_xlabel("Copy Number (relative)", fontsize=8.4)
+    ax_b1.set_ylabel("$\\Delta$ ERBB2 mRNA ($\\log_2$ TPM+1)", fontsize=8.6)
+    ax_b1.grid(True, alpha=0.22, lw=0.6)
+    ax_b1.text(
+        0.05, 0.94, "Expected: $\\Delta > 0$",
+        transform=ax_b1.transAxes, ha="left", va="top", fontsize=7.2, color="#065F46",
+        bbox=dict(boxstyle="round,pad=0.22", fc="#ECFDF5", ec="#6EE7B7", alpha=0.95),
+    )
+
+    ax_b2.axhspan(-0.18, 0.18, color="#059669", alpha=0.18, zorder=0)
+    ax_b2.axhline(0.0, color="#64748B", lw=0.85, ls="--", zorder=1)
+    _plot_ice_panel(ax_b2, "copynumber_mrna_ERBB2", "ice_cn_GRB7", grid_b2, sub_b)
+    plt.setp(ax_b2.get_yticklabels(), visible=False)
+    ax_b2.set_title("Linked Null: GRB7 CN (0)", fontsize=8.8, pad=4)
+    ax_b2.set_xlabel("Copy Number (relative)", fontsize=8.4)
+    ax_b2.grid(True, alpha=0.22, lw=0.6)
+    ax_b2.text(
+        0.50, 0.04, "Expected: 0 (co-amplified $r \\approx 1.0$)",
+        transform=ax_b2.transAxes, ha="center", va="bottom", fontsize=7.0, color="#065F46",
+        bbox=dict(boxstyle="round,pad=0.22", fc="#ECFDF5", ec="#6EE7B7", alpha=0.95),
+    )
+    ax_b2.text(
+        0.05, 0.94, "Bystander leakage:\nCatBoost +1.02\nTabPFN-v3 +0.49",
+        transform=ax_b2.transAxes, ha="left", va="top", fontsize=7.1, color="#991B1B",
+        bbox=dict(boxstyle="round,pad=0.22", fc="#FEF2F2", ec="#FCA5A5", alpha=0.95),
+    )
+    fig.text(
+        0.745, 0.886, "B. Collinear 17q12 Amplicon Leakage (ERBB2 mRNA)",
+        ha="center", va="bottom", fontsize=9.8, fontweight="bold",
+    )
+
+    # --- Panel C: Closed-Loop T1D Feedback (diabetes_glucose_h60) ---
+    ax_c = fig.add_subplot(outer[1, 0])
+    with np.load(CACHE_DIR / "seed0" / "diabetes_glucose_h60.npz") as c:
+        grid_c = c["grid_iob"]
+    with np.load(ICE_DIR / "seed0" / "diabetes_glucose_h60__tabpfn4_api.npz") as z0:
+        sub_c = np.sort(rng.choice(len(z0["ice_iob"]), 20, replace=False))
+    ax_c.axhspan(-14.0, 0.0, color="#059669", alpha=0.11, zorder=0)
+    ax_c.axhline(0.0, color="#64748B", lw=0.9, ls="--", zorder=1)
+    _plot_ice_panel(ax_c, "diabetes_glucose_h60", "ice_iob", grid_c, sub_c)
+    ax_c.set_ylim(-14.0, 24.0)
+    ax_c.set_title("C. Closed-Loop T1D Feedback (Insulin $\\rightarrow$ Glucose)", fontsize=9.8, fontweight="bold", pad=16)
+    ax_c.set_xlabel("Insulin on Board (U)", fontsize=8.6)
+    ax_c.set_ylabel("$\\Delta$ Glucose$_{60\\mathrm{m}}$ (mg/dL)", fontsize=8.6)
+    ax_c.grid(True, alpha=0.22, lw=0.6)
+    ax_c.text(
+        0.04, 0.06, "Biological ground truth: $\\Delta < 0$\n(insulin lowers glucose; XGB-Mono* $-3.8$ mg/dL)",
+        transform=ax_c.transAxes, ha="left", va="bottom", fontsize=7.2, color="#065F46",
+        bbox=dict(boxstyle="round,pad=0.25", fc="#ECFDF5", ec="#6EE7B7", alpha=0.95),
+    )
+    ax_c.text(
+        0.04, 0.94, "Inverted by reactive bolusing:\nTabPFN-4 $+5.2$, TabPFN-v3 $+5.9$ mg/dL\n(Sign agreement 0.24--0.26)",
+        transform=ax_c.transAxes, ha="left", va="top", fontsize=7.2, color="#991B1B",
+        bbox=dict(boxstyle="round,pad=0.25", fc="#FEF2F2", ec="#FCA5A5", alpha=0.95),
+    )
+
+    # --- Panel D: Intraoperative Titration & Indication Bias ---
+    gs_d = gridspec.GridSpecFromSubplotSpec(
+        1, 2, subplot_spec=outer[1, 1], width_ratios=[1.25, 1.0], wspace=0.34,
+    )
+    with np.load(CACHE_DIR / "seed0" / "ventilation_etco2_h5.npz") as c:
+        grid_d1 = c["grid_mv"]
+    with np.load(ICE_DIR / "seed0" / "ventilation_etco2_h5__tabpfn4_api.npz") as z0:
+        sub_d1 = np.sort(rng.choice(len(z0["ice_mv"]), 20, replace=False))
+    ax_d1 = fig.add_subplot(gs_d[0, 0])
+    ax_d1.axhspan(-3.2, 0.0, color="#059669", alpha=0.10, zorder=0)
+    ax_d1.axhline(0.0, color="#64748B", lw=0.85, ls="--", zorder=1)
+    _plot_ice_panel(ax_d1, "ventilation_etco2_h5", "ice_mv", grid_d1, sub_d1)
+    ax_d1.set_ylim(-3.2, 1.2)
+    ax_d1.set_title("OR Ventilation $\\rightarrow$ EtCO$_2$", fontsize=8.8, pad=4)
+    ax_d1.set_xlabel("Minute Ventilation (L/min)", fontsize=8.4)
+    ax_d1.set_ylabel("$\\Delta$ EtCO$_2$ (mmHg)", fontsize=8.5)
+    ax_d1.grid(True, alpha=0.22, lw=0.6)
+    ax_d1.text(
+        0.04, 0.05, "Expected: $\\Delta < 0$ (CO$_2$ washout)",
+        transform=ax_d1.transAxes, ha="left", va="bottom", fontsize=7.0, color="#065F46",
+        bbox=dict(boxstyle="round,pad=0.20", fc="#ECFDF5", ec="#6EE7B7", alpha=0.95),
+    )
+    ax_d1.text(
+        0.96, 0.94, "OR titration:\ntrees flatten ($-0.10$);\nTabPFN-v3 MV 67%",
+        transform=ax_d1.transAxes, ha="right", va="top", fontsize=7.0, color="#991B1B",
+        bbox=dict(boxstyle="round,pad=0.22", fc="#FEF2F2", ec="#FCA5A5", alpha=0.95),
+    )
+
+    ax_d2 = fig.add_subplot(gs_d[0, 1])
+    with np.load(ICE_DIR / "seed0" / "bp_meds_sbp__tabpfn4_api.npz") as z0:
+        sub_d2 = np.sort(rng.choice(len(z0["ice_on_bp_meds"]), 20, replace=False))
+    ax_d2.axhspan(-12.0, -8.0, color="#059669", alpha=0.20, zorder=0)
+    ax_d2.axhline(0.0, color="#64748B", lw=0.85, ls="--", zorder=1)
+    _plot_ice_panel(ax_d2, "bp_meds_sbp", "ice_on_bp_meds", np.array([0.0, 1.0]), sub_d2, marker="o")
+    ax_d2.set_xticks([0.0, 1.0])
+    ax_d2.set_xticklabels(["Off", "On"], fontsize=8.3)
+    ax_d2.set_xlim(-0.12, 1.15)
+    ax_d2.set_ylim(-13.5, 13.0)
+    ax_d2.set_title("BP Meds $\\rightarrow$ SBP", fontsize=8.8, pad=4)
+    ax_d2.set_xlabel("Antihypertensive Therapy", fontsize=8.4)
+    ax_d2.set_ylabel("$\\Delta$ Systolic BP (mmHg)", fontsize=8.5)
+    ax_d2.grid(True, alpha=0.22, lw=0.6)
+    ax_d2.text(
+        0.50, -10.0, "RCT truth\n($-8$ to $-12$)",
+        ha="center", va="center", fontsize=7.0, fontweight="bold", color="#065F46",
+    )
+    ax_d2.text(
+        0.05, 0.94, "Inverted (+6.5 to +7.1)\nSign $\\leq 0.02$",
+        transform=ax_d2.transAxes, ha="left", va="top", fontsize=7.0, color="#991B1B",
+        bbox=dict(boxstyle="round,pad=0.22", fc="#FEF2F2", ec="#FCA5A5", alpha=0.95),
+    )
+    fig.text(
+        0.745, 0.422, "D. Intraoperative Titration & Indication Bias",
+        ha="center", va="bottom", fontsize=9.8, fontweight="bold",
+    )
+
+    save_fig(fig, "fig_main3_biology_vs_failures")
+
+
+def plot_fig_main3_failures(summary: dict[str, Any]) -> None:
+    fig = plt.figure(figsize=(12.8, 5.3), facecolor="white")
+    gs = gridspec.GridSpec(1, 2, figure=fig, width_ratios=[1.0, 1.08], wspace=0.34)
+
+    # --- Panel A: PDP Masking Gap (11 models excluding DoWhy) ---
     ax1 = fig.add_subplot(gs[0, 0])
     mask = summary["pdp_masking"]["by_model"]
-    show_m = ["xgb_mono", "ccpfn", "econml_dml", "tabm", "tabpfn4_api", "tabdpt", "tabicl", "tabpfn3_local",
-              "catboost_tuned", "xgb_tuned", "ebm", "catboost", "xgboost"]
+    show_m = [
+        "xgb_mono", "ccpfn", "tabm", "tabpfn4_api", "kumo_tabular_api", "tabdpt",
+        "tabicl", "tabpfn3_local", "catboost_tuned", "xgb_tuned", "econml_dml",
+    ]
     y = np.arange(len(show_m))
     pdp_v = [mask[m]["fam_macro_pdp_mono_viol"] for m in show_m]
     ice_v = [mask[m]["fam_macro_ice_mono_viol"] for m in show_m]
     pct_v = [100.0 * mask[m]["frac_cells_pdp_zero_but_ice_gt0"] for m in show_m]
 
     for i in range(len(show_m)):
-        ax1.plot([pdp_v[i], ice_v[i]], [y[i], y[i]], color="#64748B", lw=1.9, zorder=2)
+        ax1.plot([pdp_v[i], ice_v[i]], [y[i], y[i]], color="#64748B", lw=2.0, zorder=2)
         gap = ice_v[i] - pdp_v[i]
         if gap > 0.025:
             ax1.text(ice_v[i] + 0.015, y[i], f"+{gap:.2f} ({pct_v[i]:.0f}%)",
-                     ha="left", va="center", fontsize=6.8, color="#1E293B")
-    ax1.scatter(pdp_v, y, s=75, color="#56B4E9", edgecolor="#111111", lw=0.8, label="Mean PDP", zorder=4)
-    ax1.scatter(ice_v, y, s=48, color="#D55E00", edgecolor="#111111", lw=0.8, label="Per-Row ICE", zorder=5)
+                     ha="left", va="center", fontsize=7.4, color="#1E293B")
+    ax1.scatter(pdp_v, y, s=78, color="#56B4E9", edgecolor="#111111", lw=0.8, label="Mean PDP", zorder=4)
+    ax1.scatter(ice_v, y, s=54, color="#D55E00", edgecolor="#111111", lw=0.8, label="Per-Row ICE", zorder=5)
     ax1.set_yticks(y)
-    ax1.set_yticklabels([MODEL_SHORT[m] for m in show_m], fontsize=7.9)
+    ax1.set_yticklabels([PAPER_SHORT[m] for m in show_m], fontsize=8.4)
     ax1.invert_yaxis()
-    ax1.set_xlim(-0.03, 0.78)
-    ax1.set_xlabel("Monotonicity Violation Rate ($\\downarrow$)", fontsize=8.8)
-    ax1.set_title("A. Mean PDPs Mask Individual ICE Reversals", fontsize=9.8, pad=8)
-    ax1.legend(loc="upper right", fontsize=7.4)
+    ax1.set_xlim(-0.03, 0.72)
+    ax1.set_xlabel("Monotonicity Violation Rate ($\\downarrow$)", fontsize=9.0)
+    ax1.set_title("A. Patient Reversals Hidden Under Clean PDPs", fontsize=10.0, pad=8)
+    ax1.legend(loc="upper right", fontsize=7.8, framealpha=0.94)
+    ge9_pct = 100.0 * summary["pdp_masking_sensitivity"]["9pt"]["0.02"]["frac_ge5pct_rev"]
+    ax1.text(0.97, 0.05, f"{ge9_pct:.0f}% of clean K=9 PDPs hide\n$\\geq$5% reversing patients",
+             transform=ax1.transAxes, ha="right", va="bottom", fontsize=7.3, color="#9A3412",
+             bbox=dict(boxstyle="round,pad=0.25", fc="#FFF7ED", ec="#FDBA74", alpha=0.95))
     ax1.grid(axis="x", alpha=0.22, lw=0.6)
 
-    # --- Panel B: Tier 1 Derived-Column Proxy Trap + Closed-Loop Joint BMI Fix ---
+    # --- Panel B: Derived Proxy Clamping vs ALE vs Joint BMI ---
     ax2 = fig.add_subplot(gs[0, 1])
     t1sd = compute_tier1_exact_sd()
     bsa_ab_path = TABLES_DIR / "dubois_bsa_ablation.json"
     bsa_ab = json.loads(bsa_ab_path.read_text()) if bsa_ab_path.exists() else {}
-    models_b = ["ridge", "ebm", "xgboost", "xgb_tuned", "catboost", "catboost_tuned", "tabm", "dowhy_gcm",
-                "tabpfn3_local", "tabpfn4_api", "tabicl", "tabdpt", "ccpfn"]
+    models_b = [
+        "xgb_tuned", "catboost_tuned", "tabm", "dowhy_gcm",
+        "tabpfn3_local", "tabpfn4_api", "kumo_tabular_api", "tabicl", "tabdpt", "ccpfn",
+    ]
     yb = np.arange(len(models_b))
     t1_meta = [
         ("creatinine_egfr", "CKD-EPI", "#0072B2", "o"),
         ("fib4_liver", "FIB-4", "#009E73", "s"),
         ("albi_liver", "ALBI", "#8B5CF6", "^"),
-        ("dubois_bsa", "BSA (marginal BMI clamped)", "#D55E00", "D"),
+        ("dubois_bsa", "BSA (BMI clamped)", "#D55E00", "D"),
     ]
     for tname, tlbl, tcol, tmk in t1_meta:
         vals = [t1sd[m]["per_task"][tname] for m in models_b]
-        ax2.scatter(vals, yb, s=40 if tname == "dubois_bsa" else 24, color=tcol, marker=tmk,
+        ax2.scatter(vals, yb, s=48 if tname == "dubois_bsa" else 26, color=tcol, marker=tmk,
                     edgecolor="#111111" if tname == "dubois_bsa" else "white", lw=0.6,
                     label=tlbl, zorder=5 if tname == "dubois_bsa" else 4)
-    # Overlay Joint Recomputed BMI fix (open green stars) for local FMs & EBM!
-    joint_x, joint_y = [], []
+    ale_x, ale_y, joint_x, joint_y = [], [], [], []
     for i, m in enumerate(models_b):
         rv = [t1sd[m]["per_task"][t] for t, _, _, _ in t1_meta]
-        ax2.plot([min(rv), max(rv)], [i, i], color="#CBD5E1", lw=1.0, zorder=2)
-        if m in bsa_ab and m in ("ebm", "tabm", "tabpfn3_local", "tabicl", "tabdpt", "ccpfn"):
-            jx = bsa_ab[m]["joint_recomputed_rmse_sd"]
-            joint_x.append(jx)
+        ax2.plot([min(rv), max(rv)], [i, i], color="#CBD5E1", lw=1.1, zorder=2)
+        if m in bsa_ab:
+            ale_x.append(bsa_ab[m]["ale_vs_ale_rmse_sd"])
+            ale_y.append(i)
+            joint_x.append(bsa_ab[m]["joint_recomputed_rmse_sd"])
             joint_y.append(i)
+    if ale_x:
+        ax2.scatter(ale_x, ale_y, s=38, facecolor="#0EA5E9", edgecolor="#0C4A6E", marker="v", lw=0.65,
+                    label="BSA (1st-order ALE)", zorder=5)
     if joint_x:
-        ax2.scatter(joint_x, joint_y, s=52, facecolor="#10B981", edgecolor="#064E3B", marker="*", lw=0.7,
-                    label="BSA (joint BMI=$W/H^2$ fix)", zorder=6)
-    ax2.axhline(7.5, color="#64748B", lw=0.8, ls="--")
+        ax2.scatter(joint_x, joint_y, s=60, facecolor="#10B981", edgecolor="#064E3B", marker="*", lw=0.75,
+                    label="BSA (joint BMI=$W/H^2$)", zorder=6)
+    ax2.axhline(3.5, color="#64748B", lw=0.85, ls="--")
     ax2.set_xscale("log")
-    ax2.set_xlim(0.0008, 1.8)
+    ax2.set_xlim(0.0005, 1.8)
     ax2.set_yticks(yb)
-    ax2.set_yticklabels([MODEL_SHORT[m] for m in models_b], fontsize=7.9)
+    ax2.set_yticklabels([PAPER_SHORT[m] for m in models_b], fontsize=8.4)
     ax2.invert_yaxis()
-    ax2.set_xlabel("Exact ICE RMSE vs. Formula (Outcome SDs, log)", fontsize=8.6)
-    ax2.set_title("B. Derived Proxy Trap & Joint-ICE Fix", fontsize=9.8, pad=8)
-    ax2.legend(loc="upper left", fontsize=6.0, framealpha=0.92, handletextpad=0.2)
+    ax2.set_xlabel("Exact Curve RMSE vs. Formula (Outcome SDs, log)", fontsize=9.0)
+    ax2.set_title("B. Derived-Feature Clamping & Joint Fix", fontsize=10.0, pad=8)
+    ax2.legend(loc="upper left", fontsize=6.8, framealpha=0.94, handletextpad=0.25)
+    ax2.text(0.03, 0.03, "Joint BMI=$W/H^2$ cuts FM\nerror 10–73$\\times$ ($\\leq$0.03 SD)",
+             transform=ax2.transAxes, ha="left", va="bottom", fontsize=7.1, color="#065F46",
+             bbox=dict(boxstyle="round,pad=0.25", fc="#ECFDF5", ec="#6EE7B7", alpha=0.95))
     ax2.grid(axis="x", alpha=0.22, lw=0.6)
 
-    # --- Panel C: Tier 4 Confounding Inverts Accuracy (T1D Closed-Loop Glucose) ---
-    ax3 = fig.add_subplot(gs[0, 2])
-    t1d = summary["per_task"]["diabetes_glucose_h60"]["models"]
-    ORACLE = {"xgb_mono", "dowhy_gcm"}
-    r2_arr = np.array([t1d[m]["r2_mean"] for m in MAIN_MODELS])
-    sg_arr = np.array([t1d[m]["causal_sign_agreement_mean"] for m in MAIN_MODELS])
-    tau_t1d, p_t1d = stats.kendalltau(r2_arr, sg_arr)
-    for m in MAIN_MODELS:
-        x_v = t1d[m]["r2_mean"]
-        y_v = t1d[m]["causal_sign_agreement_mean"]
-        is_fm = m in FM_MODELS
-        ax3.scatter(x_v, y_v, s=110 if is_fm else 75, color=MODEL_COLORS[m], marker=MODEL_MARKERS[m],
-                    edgecolor="#111111" if (is_fm or m in ORACLE) else "white", lw=1.0, zorder=5 if is_fm else 4)
-    ann = [
-        ("xgb_mono", (2, -13), "left", "XGB-Mono* (0.75)"),
-        ("xgboost", (8, 0), "left", "XGB (0.43)"),
-        ("catboost_tuned", (-8, 8), "right", "Tuned GBDTs"),
-        ("tabpfn4_api", (-8, -12), "right", "FMs (0.22-0.26)"),
-    ]
-    for m, (dx, dy), ha, txt in ann:
-        ax3.annotate(txt, (t1d[m]["r2_mean"], t1d[m]["causal_sign_agreement_mean"]),
-                     xytext=(dx, dy), textcoords="offset points", fontsize=7.4,
-                     fontweight="bold" if m in ("xgb_mono", "tabpfn4_api") else "normal",
-                     ha=ha, va="center", color="#0F172A")
-    ax3.axhline(0.5, color="#94A3B8", lw=0.9, ls=":")
-    ax3.text(0.96, 0.94, f"Higher $R^2$ $\\Rightarrow$ Worse Sign\nKendall $\\tau_b = {tau_t1d:+.2f}$ ($p = {p_t1d:.1e}$)\nBP Meds Trap: all unc. $\\leq 0.21$",
-             transform=ax3.transAxes, ha="right", va="top", fontsize=7.3,
-             bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="#CBD5E1", alpha=0.94))
-    ax3.set_xlim(-0.02, 0.26)
-    ax3.set_ylim(0.15, 0.85)
-    ax3.set_xlabel("Held-out $R^2$ (T1D Closed-Loop CGM)", fontsize=8.8)
-    ax3.set_ylabel("Causal Sign Agreement ($\\uparrow$)", fontsize=8.8)
-    ax3.set_title("C. Confounding Inverts Accuracy (Tier 4b)", fontsize=9.8, pad=8)
-    ax3.grid(True, alpha=0.22, lw=0.6)
-
     save_fig(fig, "fig_main3_three_failures")
+
+
+def plot_fig_main5_negative_controls(summary: dict[str, Any]) -> None:
+    """2-panel figure across all 12 models: (A) Negative-control leakage, (B) Family selectivity."""
+    nc = summary["negative_controls_and_multicollinearity"]
+    ov = nc["overall_by_model"]
+    by_fam = nc["by_family"]
+    ctrl_fams = nc["control_families"]
+    boot_ov = summary["bootstrap_95ci"]["overall_95ci"]
+
+    fig = plt.figure(figsize=(14.0, 5.8), facecolor="white")
+    gs = gridspec.GridSpec(1, 2, figure=fig, width_ratios=[1.08, 1.0], wspace=0.25)
+
+    # --- Panel A: Causal Signal vs Linked Control vs Unlinked Control (12 Models) ---
+    ax1 = fig.add_subplot(gs[0, 0])
+    f4_models = PAPER_MODELS_12
+    x = np.arange(len(f4_models))
+    w = 0.26
+    causal_v = [ov[m]["family_macro_causal_abs_sd"] for m in f4_models]
+    linked_v = [ov[m]["family_macro_nc_linked_abs_sd"] for m in f4_models]
+    unlinked_v = [ov[m]["family_macro_nc_unlinked_abs_sd"] for m in f4_models]
+
+    cap = 3.0
+    ax1.bar(x - w, np.minimum(causal_v, cap), width=w, color="#0072B2", label="Causal Probe ($|$effect$|$ SD)")
+    ax1.bar(x, np.minimum(linked_v, cap), width=w, color="#D55E00", label="Linked Control (null, collinear)")
+    ax1.bar(x + w, np.minimum(unlinked_v, cap), width=w, color="#E69F00", label="Unlinked Control (null, orthogonal)")
+
+    for idx in range(len(f4_models)):
+        if causal_v[idx] > cap:
+            ax1.text(idx - w - 0.02, cap + 0.05, f"{causal_v[idx]:.1f}*",
+                     ha="center", va="bottom", fontsize=7.0, fontweight="bold", color="#0072B2")
+        if linked_v[idx] > cap:
+            ax1.text(idx + 0.04, cap + 0.24, f"{linked_v[idx]:.1f}*",
+                     ha="center", va="bottom", fontsize=7.0, fontweight="bold", color="#D55E00")
+        elif linked_v[idx] >= 0.02:
+            ax1.text(idx + 0.02, linked_v[idx] + 0.04, f"{linked_v[idx]:.2f}",
+                     ha="center", va="bottom", fontsize=6.1, rotation=45, color="#A84300")
+
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([PAPER_SHORT[m] for m in f4_models], rotation=35, ha="right", fontsize=8.0)
+    ax1.set_ylim(0, 3.55)
+    ax1.set_ylabel("Absolute Perturbation Effect (Outcome SDs)", fontsize=9.0)
+    ax1.set_title("A. Causal Signal vs. Negative-Control Leakage", fontsize=9.8, pad=8)
+    ax1.legend(loc="upper right", fontsize=7.8, framealpha=0.94)
+    ax1.text(0.02, 0.96, "*Bars clipped at 3.0 SD", transform=ax1.transAxes, va="top", fontsize=7.2, color="#475569")
+    ax1.grid(axis="y", alpha=0.22, lw=0.6)
+
+    # --- Panel B: Selectivity Index across 10 Control-Equipped Families + Macro-Mean ---
+    ax2 = fig.add_subplot(gs[0, 1])
+    y_pos = np.arange(len(ctrl_fams) + 1)
+    row_labels = [FAMILY_SHORT[f] for f in ctrl_fams] + [f"Macro-Mean ({len(ctrl_fams)} fam)"]
+
+    offsets = np.linspace(-0.28, 0.28, len(f4_models))
+    for m_idx, m in enumerate(f4_models):
+        vals = [by_fam[f][m]["selectivity_index"] for f in ctrl_fams] + [ov[m]["family_macro_selectivity_index"]]
+        ys = y_pos + offsets[m_idx]
+        ms = 55 if m in FM_MODELS else 40
+        ec = "#111111" if m in FM_MODELS else "white"
+        ax2.scatter(vals, ys, s=ms, color=MODEL_COLORS[m], marker=MODEL_MARKERS[m], edgecolor=ec, lw=0.75,
+                    label=PAPER_LABELS.get(m, MODEL_LABELS[m]), zorder=4)
+        ci_lo = boot_ov[m]["selectivity_index"]["ci_low"]
+        ci_hi = boot_ov[m]["selectivity_index"]["ci_high"]
+        ax2.plot([ci_lo, ci_hi], [ys[-1], ys[-1]], color=MODEL_COLORS[m], lw=1.6, zorder=3)
+
+    ax2.axhline(len(ctrl_fams) - 0.5, color="#888888", lw=0.9, ls="--")
+    ax2.axvline(0.5, color="#AAAAAA", lw=0.8, ls=":")
+    ax2.set_yticks(y_pos)
+    ax2.set_yticklabels(row_labels, fontsize=8.4)
+    ax2.invert_yaxis()
+    ax2.set_xlim(0.50, 1.03)
+    ax2.set_xlabel("Selectivity Index = $|$Causal$| / (|$Causal$| + |$Control$|)$ ($\\uparrow$)", fontsize=8.8)
+    ax2.set_title("B. Selectivity Across Control-Equipped Families", fontsize=9.8, pad=8)
+    ax2.grid(axis="x", alpha=0.22, lw=0.6)
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), fontsize=6.6, ncol=4, framealpha=0.95)
+
+    save_fig(fig, "fig_main5_negative_controls")
+
+
+def plot_fig_main6_causal_stress() -> None:
+    """2-panel causal stress test figure across 8 local models: (A) EGFR Mediation, (B) OOD Shift."""
+    scm_path = TABLES_DIR / "scm_stress_tests.json"
+    if not scm_path.exists():
+        return
+    scm = json.loads(scm_path.read_text(encoding="utf-8"))
+    med = scm.get("mediation_depmap", {})
+    ood = scm.get("ood_shift", {})
+
+    show_models = [
+        "tabdpt", "ccpfn", "tabpfn3_local", "tabicl",
+        "catboost_tuned", "xgb_tuned", "tabm", "econml_dml",
+    ]
+    present = [m for m in show_models if m in med.get("EGFR", {}) and m in ood.get("geuvadis_eur_to_yri", {})]
+
+    fig = plt.figure(figsize=(13.2, 5.4), facecolor="white")
+    gs = gridspec.GridSpec(1, 2, figure=fig, width_ratios=[1.0, 1.05], wspace=0.18)
+
+    # Panel A: EGFR Mediation / d-Separation
+    ax1 = fig.add_subplot(gs[0, 0])
+    y = np.arange(len(present))
+    tot_v = [float(np.mean([r["cn_total_sd"] for r in med["EGFR"][m]])) for m in present]
+    dir_v = [float(np.mean([r["cn_direct_given_mrna_sd"] for r in med["EGFR"][m]])) for m in present]
+    att_v = [float(np.nanmean([r["mediation_attenuation"] for r in med["EGFR"][m]])) for m in present]
+
+    h = 0.34
+    xmin_a, xmax_a = -0.35, 1.50
+    ax1.barh(y - h / 2, np.clip(tot_v, xmin_a, xmax_a), height=h, color="#0284C7", alpha=0.85, label="Total CN Effect")
+    ax1.barh(y + h / 2, np.clip(dir_v, xmin_a, xmax_a), height=h, color="#D97706", alpha=0.88, label="Direct CN ($\\mid$ mRNA)")
+    ax1.axvline(0.0, color="#0F172A", lw=0.9)
+    ax1.axhline(3.5, color="#94A3B8", lw=0.85, ls="--")
+    for yi, tv, dv, av in zip(y, tot_v, dir_v, att_v):
+        xpos = max(tv, dv, 0.0) + 0.05
+        ax1.text(xpos, yi, f"{100*av:.0f}%", va="center", ha="left", fontsize=7.5, color="#334155")
+    ax1.set_yticks(y)
+    ax1.set_yticklabels([PAPER_LABELS[m] for m in present], fontsize=8.4)
+    ax1.invert_yaxis()
+    ax1.set_xlim(xmin_a, xmax_a)
+    ax1.set_xlabel("Standardized ICE Effect (SDs)", fontsize=8.8)
+    ax1.set_title("A. DepMap EGFR Mediation Attenuation", fontsize=9.8, pad=36)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=7.4, framealpha=0.95)
+    ax1.grid(axis="x", alpha=0.22, lw=0.6)
+
+    # Panel B: OOD Spurious-Shift R2
+    ax2 = fig.add_subplot(gs[0, 1])
+    geuv_r2 = [float(np.mean([x["r2_ood"] for x in ood["geuvadis_eur_to_yri"][m]])) for m in present]
+    gdsc_r2 = [float(np.mean([x["r2_ood"] for x in ood["gdsc2_leave_lineage_out"][m]])) for m in present]
+    met_r2 = [float(ood["metabonet_non_aid_to_aid"][m]["r2_ood"]) for m in present]
+
+    w = 0.25
+    xmin_b, xmax_b = -0.45, 0.42
+    ax2.barh(y - w, np.clip(geuv_r2, xmin_b, xmax_b), height=w, color="#059669", alpha=0.88, label="GEUVADIS (EUR$\\to$YRI)")
+    ax2.barh(y, np.clip(gdsc_r2, xmin_b, xmax_b), height=w, color="#7C3AED", alpha=0.85, label="GDSC2 (Lineage)")
+    ax2.barh(y + w, np.clip(met_r2, xmin_b, xmax_b), height=w, color="#EA580C", alpha=0.85, label="MetaboNet (AID)")
+    ax2.axvline(0.0, color="#0F172A", lw=0.9)
+    ax2.axhline(3.5, color="#94A3B8", lw=0.85, ls="--")
+    for yi, g_v in zip(y, geuv_r2):
+        if g_v < xmin_b:
+            ax2.text(xmin_b + 0.015, yi - w, f"{g_v:.2f}*", va="center", ha="left", fontsize=7.0, fontweight="bold", color="white")
+    ax2.set_yticks(y)
+    ax2.set_yticklabels([])
+    ax2.invert_yaxis()
+    ax2.set_xlim(xmin_b, xmax_b)
+    ax2.set_xlabel("OOD Held-out $R^2$ ($\\uparrow$; *DML clipped)", fontsize=8.8)
+    ax2.set_title("B. Out-of-Distribution Population Shift", fontsize=9.8, pad=36)
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=7.1, framealpha=0.95)
+    ax2.grid(axis="x", alpha=0.22, lw=0.6)
+
+    save_fig(fig, "fig_main6_causal_stress")
+
+
+def plot_fig_supp_scaling() -> None:
+    """Supplementary figure: 500 -> 10,000-row cohort scaling on RWTH HPC GPUs."""
+    lc_path = TABLES_DIR / "learning_curve.json"
+    if not lc_path.exists():
+        return
+    lc = json.loads(lc_path.read_text(encoding="utf-8")).get("summary", {})
+    fig = plt.figure(figsize=(7.6, 4.8), facecolor="white")
+    ax = fig.add_subplot(111)
+    lc_models = ["catboost_tuned", "xgb_tuned", "tabm", "ccpfn", "tabicl", "tabdpt"]
+    sizes = [500, 2000, 10000]
+    x_pos = np.arange(len(sizes))
+    for m in lc_models:
+        if m not in lc:
+            continue
+        xs, r2s = [], []
+        for idx, n in enumerate(sizes):
+            rec = lc[m].get(str(n), {})
+            if rec.get("n_tasks", 0) > 0 and rec.get("macro_r2") is not None:
+                xs.append(idx)
+                r2s.append(rec["macro_r2"])
+        if xs:
+            is_fm = m in FM_MODELS
+            ax.plot(xs, r2s, marker=MODEL_MARKERS.get(m, "o"),
+                    color=MODEL_COLORS.get(m, "#334155"),
+                    lw=2.2 if is_fm else 1.9, ls="-" if is_fm else "--",
+                    ms=6.5, label=PAPER_LABELS[m])
+    ax.set_xticks(x_pos)
+    ax.set_xticklabels(["500", "2,000", "10,000"], fontsize=8.8)
+    ax.set_ylim(0.24, 0.52)
+    ax.set_xlabel("Training Cohort Size ($n_{\\mathrm{train}}$)", fontsize=9.2)
+    ax.set_ylabel("Macro Held-out $R^2$ ($\\uparrow$)", fontsize=9.2)
+    ax.set_title("Cohort Scaling from 500 to 10,000 Training Rows (GPU)", fontsize=10.0, pad=10)
+    ax.legend(loc="lower left", ncol=2, fontsize=8.0, framealpha=0.94)
+    ax.grid(True, alpha=0.22, lw=0.6)
+    save_fig(fig, "fig_supp_scaling")
+
+
+def plot_fig7_learning_curve_and_sensitivity(summary: dict[str, Any], ics_sens: dict[str, Any]) -> None:
+    lc_path = TABLES_DIR / "learning_curve.json"
+    lc = json.loads(lc_path.read_text(encoding="utf-8"))["summary"] if lc_path.exists() else {}
+
+    fig = plt.figure(figsize=(15.0, 6.0))
+    gs = gridspec.GridSpec(1, 2, figure=fig, width_ratios=[1.05, 1.15], wspace=0.26)
+
+    # --- Panel A: Sample-Size Learning Curves (n_train = 500, 2000, 10000) ---
+    gs_a = gridspec.GridSpecFromSubplotSpec(2, 1, subplot_spec=gs[0, 0], hspace=0.24)
+    ax_a1 = fig.add_subplot(gs_a[0, 0])
+    ax_a2 = fig.add_subplot(gs_a[1, 0], sharex=ax_a1)
+
+    lc_models = ["catboost_tuned", "xgb_tuned", "lgbm_tuned", "lgbm_linear", "tabm", "ccpfn", "tabicl", "tabdpt"]
+    sizes = [500, 2000, 10000]
+    x_pos = np.arange(len(sizes))
+    for m in lc_models:
+        if m not in lc:
+            continue
+        xs, r2s, sms = [], [], []
+        for idx, n in enumerate(sizes):
+            rec = lc[m].get(str(n), {})
+            if rec.get("n_tasks", 0) > 0 and rec.get("macro_r2") is not None:
+                xs.append(idx)
+                r2s.append(rec["macro_r2"])
+                sms.append(rec["macro_smooth"])
+        if not xs:
+            continue
+        col = MODEL_COLORS[m]
+        mk = MODEL_MARKERS[m]
+        ls = "--" if m in FM_MODELS else "-"
+        ax_a1.plot(xs, r2s, color=col, marker=mk, lw=1.9, ls=ls, label=MODEL_LABELS[m], zorder=4)
+        ax_a2.plot(xs, sms, color=col, marker=mk, lw=1.9, ls=ls, zorder=4)
+        if len(xs) < len(sizes):
+            ax_a1.scatter([xs[-1]], [r2s[-1]], s=80, color=col, marker="x", zorder=5)
+            ax_a2.scatter([xs[-1]], [sms[-1]], s=80, color=col, marker="x", zorder=5)
+
+    ax_a1.set_ylim(0.19, 0.525)
+    ax_a1.set_ylabel("Macro Held-out $R^2$ ($\\uparrow$)", fontsize=8.8)
+    ax_a1.set_title("A. Sample-Size Scaling ($n_{\\mathrm{train}}\\in\\{500, 2\\text{k}, 10\\text{k}\\}$, 4 Tasks $\\times$ 3 Seeds)", fontsize=9.8, pad=8)
+    ax_a1.legend(loc="lower left", fontsize=6.5, ncol=2, framealpha=0.92)
+    ax_a1.grid(True, alpha=0.22, lw=0.6)
+    plt.setp(ax_a1.get_xticklabels(), visible=False)
+    ax_a1.text(0.98, 0.06, "c23g GPU: TabICLv2/TabDPT run in ~1s at 10k, but $R^2$ drops;\nGroupKFold-tuned GBDTs rise monotonically to 0.480–0.485", transform=ax_a1.transAxes,
+               ha="right", va="bottom", fontsize=6.5, color="#1E293B",
+               bbox=dict(boxstyle="round,pad=0.22", fc="#F8FAFC", ec="#CBD5E1", alpha=0.92))
+
+    ax_a2.set_ylabel("Shape Smoothness ($\\uparrow$)", fontsize=8.8)
+    ax_a2.set_xticks(x_pos)
+    ax_a2.set_xticklabels(["$n=500$", "$n=2{,}000$", "$n=10{,}000$"], fontsize=8.8)
+    ax_a2.set_xlabel("Training Sample Size $n_{\\mathrm{train}}$", fontsize=9.0)
+    ax_a2.set_ylim(0.20, 1.07)
+    ax_a2.text(0.98, 0.94, "CCPFN stays smoothest (0.84); tuned GBDTs recover smoothness at 10k",
+               transform=ax_a2.transAxes, ha="right", va="top", fontsize=6.6, color="#334155",
+               bbox=dict(boxstyle="round,pad=0.22", fc="#F8FAFC", ec="#CBD5E1", alpha=0.92))
+    ax_a2.grid(True, alpha=0.22, lw=0.6)
+
+    # --- Panel B: ICS Sensitivity Across 6 Formulations & LOFO Stability (14 Core Contenders by Paradigm) ---
+    ax_b = fig.add_subplot(gs[0, 1])
+    g_fm = sorted(list(FM_MODELS), key=lambda m: ics_sens["models"][m]["ics_primary"], reverse=True)
+    g_tu = sorted(list(TUNED_GBDT_MODELS), key=lambda m: ics_sens["models"][m]["ics_primary"], reverse=True)
+    g_ba = ["tabm", "econml_dml", "ebm", "xgboost"]
+    core_unc = g_fm + g_tu + g_ba
+
+    yb_list = []
+    cur = 0.0
+    b_divs = []
+    for g_idx, grp in enumerate([g_fm, g_tu, g_ba]):
+        for _ in grp:
+            yb_list.append(cur)
+            cur += 1.0
+        if g_idx < 2:
+            b_divs.append(cur - 0.25)
+            cur += 0.50
+    yb = np.array(yb_list)
+
+    var_meta = [
+        ("primary_clean_eqtier", "Primary Clean", "#0F172A", "o", 50),
+        ("joint_bmi_4law", "+Joint-BMI (4 Law)", "#10B981", "*", 60),
+        ("no_fid_t1", "No Fid_T1", "#3B82F6", "s", 34),
+        ("t2_t3_only", "T2–3 Only (Real)", "#F59E0B", "^", 38),
+        ("all_control_eqtier", "All-Control Sel.", "#8B5CF6", "D", 30),
+    ]
+    for yi, m in zip(yb, core_unc):
+        lo, hi = ics_sens["models"][m]["lofo_ics_range"]
+        ax_b.plot([lo, hi], [yi, yi], color="#94A3B8", lw=3.4, alpha=0.55, zorder=2,
+                  label=f"LOFO {len(ics_sens['identifiable_clean_families'])}-Family Range" if yi == 0 else None)
+    for vkey, vlbl, vcol, vmk, vsz in var_meta:
+        vals = [ics_sens["models"][m]["variants"][vkey] for m in core_unc]
+        ax_b.scatter(vals, yb, s=vsz, color=vcol, marker=vmk, edgecolor="white", lw=0.45, label=vlbl, zorder=4)
+    for dy in b_divs:
+        ax_b.axhline(dy, color="#94A3B8", lw=0.85, ls="--")
+
+    ax_b.axvline(92.5, color="#64748B", lw=0.9, ls="--")
+    ax_b.set_yticks(yb)
+    ax_b.set_yticklabels(["XGBoost (Default)" if m == "xgboost" else MODEL_LABELS[m] for m in core_unc], fontsize=7.9)
+    ax_b.set_ylim(-0.7, cur - 0.3)
+    ax_b.invert_yaxis()
+    ax_b.set_xlim(77.5, 97.5)
+    ax_b.set_xlabel("Conformance Score (0–100) Across ICS Definitions", fontsize=8.8)
+    ax_b.set_title("B. ICS Sensitivity & LOFO Stability (14 Core by Paradigm)", fontsize=9.8, pad=8)
+    ax_b.legend(loc="upper left", fontsize=6.9, framealpha=0.94)
+    ax_b.text(0.03, 0.44, "Real-data T2–3 Only:\nTuned GBDTs lead",
+              transform=ax_b.transAxes, ha="left", va="center", fontsize=6.9, color="#92400E",
+              bbox=dict(boxstyle="round,pad=0.25", fc="#FFFBEB", ec="#FCD34D", alpha=0.94))
+    ax_b.grid(axis="x", alpha=0.22, lw=0.6)
+
+    save_fig(fig, "fig7_learning_curve_and_sensitivity")
+
+
+def plot_fig_main4_scm_stress() -> None:
+    """Plot SCM Mediation, OOD Shift, and 10,000-row Cohort Scaling across the simplified model roster."""
+    scm_path = TABLES_DIR / "scm_stress_tests.json"
+    lc_path = TABLES_DIR / "learning_curve.json"
+    if not scm_path.exists():
+        return
+    scm = json.loads(scm_path.read_text(encoding="utf-8"))
+    med = scm.get("mediation_depmap", {})
+    ood = scm.get("ood_shift", {})
+
+    show_models = [
+        "tabdpt", "ccpfn", "tabpfn3_local", "tabicl",
+        "catboost_tuned", "xgb_tuned", "tabm", "econml_dml",
+    ]
+    present = [m for m in show_models if m in med.get("EGFR", {}) and m in ood.get("geuvadis_eur_to_yri", {})]
+
+    fig = plt.figure(figsize=(15.4, 5.6), facecolor="white")
+    gs = gridspec.GridSpec(1, 3, figure=fig, width_ratios=[1.0, 1.05, 1.08], wspace=0.25)
+
+    # Panel A: EGFR Mediation / d-Separation
+    ax1 = fig.add_subplot(gs[0, 0])
+    y = np.arange(len(present))
+    tot_v = [float(np.mean([r["cn_total_sd"] for r in med["EGFR"][m]])) for m in present]
+    dir_v = [float(np.mean([r["cn_direct_given_mrna_sd"] for r in med["EGFR"][m]])) for m in present]
+    att_v = [float(np.nanmean([r["mediation_attenuation"] for r in med["EGFR"][m]])) for m in present]
+
+    h = 0.34
+    xmin_a, xmax_a = -0.35, 1.50
+    ax1.barh(y - h / 2, np.clip(tot_v, xmin_a, xmax_a), height=h, color="#0284C7", alpha=0.85, label="Total CN Effect")
+    ax1.barh(y + h / 2, np.clip(dir_v, xmin_a, xmax_a), height=h, color="#D97706", alpha=0.88, label="Direct CN ($\\mid$ mRNA)")
+    ax1.axvline(0.0, color="#0F172A", lw=0.9)
+    ax1.axhline(3.5, color="#94A3B8", lw=0.85, ls="--")
+    for yi, tv, dv, av in zip(y, tot_v, dir_v, att_v):
+        xpos = max(tv, dv, 0.0) + 0.05
+        ax1.text(xpos, yi, f"{100*av:.0f}%", va="center", ha="left", fontsize=7.2, color="#334155")
+    ax1.set_yticks(y)
+    ax1.set_yticklabels([PAPER_LABELS[m] for m in present], fontsize=8.0)
+    ax1.invert_yaxis()
+    ax1.set_xlim(xmin_a, xmax_a)
+    ax1.set_xlabel("Standardized ICE Effect (SDs)", fontsize=8.4)
+    ax1.set_title("A. EGFR Mediation Attenuation", fontsize=9.6, pad=36)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=6.9, framealpha=0.95)
+    ax1.grid(axis="x", alpha=0.22, lw=0.6)
+
+    # Panel B: OOD Spurious-Shift R2
+    ax2 = fig.add_subplot(gs[0, 1])
+    geuv_r2 = [float(np.mean([x["r2_ood"] for x in ood["geuvadis_eur_to_yri"][m]])) for m in present]
+    gdsc_r2 = [float(np.mean([x["r2_ood"] for x in ood["gdsc2_leave_lineage_out"][m]])) for m in present]
+    met_r2 = [float(ood["metabonet_non_aid_to_aid"][m]["r2_ood"]) for m in present]
+
+    w = 0.25
+    xmin_b, xmax_b = -0.45, 0.42
+    ax2.barh(y - w, np.clip(geuv_r2, xmin_b, xmax_b), height=w, color="#059669", alpha=0.88, label="GEUVADIS (EUR$\\to$YRI)")
+    ax2.barh(y, np.clip(gdsc_r2, xmin_b, xmax_b), height=w, color="#7C3AED", alpha=0.85, label="GDSC2 (Lineage)")
+    ax2.barh(y + w, np.clip(met_r2, xmin_b, xmax_b), height=w, color="#EA580C", alpha=0.85, label="MetaboNet (AID)")
+    ax2.axvline(0.0, color="#0F172A", lw=0.9)
+    ax2.axhline(3.5, color="#94A3B8", lw=0.85, ls="--")
+    for yi, g_v in zip(y, geuv_r2):
+        if g_v < xmin_b:
+            ax2.text(xmin_b + 0.015, yi - w, f"{g_v:.2f}*", va="center", ha="left", fontsize=6.7, fontweight="bold", color="white")
+    ax2.set_yticks(y)
+    ax2.set_yticklabels([])
+    ax2.invert_yaxis()
+    ax2.set_xlim(xmin_b, xmax_b)
+    ax2.set_xlabel("OOD Held-out $R^2$ ($\\uparrow$; *DML clipped)", fontsize=8.4)
+    ax2.set_title("B. Out-of-Distribution Shift", fontsize=9.6, pad=36)
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=6.6, framealpha=0.95)
+    ax2.grid(axis="x", alpha=0.22, lw=0.6)
+
+    # Panel C: 500 -> 10,000-row Scaling on GPU
+    ax3 = fig.add_subplot(gs[0, 2])
+    if lc_path.exists():
+        lc = json.loads(lc_path.read_text(encoding="utf-8")).get("summary", {})
+        lc_models = ["catboost_tuned", "xgb_tuned", "tabm", "ccpfn", "tabicl", "tabdpt"]
+        sizes = [500, 2000, 10000]
+        x_pos = np.arange(len(sizes))
+        for m in lc_models:
+            if m not in lc:
+                continue
+            xs, r2s = [], []
+            for idx, n in enumerate(sizes):
+                rec = lc[m].get(str(n), {})
+                if rec.get("n_tasks", 0) > 0 and rec.get("macro_r2") is not None:
+                    xs.append(idx)
+                    r2s.append(rec["macro_r2"])
+            if xs:
+                is_fm = m in FM_MODELS
+                ax3.plot(xs, r2s, marker=MODEL_MARKERS.get(m, "o"),
+                         color=MODEL_COLORS.get(m, "#334155"),
+                         lw=2.1 if is_fm else 1.8, ls="-" if is_fm else "--",
+                         ms=6.0, label=PAPER_LABELS[m])
+        ax3.set_xticks(x_pos)
+        ax3.set_xticklabels(["500", "2,000", "10,000"], fontsize=8.0)
+        ax3.set_ylim(0.24, 0.52)
+        ax3.set_xlabel("Training Cohort Size ($n_{\\mathrm{train}}$)", fontsize=8.4)
+        ax3.set_ylabel("Macro Held-out $R^2$ ($\\uparrow$)", fontsize=8.4)
+        ax3.set_title("C. Cohort Scaling to 10,000 Rows", fontsize=9.6, pad=36)
+        ax3.legend(loc="lower left", ncol=2, fontsize=6.8, framealpha=0.94)
+        ax3.grid(True, alpha=0.22, lw=0.6)
+
+    save_fig(fig, "fig_main4_scm_stress")
 
 
 # ---------------------------------------------------------------------------
@@ -2935,18 +4357,26 @@ def main() -> None:
     print(f"Wrote {summary_path}", flush=True)
 
     write_latex_tables(summary, inv)
-    ics_map = write_main_leaderboard_table(summary)
+    ics_map, ics_sens = write_main_leaderboard_table(summary)
     print(f"Wrote LaTeX tables in {TABLES_DIR}", flush=True)
 
     print("Generating publication figures...", flush=True)
-    plot_fig1(summary)
+    import schematics
+    schematics.write_all()
+    rsvg = shutil.which("rsvg-convert")
+    for svg_stem in ("fig_intro_spurious", "fig_main1_overview"):
+        svg_path = FIGS_DIR / f"{svg_stem}.svg"
+        if svg_path.exists() and rsvg:
+            subprocess.run([rsvg, "-f", "pdf", "-o", str(FIGS_DIR / f"{svg_stem}.pdf"), str(svg_path)], check=True)
+            if DOCS_ASSETS_DIR.exists():
+                subprocess.run([rsvg, "-d", "300", "-p", "300", "-o", str(DOCS_ASSETS_DIR / f"{svg_stem}.png"), str(svg_path)], check=True)
+    if not (FIGS_DIR / "fig_main1_overview.svg").exists():
+        plot_fig_main1_overview()
     plot_fig_main2_pareto(summary, ics_map)
+    plot_fig_main3_biology_vs_failures(summary)
     plot_fig_main3_failures(summary)
-    plot_fig2(summary)
-    plot_fig3(summary)
-    plot_fig4(summary)
-    plot_fig5(summary)
-    plot_fig6(summary)
+    plot_fig_main5_negative_controls(summary)
+    plot_fig_main6_causal_stress()
     print(f"Done! Figures written to {FIGS_DIR}", flush=True)
 
 

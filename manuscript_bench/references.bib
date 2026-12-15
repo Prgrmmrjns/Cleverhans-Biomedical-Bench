@@ -309,6 +309,26 @@
   doi     = {10.1186/s41512-021-00092-9}
 }
 
+@article{feuerriegel2024,
+  author  = {Feuerriegel, Stefan and Frauen, Dennis and Melnychuk, Valentyn and Schweisthal, Jonas and Hess, Konstantin and Curth, Alicia and Bauer, Stefan and Kilbertus, Niki and Kohane, Isaac S. and van der Schaar, Mihaela},
+  title   = {Causal machine learning for predicting treatment outcomes},
+  journal = {Nature Medicine},
+  year    = {2024},
+  volume  = {30},
+  number  = {4},
+  pages   = {958--968},
+  doi     = {10.1038/s41591-024-02902-1}
+}
+
+@article{curth2021,
+  author  = {Curth, Alicia and Svensson, David and Weatherall, Jim and van der Schaar, Mihaela},
+  title   = {Really Doing Great at Estimating {CATE}? {A} Critical Look at {ML} Benchmarking Practices in Treatment Effect Estimation},
+  journal = {Proceedings of the Neural Information Processing Systems Track on Datasets and Benchmarks},
+  volume  = {1},
+  year    = {2021},
+  url     = {https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/2a79ea27c279e471f4d180b08d62b00a-Paper-round2.pdf}
+}
+
 @inproceedings{caruana2015,
   author    = {Caruana, Rich and Lou, Yin and Gehrke, Johannes and Koch, Paul and Sturm, Marc and Elhadad, No{\'e}mie},
   title     = {Intelligible Models for {HealthCare}: Predicting Pneumonia Risk and Hospital 30-day Readmission},
@@ -440,7 +460,7 @@
 }
 
 @article{docas2026,
-  author  = {Wolber, Jonas C. and Samadi, Moein E. and Sellin, Julia and Schuppert, Andreas},
+  author  = {Wolber, Jonas C. and Samadi, Moein E. and Sellin, Julia and M{\"u}cke, Martin and Schuppert, Andreas},
   title   = {Insulin dose--response alignment for glucose forecasting in type 1 diabetes},
   journal = {Intelligence-Based Medicine},
   year    = {2026},
@@ -839,4 +859,213 @@
   eprint        = {2506.07049},
   archivePrefix = {arXiv},
   primaryClass  = {cs.LG}
+}
+
+% ------------------------------------------------------------------------------
+% 7. Interpretability Pitfalls, Underspecification & Causal Benchmarks
+% ------------------------------------------------------------------------------
+
+@article{apley2020ale,
+  author  = {Apley, Daniel W. and Zhu, Jingyu},
+  title   = {Visualizing the effects of predictor variables in black box supervised learning models},
+  journal = {Journal of the Royal Statistical Society Series B: Statistical Methodology},
+  volume  = {82},
+  number  = {4},
+  pages   = {1059--1086},
+  year    = {2020},
+  doi     = {10.1111/rssb.12377}
+}
+
+@article{hooker2021permute,
+  author  = {Hooker, Giles and Mentch, Lucas and Zhou, Siyu},
+  title   = {Unrestricted permutation forces extrapolation: variable importance requires at least one more model, or there is no free variable importance},
+  journal = {Statistics and Computing},
+  volume  = {31},
+  number  = {6},
+  pages   = {82},
+  year    = {2021},
+  doi     = {10.1007/s11222-021-10057-z}
+}
+
+@inproceedings{molnar2022pitfalls,
+  author    = {Molnar, Christoph and K{\"o}nig, Gunnar and Herbinger, Julia and Freiesleben, Timo and Dandl, Susanne and Scholbeck, Christian A. and Casalicchio, Giuseppe and Grosse-Wentrup, Moritz and Bischl, Bernd},
+  title     = {General Pitfalls of Model-Agnostic Interpretation Methods for Machine Learning Models},
+  booktitle = {xxAI --- Beyond Explainable AI},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {13200},
+  publisher = {Springer},
+  pages     = {39--68},
+  year      = {2022},
+  doi       = {10.1007/978-3-031-04083-2_4}
+}
+
+@article{damour2022underspecification,
+  author  = {D'Amour, Alexander and Heller, Katherine and Moldovan, Dan and Adlam, Ben and Alipanahi, Babak and Beutel, Alex and Chen, Christina and Deaton, Jonathan and Eisenstein, Jacob and Hoffman, Matthew D. and others},
+  title   = {Underspecification Presents Challenges for Credibility in Modern Machine Learning},
+  journal = {Journal of Machine Learning Research},
+  volume  = {23},
+  number  = {226},
+  pages   = {1--61},
+  year    = {2022},
+  url     = {https://jmlr.org/papers/v23/20-1335.html}
+}
+
+@article{dorie2019acic,
+  author  = {Dorie, Vincent and Hill, Jennifer and Shalit, Uri and Scott, Marc and Cervone, Dan},
+  title   = {Automated versus Do-It-Yourself Methods for Causal Inference: Lessons Learned from a Data Analysis Competition},
+  journal = {Statistical Science},
+  volume  = {34},
+  number  = {1},
+  pages   = {43--68},
+  year    = {2019},
+  doi     = {10.1214/18-STS667}
+}
+
+@article{hill2011ihdp,
+  author  = {Hill, Jennifer L.},
+  title   = {Bayesian Nonparametric Modeling for Causal Inference},
+  journal = {Journal of Computational and Graphical Statistics},
+  volume  = {20},
+  number  = {1},
+  pages   = {217--240},
+  year    = {2011},
+  doi     = {10.1198/jcgs.2010.08162}
+}
+
+@article{neal2020realcause,
+  author        = {Neal, Brady and Huang, Chin-Wei and Raghupathi, Sunand},
+  title         = {{RealCause}: Realistic Causal Inference Benchmarking},
+  journal       = {arXiv},
+  year          = {2020},
+  eprint        = {2011.15007},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG}
+}
+
+@article{hollmann2023tabpfn1,
+  author  = {Hollmann, Noah and M{\"u}ller, Samuel and Eggensperger, Katharina and Hutter, Frank},
+  title   = {{TabPFN}: A Transformer That Solves Small Tabular Classification Problems in a Second},
+  journal = {International Conference on Learning Representations ({ICLR})},
+  year    = {2023}
+}
+
+@webpage{kumotabular2026,
+  author      = {{NVIDIA Corporation} and {Kumo AI}},
+  title       = {{Kumo Tabular} (\texttt{nvidia/kumo-tabular}): Single-pass in-context foundation model for tabular prediction},
+  type        = {Internet},
+  publisher   = {NVIDIA API Catalog},
+  year        = {2026},
+  url         = {https://build.nvidia.com/nvidia/kumo-tabular},
+  lastchecked = {2026-12-07}
+}
+
+@book{pearl2009causality,
+  title     = {Causality: Models, Reasoning, and Inference},
+  author    = {Pearl, Judea},
+  edition   = {2nd},
+  year      = {2009},
+  publisher = {Cambridge University Press},
+  address   = {Cambridge},
+  isbn      = {978-0521895606}
+}
+
+@book{hernan2020causal,
+  title     = {Causal Inference: What If},
+  author    = {Hern{\'a}n, Miguel A. and Robins, James M.},
+  year      = {2020},
+  publisher = {Chapman \& Hall/CRC},
+  address   = {Boca Raton}
+}
+
+@article{geirhos2020shortcut,
+  title     = {Shortcut learning in deep neural networks},
+  author    = {Geirhos, Robert and Jacobsen, J{\"o}rn-Henrik and Michaelis, Claudio and Zemel, Richard and Brendel, Wieland and Bethge, Matthias and Wichmann, Felix A.},
+  journal   = {Nature Machine Intelligence},
+  year      = {2020},
+  volume    = {2},
+  number    = {11},
+  pages     = {665--673},
+  doi       = {10.1038/s42256-020-00257-z}
+}
+
+@article{degrave2021shortcuts,
+  title     = {{AI} for radiographic {COVID-19} detection selects shortcuts over signal},
+  author    = {DeGrave, Alex J. and Janizek, Joseph D. and Lee, Su-In},
+  journal   = {Nature Machine Intelligence},
+  year      = {2021},
+  volume    = {3},
+  number    = {7},
+  pages     = {610--619},
+  doi       = {10.1038/s42256-021-00338-7}
+}
+
+@inproceedings{oakdenrayner2020hidden,
+  title     = {Hidden stratification causes clinically meaningful failures in machine learning for medical imaging},
+  author    = {Oakden-Rayner, Luke and Dunnmon, Jared and Carneiro, Gustavo and R{\'e}, Christopher},
+  booktitle = {Proceedings of the ACM Conference on Health, Inference, and Learning (CHIL '20)},
+  year      = {2020},
+  pages     = {151--159},
+  doi       = {10.1145/3368555.3384468}
+}
+
+@article{lipsitch2010negative,
+  title     = {Negative controls: a tool for detecting confounding and bias in observational studies},
+  author    = {Lipsitch, Marc and Tchetgen Tchetgen, Eric and Cohen, Ted},
+  journal   = {Epidemiology},
+  year      = {2010},
+  volume    = {21},
+  number    = {3},
+  pages     = {383--388},
+  doi       = {10.1097/EDE.0b013e3181d61eeb}
+}
+
+@article{prosperi2020causal,
+  title     = {Causal inference and counterfactual prediction in machine learning for actionable healthcare},
+  author    = {Prosperi, Mattia and Guo, Yi and Sperrin, Matthew and Koopman, James S. and Min, Jae S. and He, Xing and Rich, Shannan N. and Wang, Mo and Buchan, Iain E. and Bian, Jiang},
+  journal   = {Nature Machine Intelligence},
+  year      = {2020},
+  volume    = {2},
+  number    = {7},
+  pages     = {369--375},
+  doi       = {10.1038/s42256-020-0197-y}
+}
+
+@article{subbaswamy2020shift,
+  title     = {From development to deployment: dataset shift, causality, and shift-stable models in health {AI}},
+  author    = {Subbaswamy, Adarsh and Saria, Suchi},
+  journal   = {Biostatistics},
+  year      = {2020},
+  volume    = {21},
+  number    = {2},
+  pages     = {345--352},
+  doi       = {10.1093/biostatistics/kxz041}
+}
+
+@article{castro2020causality,
+  title     = {Causality matters in medical imaging},
+  author    = {Castro, Daniel C. and Walker, Ian and Glocker, Ben},
+  journal   = {Nature Communications},
+  year      = {2020},
+  volume    = {11},
+  number    = {1},
+  pages     = {3673},
+  doi       = {10.1038/s41467-020-17478-w}
+}
+
+@inproceedings{grinsztajn2022trees,
+  title     = {Why do tree-based models still outperform deep learning on typical tabular data?},
+  author    = {Grinsztajn, L{\'e}o and Oyallon, Edouard and Varoquaux, Ga{\"e}l},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {35},
+  pages     = {507--520},
+  year      = {2022}
+}
+
+@article{gardner2023tableshift,
+  title     = {Benchmarking Distribution Shift in Tabular Data with {TableShift}},
+  author    = {Gardner, Josh and Popovic, Zoran and Schmidt, Ludwig},
+  journal   = {Advances in Neural Information Processing Systems},
+  volume    = {36},
+  pages     = {53385--53432},
+  year      = {2023}
 }

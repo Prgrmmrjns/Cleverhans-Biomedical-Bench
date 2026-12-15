@@ -1,0 +1,170 @@
+{
+  "xgb_tuned": {
+    "by_task": {
+      "ventilation_etco2_h5": {
+        "native_r2": 0.1808,
+        "imputed_r2": 0.1488,
+        "delta_r2": 0.032,
+        "native_sign": 0.84,
+        "imputed_sign": 0.8489,
+        "delta_sign": -0.0089,
+        "native_smooth": 0.4733,
+        "imputed_smooth": 0.3178,
+        "delta_smooth": 0.1556
+      },
+      "treadmill_speed_hr": {
+        "native_r2": 0.5555,
+        "imputed_r2": 0.554,
+        "delta_r2": 0.0014,
+        "native_sign": 1.0,
+        "imputed_sign": 1.0,
+        "delta_sign": 0.0,
+        "native_smooth": 0.4156,
+        "imputed_smooth": 0.4067,
+        "delta_smooth": 0.0089
+      },
+      "propofol_bis_h5": {
+        "native_r2": 0.2533,
+        "imputed_r2": 0.2567,
+        "delta_r2": -0.0034,
+        "native_sign": 0.9933,
+        "imputed_sign": 1.0,
+        "delta_sign": -0.0067,
+        "native_smooth": 0.2578,
+        "imputed_smooth": 0.2556,
+        "delta_smooth": 0.0022
+      }
+    },
+    "macro_delta": {
+      "delta_r2": 0.01,
+      "delta_sign": -0.0052,
+      "delta_smooth": 0.0556
+    }
+  },
+  "catboost_tuned": {
+    "by_task": {
+      "ventilation_etco2_h5": {
+        "native_r2": 0.1976,
+        "imputed_r2": 0.1848,
+        "delta_r2": 0.0128,
+        "native_sign": 0.8267,
+        "imputed_sign": 0.7911,
+        "delta_sign": 0.0356,
+        "native_smooth": 0.74,
+        "imputed_smooth": 0.66,
+        "delta_smooth": 0.08
+      },
+      "treadmill_speed_hr": {
+        "native_r2": 0.5565,
+        "imputed_r2": 0.5557,
+        "delta_r2": 0.0008,
+        "native_sign": 1.0,
+        "imputed_sign": 1.0,
+        "delta_sign": 0.0,
+        "native_smooth": 0.36,
+        "imputed_smooth": 0.3556,
+        "delta_smooth": 0.0044
+      },
+      "propofol_bis_h5": {
+        "native_r2": 0.2523,
+        "imputed_r2": 0.2625,
+        "delta_r2": -0.0102,
+        "native_sign": 0.9844,
+        "imputed_sign": 0.9889,
+        "delta_sign": -0.0044,
+        "native_smooth": 0.7044,
+        "imputed_smooth": 0.5511,
+        "delta_smooth": 0.1533
+      }
+    },
+    "macro_delta": {
+      "delta_r2": 0.0011,
+      "delta_sign": 0.0104,
+      "delta_smooth": 0.0792
+    }
+  },
+  "lgbm_tuned": {
+    "by_task": {
+      "ventilation_etco2_h5": {
+        "native_r2": 0.1781,
+        "imputed_r2": 0.1661,
+        "delta_r2": 0.012,
+        "native_sign": 0.8467,
+        "imputed_sign": 0.88,
+        "delta_sign": -0.0333,
+        "native_smooth": 0.1622,
+        "imputed_smooth": 0.0867,
+        "delta_smooth": 0.0756
+      },
+      "treadmill_speed_hr": {
+        "native_r2": 0.5543,
+        "imputed_r2": 0.5533,
+        "delta_r2": 0.0011,
+        "native_sign": 1.0,
+        "imputed_sign": 1.0,
+        "delta_sign": 0.0,
+        "native_smooth": 0.3911,
+        "imputed_smooth": 0.4022,
+        "delta_smooth": -0.0111
+      },
+      "propofol_bis_h5": {
+        "native_r2": 0.2582,
+        "imputed_r2": 0.2589,
+        "delta_r2": -0.0007,
+        "native_sign": 0.9933,
+        "imputed_sign": 0.9933,
+        "delta_sign": 0.0,
+        "native_smooth": 0.3289,
+        "imputed_smooth": 0.4333,
+        "delta_smooth": -0.1044
+      }
+    },
+    "macro_delta": {
+      "delta_r2": 0.0041,
+      "delta_sign": -0.0111,
+      "delta_smooth": -0.0133
+    }
+  },
+  "tabicl": {
+    "by_task": {
+      "ventilation_etco2_h5": {
+        "native_r2": 0.1489,
+        "imputed_r2": 0.1497,
+        "delta_r2": -0.0007,
+        "native_sign": 0.8889,
+        "imputed_sign": 0.8978,
+        "delta_sign": -0.0089,
+        "native_smooth": 0.7578,
+        "imputed_smooth": 0.7556,
+        "delta_smooth": 0.0022
+      },
+      "treadmill_speed_hr": {
+        "native_r2": 0.7427,
+        "imputed_r2": 0.7437,
+        "delta_r2": -0.001,
+        "native_sign": 1.0,
+        "imputed_sign": 1.0,
+        "delta_sign": 0.0,
+        "native_smooth": 0.5911,
+        "imputed_smooth": 0.5978,
+        "delta_smooth": -0.0067
+      },
+      "propofol_bis_h5": {
+        "native_r2": 0.2136,
+        "imputed_r2": 0.2149,
+        "delta_r2": -0.0013,
+        "native_sign": 1.0,
+        "imputed_sign": 1.0,
+        "delta_sign": 0.0,
+        "native_smooth": 0.1156,
+        "imputed_smooth": 0.1067,
+        "delta_smooth": 0.0089
+      }
+    },
+    "macro_delta": {
+      "delta_r2": -0.001,
+      "delta_sign": -0.003,
+      "delta_smooth": 0.0015
+    }
+  }
+}

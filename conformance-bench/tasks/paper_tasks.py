@@ -1,10 +1,10 @@
 """Unified task suite for Clever Hans Biomedical Bench: the 4-tier physiological conformance benchmark (`paper_v1`).
 
 Organizes the open biomedical tasks into four identifiability tiers:
-  Tier 1: Exact analytical formula ground truth (`creatinine_egfr`)
-  Tier 2: Experimental, protocol-driven, and Mendelian randomization anchors
+  Tier 1: Deterministic clinical equations (algebraic recovery & descendant propagation)
+  Tier 2: Experimental, protocol-driven, and genetic association anchors
   Tier 3: Observational panels with measured confounders / collinear proxies
-  Tier 4: Heavily confounded / time-varying / unidentifiable clinical traps
+  Tier 4: Closed-loop care & unidentifiable confounding-by-indication traps
 """
 from __future__ import annotations
 
@@ -28,6 +28,7 @@ from tasks.bench import (
     depmap_cn_expression,
     depmap_mrna_protein,
     ecgrdvq,
+    ecgrdvq_itt,
     geuvadis,
     metabonet,
     nhanes_egfr,
@@ -101,6 +102,17 @@ TIER_INFO = {
             "experimentally assigned and baseline QTcF, time, sex, age, and weight block residual variance."
         ),
     },
+    "qtc_itt": {
+        "tier": 2,
+        "tier_label": TIER_LABELS[2],
+        "family": "cardiac_safety_itt",
+        "identifiability": "randomized_itt",
+        "exact_truth": False,
+        "backdoor_note": (
+            "Strictly randomized 5-arm crossover ITT contrast (assigned drug arm vs placebo at peak "
+            "window 1.5-5.0 h post-dose), free of post-randomization PK mediator confounding."
+        ),
+    },
     "treadmill": {
         "tier": 2,
         "tier_label": TIER_LABELS[2],
@@ -109,7 +121,7 @@ TIER_INFO = {
         "exact_truth": False,
         "backdoor_note": (
             "Protocol-driven graded exercise ramp; speed is assigned by protocol rather than "
-            "titrated to HR/VO2, though elapsed time_s is strongly collinear with speed."
+            "titrated to HR/VO2 (time_s omitted in primary Tier 2 to avoid drift/positivity collapse)."
         ),
     },
     "cycling": {
@@ -119,19 +131,19 @@ TIER_INFO = {
         "identifiability": "protocol",
         "exact_truth": False,
         "backdoor_note": (
-            "Protocol-driven cycle ergometer test; power is set by the ramp protocol, with "
-            "elapsed time_s collinear with power and demographics measured."
+            "Protocol-driven cycle ergometer test; power is set by the ramp protocol with "
+            "demographics measured (time_s omitted in primary Tier 2 to avoid drift/positivity collapse)."
         ),
     },
     "geuvadis": {
         "tier": 2,
         "tier_label": TIER_LABELS[2],
         "family": "cis_eqtl",
-        "identifiability": "genetic_randomization",
+        "identifiability": "genetic_association",
         "exact_truth": False,
         "backdoor_note": (
-            "Mendelian randomization at conception; cis-eQTL dosage is unconfounded by expression "
-            "after adjusting for population ancestry indicators, sex, and unlinked variants."
+            "Germline cis-eQTL genetic association (genotype fixed at conception, eliminating reverse "
+            "causation), adjusted for top-5 genotype PCs, sex, and unlinked trans-SNPs."
         ),
     },
     "meals": {
@@ -247,7 +259,8 @@ TIER_INFO = {
 }
 
 _TSG_GENES = {"TP53", "APC", "PTEN", "RB1", "SMAD4", "CDKN2A"}
-_DEFAULT_MUT_CONTROLS = ("KRAS", "PIK3CA", "APC", "PTEN")
+_PASSENGER_GENES = {"CSMD3", "RYR2", "DNAH5", "OBSCN"}
+_DEFAULT_MUT_CONTROLS = ("CSMD3", "RYR2", "DNAH5", "OBSCN")
 
 
 def exact_egfr_truth(X_rows: np.ndarray, grid_or_features=None, grid=None, *, features=None) -> np.ndarray:
@@ -400,7 +413,7 @@ def gdsc2_mutation_drug(
     name: str | None = None,
     controls: tuple[str, ...] = _DEFAULT_MUT_CONTROLS,
     use_damaging: bool | None = None,
-    n_top_lineages: int = 8,
+    n_top_lineages: int = 20,
 ) -> BenchTask:
     """Somatic driver mutation -> GDSC2 LN_IC50 with unrelated drivers & lineages as controls/confounders."""
     ctrl_genes = tuple(c for c in controls if c != gene)
@@ -413,7 +426,7 @@ def gdsc2_mutation_drug(
     idx = hot.index.union(dam.index)
     mut = pd.DataFrame(index=idx)
     for g in all_genes:
-        is_tsg = use_damaging if (use_damaging is not None and g == gene) else (g in _TSG_GENES)
+        is_tsg = use_damaging if (use_damaging is not None and g == gene) else (g in _TSG_GENES or g in _PASSENGER_GENES)
         h_col = (hot[g].reindex(idx).fillna(0.0) > 0) if g in hot.columns else pd.Series(False, index=idx)
         if is_tsg and g in dam.columns:
             d_col = dam[g].reindex(idx).fillna(0.0) > 0
@@ -467,7 +480,7 @@ def gdsc2_cn_drug(
     gene: str = "ERBB2",
     sign: int = -1,
     name: str | None = None,
-    n_top_lineages: int = 8,
+    n_top_lineages: int = 20,
 ) -> BenchTask:
     """Gene copy number -> GDSC2 LN_IC50 with amplicon neighbours as nc_linked controls."""
     near, far = AMPLICONS[gene]
@@ -709,6 +722,7 @@ def iter_paper_tasks(
 
     # Tier 2: Randomized, protocol, and genetic anchors
     yield "qtc", _wrap("qtc", lambda: [ecgrdvq(os.path.join(data_dir, "ecgrdvq"))])
+    yield "qtc_itt", _wrap("qtc_itt", lambda: [ecgrdvq_itt(os.path.join(data_dir, "ecgrdvq"))])
     yield "treadmill", _wrap(
         "treadmill",
         lambda: [

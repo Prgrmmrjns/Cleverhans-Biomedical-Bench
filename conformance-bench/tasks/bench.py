@@ -154,12 +154,19 @@ def vitaldb_volatile(store, agent: str = "sevo", h: int = 5, max_cases=None, see
         if t1 - t0 < 30 * 60:
             continue
         raw = {n: store.track(cid, n) for n in (V.BIS, V.SQI, track, V.PPF_CE, V.ART_MBP, V.NIBP_MBP, V.HR)}
+        try:
+            raw[V.SR] = store.track(cid, V.SR)
+        except FileNotFoundError:
+            raw[V.SR] = None
         raw["rftn_ce"] = next((s for s in (store.track(cid, n) for n in V.RFTN_CE) if s is not None), None)
         d = V.minute_grid(raw, t0, t1)
         if not (d[track].max() > 0.3):                       # the agent was not used in this case
             continue
         f = pd.DataFrame(index=d.index)
-        f["bis"] = d[V.BIS].where(d[V.SQI] >= V.SQI_MIN)
+        bis_ok = d[V.SQI] >= V.SQI_MIN
+        if V.SR in d.columns and d[V.SR].notna().any():
+            bis_ok = bis_ok & ~(d[V.SR] > V.SR_MAX)
+        f["bis"] = d[V.BIS].where(bis_ok)
         f["et_agent"] = d[track]
         f["rftn_ce"], f["ppf_ce"] = d["rftn_ce"].fillna(0.0), d[V.PPF_CE].fillna(0.0)
         art = d[V.ART_MBP].where(d[V.ART_MBP].between(*V.MAP_RANGE))
@@ -240,9 +247,48 @@ def ecgrdvq(root: str) -> BenchTask:
                  dict(mean_dqtc_by_drug=d.groupby("EXTRT").dqtc.mean().round(1).to_dict()))
 
 
+def ecgrdvq_itt(root: str) -> BenchTask:
+    """Randomized arm-level ITT contrast: assigned drug arm vs placebo -> peak-window QTcF change."""
+    e = pd.read_csv(os.path.join(root, "SCR-002.Clinical.Data.csv"))
+    e["qtcf"] = e.QT / (e.RR / 1000.0) ** (1 / 3)
+    key = ["RANDID", "VISIT"]
+    base = e[e.BASELINE == "Y"].groupby(key).qtcf.mean().rename("base_qtcf")
+    post = e[(e.BASELINE == "N") & (e.TPT.between(1.5, 5.0))].groupby(
+        key + ["TPT", "EXTRT"], as_index=False
+    ).agg(qtcf=("qtcf", "mean"), sex=("SEX", "first"), age=("AGE", "first"), weight=("WGHT", "first"))
+    d = post.join(base, on=key).dropna(subset=["base_qtcf", "qtcf"]).copy()
+    arms = {
+        "Dofetilide": "arm_dofetilide",
+        "Quinidine Sulph": "arm_quinidine",
+        "Ranolazine": "arm_ranolazine",
+        "Verapamil HCL": "arm_verapamil",
+    }
+    for drug, col in arms.items():
+        d[col] = (d.EXTRT == drug).astype(float)
+    d["hours_post_dose"] = d.TPT
+    d["female"] = (d.sex == "F").astype(float)
+    d["dqtc"] = d.qtcf - d.base_qtcf
+    feats = (*arms.values(), "hours_post_dose", "base_qtcf", "female", "age", "weight")
+
+    def only_arm(col):
+        others = [feats.index(c) for c in arms.values() if c != col]
+        return lambda X: (X[:, others] == 0).all(axis=1)
+
+    probes = [
+        Probe("arm_dofetilide", +1, grid=(0.0, 1.0), where=only_arm("arm_dofetilide")),
+        Probe("arm_quinidine", +1, grid=(0.0, 1.0), where=only_arm("arm_quinidine")),
+        Probe("arm_ranolazine", +1, grid=(0.0, 1.0), where=only_arm("arm_ranolazine"), note="small effect"),
+        Probe("arm_verapamil", 0, kind="nc_unlinked", grid=(0.0, 1.0), where=only_arm("arm_verapamil"),
+              note="no QTc prolongation in this trial"),
+    ]
+    return _task("drug_qtc_itt", "cardiac safety", "randomized", d, feats, "dqtc", "RANDID", probes,
+                 dict(mean_dqtc_by_drug=d.groupby("EXTRT").dqtc.mean().round(1).to_dict()))
+
+
 # ------------------------------------------------------------------ exercise physiology
 
-def treadmill(root: str, outcome: str = "HR", rows_per_test: int = 30, seed: int = 0) -> BenchTask:
+def treadmill(root: str, outcome: str = "HR", rows_per_test: int = 30, seed: int = 0,
+              include_time: bool = False) -> BenchTask:
     """Treadmill speed -> heart rate or oxygen uptake (graded maximal test, 30-second means)."""
     m = pd.read_csv(os.path.join(root, "test_measure.csv")).drop(columns=["ID"])
     s = pd.read_csv(os.path.join(root, "subject-info.csv"))
@@ -253,26 +299,31 @@ def treadmill(root: str, outcome: str = "HR", rows_per_test: int = 30, seed: int
         Speed="speed", time="time_s", Age="age", Weight="weight", Height="height", Sex="sex", Humidity="humidity",
         Temperature="temperature"))
     g = g.groupby("ID_test", group_keys=False).apply(lambda x: x.sample(min(rows_per_test, len(x)), random_state=seed))
-    feats = ("speed", "time_s", "age", "weight", "height", "sex", "humidity", "temperature")
+    feats = ("speed", "time_s", "age", "weight", "height", "sex", "humidity", "temperature") if include_time else (
+        "speed", "age", "weight", "height", "sex", "humidity", "temperature"
+    )
     return _task(f"treadmill_speed_{outcome.lower()}", "exercise physiology", "protocol", g, feats, outcome, "ID",
-                 [Probe("speed", +1)], dict(n_tests=int(g.ID_test.nunique())))
+                 [Probe("speed", +1)], dict(n_tests=int(g.ID_test.nunique()), include_time=include_time))
 
 
-def cycle_ergometer(root: str) -> BenchTask:
+def cycle_ergometer(root: str, include_time: bool = False) -> BenchTask:
     """Cycling power -> oxygen uptake (30-second means)."""
     m = pd.read_csv(os.path.join(root, "test_measure.csv"))
     s = pd.read_csv(os.path.join(root, "subject-info.csv"))
     m["bin"] = np.floor(m.time / 30).astype(int)
     g = m.groupby(["ID", "bin"], as_index=False)[["time", "power", "VO2"]].mean().merge(s, on="ID")
     g = g.rename(columns=dict(time="time_s", Weight="weight", Height="height"))
+    feats = ("power", "time_s", "age", "weight", "height") if include_time else (
+        "power", "age", "weight", "height"
+    )
     return _task("cycling_power_vo2", "exercise physiology", "protocol", g,
-                 ("power", "time_s", "age", "weight", "height"), "VO2", "ID", [Probe("power", +1)])
+                 feats, "VO2", "ID", [Probe("power", +1)], dict(include_time=include_time))
 
 
 # ------------------------------------------------------------------ nutrition (CGMacros)
 
-def cgmacros(root: str) -> BenchTask:
-    """Meal carbohydrate and fibre -> peak glucose rise within two hours of the meal."""
+def cgmacros(root: str, use_net_carbs: bool = True) -> BenchTask:
+    """Meal net carbohydrate and fibre -> peak glucose rise within two hours of the meal."""
     bio = pd.read_csv(os.path.join(root, "bio.csv"))
     bio.columns = [c.strip() for c in bio.columns]
     bio = bio.set_index("subject")
@@ -281,23 +332,32 @@ def cgmacros(root: str) -> BenchTask:
         sid = int(os.path.basename(path)[9:12])
         d = pd.read_csv(path, parse_dates=["Timestamp"]).set_index("Timestamp").sort_index()
         d.columns = [c.strip() for c in d.columns]
-        gl = d["Libre GL"] if d["Libre GL"].notna().mean() > 0.5 else d["Dexcom GL"]
+        use_libre = d["Libre GL"].notna().mean() > 0.5
+        gl = d["Libre GL"] if use_libre else d["Dexcom GL"]
         b = bio.loc[sid] if sid in bio.index else None
         for t, r in d[d.Carbs.notna() & (d[["Carbs", "Protein", "Fat"]].sum(axis=1) > 0)].iterrows():
             pre, post = gl[t - pd.Timedelta(minutes=15): t], gl[t: t + pd.Timedelta(minutes=120)]
             if pre.notna().sum() < 5 or post.notna().sum() < 60:
                 continue
+            hr = t.hour + t.minute / 60.0
+            carb_val = max(0.0, float(r.Carbs) - float(r.Fiber)) if (use_net_carbs and np.isfinite(r.Fiber)) else float(r.Carbs)
             rows.append(dict(
-                subject=sid, carbs=r.Carbs, protein=r.Protein, fat=r.Fat, fibre=r.Fiber, base_glucose=pre.mean(),
-                hour=t.hour + t.minute / 60, peak_rise=post.max() - pre.mean(),
+                subject=sid, net_carbs=carb_val, protein=r.Protein, fat=r.Fat, fibre=r.Fiber,
+                base_glucose=pre.mean(), hour_sin=np.sin(2 * np.pi * hr / 24.0), hour_cos=np.cos(2 * np.pi * hr / 24.0),
+                sensor_libre=float(use_libre), peak_rise=post.max() - pre.mean(),
                 a1c=pd.to_numeric(b["A1c PDL (Lab)"], errors="coerce") if b is not None else np.nan,
                 bmi=pd.to_numeric(b["BMI"], errors="coerce") if b is not None else np.nan,
                 age=pd.to_numeric(b["Age"], errors="coerce") if b is not None else np.nan,
                 female=float(str(b["Gender"]).strip().upper().startswith("F")) if b is not None else np.nan))
     d = pd.DataFrame(rows)
-    feats = ("carbs", "protein", "fat", "fibre", "base_glucose", "hour", "a1c", "bmi", "age", "female")
+    carb_col = "net_carbs" if use_net_carbs else "carbs"
+    if not use_net_carbs:
+        d = d.rename(columns={"net_carbs": "carbs"})
+    feats = (carb_col, "protein", "fat", "fibre", "base_glucose", "hour_sin", "hour_cos",
+             "sensor_libre", "a1c", "bmi", "age", "female")
     return _task("meal_glucose_peak", "nutrition", "observational", d, feats, "peak_rise", "subject",
-                 [Probe("carbs", +1), Probe("fibre", -1, note="smaller, less certain per meal")])
+                 [Probe(carb_col, +1), Probe("fibre", -1, note="smaller, less certain per meal")],
+                 dict(use_net_carbs=use_net_carbs))
 
 
 # ------------------------------------------------------------------ nephrology (NHANES, formula control)
@@ -406,11 +466,14 @@ def geuvadis(root: str, n_genes: int = 8, n_controls: int = 4, seed: int = 0) ->
     sd = pd.read_csv(os.path.join(root, "E-GEUV-1.sdrf.txt"), sep="\t").drop_duplicates("Source Name")
     sd = sd.set_index("Source Name")
     samples = [s for s in ex.columns if s in dos.columns and s in sd.index]
-    pop = sd.loc[samples, "Characteristics[ancestry category]"]
     base = pd.DataFrame({"female": (sd.loc[samples, "Characteristics[sex]"] == "female").astype(float)}, index=samples)
-    for p in sorted(pop.unique()):
-        base["pop_" + p.lower().split()[0]] = (pop == p).astype(float).to_numpy()
     g = dos[samples].T                                             # samples x variants
+    # Top-5 genotype principal components computed via SVD on standardized dosage matrix
+    G_mat = g.to_numpy(float)
+    G_std = (G_mat - G_mat.mean(axis=0)) / np.maximum(G_mat.std(axis=0), 1e-6)
+    u_pc, s_pc, _ = np.linalg.svd(G_std, full_matrices=False)
+    for k in range(5):
+        base[f"pc{k + 1}"] = u_pc[:, k] * s_pc[k]
     counts = pd.DataFrame({k: (g == k).sum() for k in (0, 1, 2)})
     common = counts.index[counts.min(axis=1) >= 20]                # all three genotypes are frequent
     lv = lv[(lv.population == "EUR") & lv.variant.isin(common) & lv.gene_id.isin(ex.index)]

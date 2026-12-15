@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Clever Hans Biomedical Bench — Physiological Conformance Benchmark</title>
-  <meta name="description" content="Open-access 4-tier causal identifiability benchmark evaluating physiological conformance of tabular foundation models, causal frameworks, and classical ML across 35 biomedical tasks." />
+  <meta name="description" content="Open-access 4-tier causal identifiability framework for auditing physiological conformance in tabular machine learning and foundation models across 35 biomedical tasks." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -28,21 +28,21 @@
   <main>
     <section class="hero" style="border-top:none;">
       <div class="container">
-        <div class="hero-badge">Open-Access · 35 Tasks · 17 Families · 19 Models · Zero DUA</div>
+        <div class="hero-badge">Open-Access · 35 Tasks · 17 Families · 22 Models · Zero DUA</div>
         <h1>Clever Hans Biomedical Bench</h1>
         <p class="hero-sub">
-          High held-out <em>R</em>² does not guarantee that a tabular foundation model obeys physiology.
-          Audit counterfactual sign, per-row ICE monotonicity, negative-control selectivity, and confounding by indication across four causal identifiability tiers.
+          High held-out <em>R</em>² does not guarantee that a model obeys physiology.
+          Audit counterfactual sign, per-row ICE monotonicity, negative-control selectivity, and confounding by indication across 22 models—including 50-trial CV-bagged tuned GBDTs and six tabular foundation models.
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#quickstart">Download &amp; Run Benchmark</a>
-          <a class="btn btn-secondary" href="#leaderboard">Explore 19-Model Leaderboard</a>
+          <a class="btn btn-secondary" href="#leaderboard">Explore 22-Model Leaderboard</a>
           <a class="btn btn-secondary" href="https://github.com/Prgrmmrjns/Cleverhans-Biomedical-Bench" target="_blank" rel="noopener">GitHub Repository</a>
         </div>
 
         <div class="kpi-grid">
           <div class="kpi"><div class="kpi-val">35 Tasks</div><div class="kpi-lbl">17 biomedical families · 3 grouped splits</div></div>
-          <div class="kpi"><div class="kpi-val">19 Models</div><div class="kpi-lbl">FMs, Causal PFN, Tuned GBDTs, DML &amp; DAG</div></div>
+          <div class="kpi"><div class="kpi-val">22 Models</div><div class="kpi-lbl">6 FMs, CV-Bagged GBDTs, DML &amp; DAG</div></div>
           <div class="kpi"><div class="kpi-val">4 Tiers</div><div class="kpi-lbl">Exact law → Randomized → Clinical traps</div></div>
           <div class="kpi"><div class="kpi-val">0 DUA</div><div class="kpi-lbl">100% open-access public datasets</div></div>
         </div>
@@ -56,20 +56,21 @@
     <section id="leaderboard">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-eyebrow">Live Results · 1,995 Cells · 0 Failures</div>
-          <h2>19-Model Conformance Leaderboard</h2>
+          <div class="sec-eyebrow">Live Results · 2,310 Cells · 0 Failures</div>
+          <h2>22-Model Conformance Leaderboard</h2>
           <p class="sec-desc">
-            Ranked by tier-balanced <strong>Identifiable Conformance Score (ICS, 0–100)</strong> — equal-weighted mean of 4 bounded pillars on identifiable Tiers 1–3 (Sign, sign-invariant Smoothness, Selectivity, Tier 1 Exact Fidelity) — alongside held-out R² and Tier 4b Confounding Trap Sign (T1D + BP meds). Click any column header to sort.
+            Ranked by <strong>Primary Clean Equal-Tier ICS (0–100)</strong> — weighting Tier 1 (3 non-derived analytical laws), Tier 2 (3 quasi-experimental families), and Tier 3 (4 observational families) equally with sign-invariant smoothness (<em>K</em> &ge; 3) and unlinked selectivity — alongside held-out R², Tier 4a smoothness, and Tier 4b positive-control calibration. Click any column header to sort.
           </p>
         </div>
 
         <div class="toolbar">
           <div class="pills">
-            <button class="pill active" data-group="All">All (19)</button>
-            <button class="pill" data-group="Foundation Models">Foundation Models (5)</button>
+            <button class="pill active" data-group="All">All (22)</button>
+            <button class="pill" data-group="Foundation Models">Foundation Models (6)</button>
+            <button class="pill" data-group="Tuned GBDTs">Tuned GBDTs (4)</button>
             <button class="pill" data-group="Causal & Constrained">Causal &amp; Constrained (4)</button>
             <button class="pill" data-group="Deep & GAM">Deep &amp; GAM (2)</button>
-            <button class="pill" data-group="Classical">Classical &amp; Tuned GBDTs (8)</button>
+            <button class="pill" data-group="Classical">Classical (6)</button>
           </div>
           <div style="display:flex;gap:8px;">
             <button class="pill" id="dl-csv">Download CSV</button>
@@ -85,12 +86,12 @@
                 <th>Paradigm</th>
                 <th data-key="ics" class="sorted">ICS (0–100) ↑</th>
                 <th data-key="r2">Mean R² ↑</th>
-                <th data-key="sign">Sign Agr ↑</th>
-                <th data-key="mv">ICE Mono Viol ↓</th>
-                <th data-key="exc">Excursion SD ↓</th>
-                <th data-key="sel">Selectivity ↑</th>
-                <th data-key="t1_rmse">T1 Exact RMSE (SD) ↓</th>
-                <th data-key="t4_sign">T4b Trap Sign ↑</th>
+                <th data-key="s_t1">S<sub>T1</sub> ↑</th>
+                <th data-key="s_t2">S<sub>T2</sub> ↑</th>
+                <th data-key="s_t3">S<sub>T3</sub> ↑</th>
+                <th data-key="fid3">Fid<sub>3</sub> ↑</th>
+                <th data-key="t4a_smooth">T4a Smo. ↑</th>
+                <th data-key="t4_sign">T4b Trap ↑</th>
               </tr>
             </thead>
             <tbody id="lb-body"></tbody>
@@ -143,33 +144,35 @@
 
         <div class="findings-grid">
           <div class="finding">
-            <h4>1. Foundation Models &amp; Causal PFNs Cut Staircase Reversals 3–7×</h4>
-            <p><code>TabPFN-4</code> leads R² (<strong>0.568</strong>), <code>TabDPT</code> leads exact Tier 1 curve recovery (<strong>0.073 SD</strong>), and continuous-treatment <code>CCPFN</code> cuts multi-point ICE monotonicity violations to <strong>0.073</strong> vs. <strong>0.420–0.555</strong> for GBDTs.</p>
+            <h4>1. CV-Bagged GBDTs Close the Composite Gap; Paradigms Complement Each Other</h4>
+            <p>50-trial CV-bagged HPO lifts <code>CatBoost (Tuned)</code> to <strong>93.7 ICS</strong> (<code>p_holm = 1.00</code> vs. all 6 FMs: <strong>92.5–94.5</strong>). Tuned GBDTs lead Tier 3 observational tasks (<code>S<sub>T3</sub></code> up to <strong>0.916</strong>) and scale to <em>n</em>=10,000, while FMs lead Tier 1 exact clinical laws (<code>Fid<sub>3</sub></code> <strong>0.936–0.988</strong>, led by <code>Kumo Tabular</code> <strong>0.988</strong>), noisy VitalDB smoothness (<code>CCPFN</code> <strong>0.916</strong>), and overall R² (<code>TabPFN-4</code> <strong>0.568</strong>, <code>Kumo Tabular</code> <strong>0.552</strong>).</p>
           </div>
           <div class="finding">
-            <h4>2. Accuracy Decouples from Conformance (and Inverts in T1D)</h4>
-            <p>Within identifiable Tiers 2–3, held-out R² is uncorrelated with ICE monotonicity (τ<sub>b</sub> = +0.054 and −0.027). In closed-loop T1D glucose, higher R² correlates <em>negatively</em> with causal sign (τ<sub>b</sub> = −0.728, p = 8.8×10⁻⁵).</p>
+            <h4>2. Mean PDPs Mask Individual Reversals Across Tolerances</h4>
+            <p>Across thresholds <code>&epsilon; &isin; [0.01, 0.10] SD<sub>Y</sub></code>, <strong>26.4%–37.1%</strong> of seemingly monotone PDPs on 9-point continuous probes (<strong>21.3%–28.9%</strong> across all <em>K</em> &ge; 3 probes) still conceal &ge;5% individual reversing rows — driven by heterogeneous fitted slopes inside support, not boundary extrapolation.</p>
           </div>
           <div class="finding">
-            <h4>3. Perfect R² Can Hide a 0.5 SD Counterfactual Error</h4>
-            <p>On exact Du Bois BSA, <code>TabPFN-v3</code> reaches R² = 1.000 yet misses the true counterfactual curve by <strong>0.526 SD</strong> by leaning on the algebraic BMI proxy (<code>XGBoost</code>: 0.078 SD). Meanwhile 39.8% of seemingly monotone PDPs hide per-row ICE reversals.</p>
+            <h4>3. Derived EHR Proxies Break Marginal ICE; Joint Recomputation Fixes It</h4>
+            <p>On Du Bois BSA, clamping <code>bmi = W/H²</code> causes <strong>0.20–0.53 SD</strong> counterfactual error in FMs despite R² = 1.000. First-order ALE cuts error on TabPFN-v3/4, TabICLv2, and TabDPT, and dynamic joint <code>BMI = W/H²</code> recomputation collapses error to <strong>0.005–0.039 SD</strong> across all models (<code>TabPFN-4</code> 0.005, <code>Kumo Tabular</code> 0.006).</p>
           </div>
           <div class="finding">
-            <h4>4. Explicit DAGs Fix Proxy Leakage; Only Constraints Fix Tier 4</h4>
-            <p><code>DoWhy GCM</code> hits <strong>1.000</strong> selectivity via explicit DAGs, yet still fails Tier 4 traps alongside <code>TabPFN-4</code>, <code>CCPFN</code>, and <code>EconML DML</code>. Only explicit monotonic constraints (<code>XGB-Mono</code>) enforce 0.000 violations and 0.833 Tier 4 sign.</p>
+            <h4>4. Tier 4b Positive Control Separates Unidentifiable Traps from Model Choice</h4>
+            <p>In closed-loop T1D CGM and antihypertensive treatment, higher R² inversely tracks physiological sign (8-paradigm &tau;<sub>b</sub> = &minus;0.64, p<sub>perm</sub> = 0.032; 22-model &tau;<sub>b</sub> = &minus;0.67), flagging confounding by indication as off-limits to unconstrained learners.</p>
           </div>
         </div>
 
         <div class="fig-tabs">
-          <button class="pill active" data-fig="fig2">Fig 2 · Pareto &amp; ICS Score</button>
-          <button class="pill" data-fig="fig3">Fig 3 · Three Failure Modes</button>
-          <button class="pill" data-fig="fig1">Fig 1 · 4-Tier ICE Curves</button>
+          <button class="pill active" data-fig="fig1">Fig 1 · Framework Overview</button>
+          <button class="pill" data-fig="fig2">Fig 2 · Pareto &amp; Clean ICS</button>
+          <button class="pill" data-fig="fig3">Fig 3 · Three Audit Traps</button>
+          <button class="pill" data-fig="fig4">Fig 4 · 10k Scaling &amp; Sensitivity</button>
+          <button class="pill" data-fig="figS1">Fig S1 · 4-Tier ICE Curves</button>
         </div>
         <div class="fig-frame">
-          <img id="fig-img" src="assets/fig_main2_pareto_and_ics.png" alt="Benchmark publication figure" />
+          <img id="fig-img" src="assets/fig_main1_overview.png" alt="Benchmark publication figure" />
         </div>
         <p id="fig-cap" class="fig-cap">
-          Figure 2 — 16-model × 17-family conformance heatmap (held-out R², sign agreement, ICE monotonicity violation rate, and wrong-way excursion SD across 3 subject-grouped splits).
+          Figure 1 — Conceptual overview of the four-tier causal identifiability ladder (35 biomedical tasks, 17 families) and patient-level ICE conformance audit pipeline.
         </p>
       </div>
     </section>
@@ -237,8 +240,8 @@ FACTORIES["my_model"] = _my_model
           </div>
           <pre>@article{wolber2026cleverhans,
   author  = {Wolber, Jonas C. and Schuppert, Andreas},
-  title   = {Clever Hans Biomedical Bench: a multi-tier causal identifiability benchmark
-             for evaluating physiological conformance of tabular foundation models},
+  title   = {Clever Hans Biomedical Bench: a multi-tier causal identifiability framework
+             for auditing physiological conformance in tabular machine learning and foundation models},
   journal = {BMC Medical Research Methodology (submitted)},
   year    = {2026},
   url     = {https://github.com/Prgrmmrjns/Cleverhans-Biomedical-Bench}

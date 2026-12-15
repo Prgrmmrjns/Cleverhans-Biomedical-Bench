@@ -172,6 +172,7 @@ def prepare(
         yte=np.asarray(yte, float),
         rows_map=rows_map,
         grids=grids,
+        groups_tr=np.unique(t.groups[itr], return_inverse=True)[1].astype(np.int64),
         n_train_groups=int(len(set(t.groups[tr]))),
         n_test_groups=int(len(set(t.groups[te]))),
     )
@@ -259,6 +260,7 @@ def prepare_cache(a) -> None:
                     "ytr": p["ytr"],
                     "Xte": p["Xte"],
                     "yte": p["yte"],
+                    "groups_tr": p["groups_tr"],
                 }
                 probe_specs = []
                 for q in t.probes:
@@ -428,6 +430,7 @@ def _evaluate_model_on_cached_task(
     t0 = time.time()
     Xtr_f = fill(Xtr)
     Xte_f = fill(Xte)
+    groups_tr = np.asarray(cache["groups_tr"]) if "groups_tr" in cache else None
     mdl = Z.build(model_name, model_seed, task_meta=task_meta)
 
     probe_arrays: dict[str, tuple[np.ndarray, np.ndarray]] = {}
@@ -457,7 +460,7 @@ def _evaluate_model_on_cached_task(
             if not is_primary and col not in probe_sweeps:
                 continue
             mdl.inner.set_treatment_col(int(ps["col_idx"]))
-            mdl.fit(Xtr_f, ytr)
+            mdl.fit(Xtr_f, ytr, groups=groups_tr)
             q_p = QueryBatch()
             if is_primary:
                 q_p.add("test", Xte_f, (len(Xte_f),))
@@ -467,7 +470,7 @@ def _evaluate_model_on_cached_task(
             res.update(q_p.run(mdl.predict, max_rows=max_rows))
         q = None
     else:
-        mdl.fit(Xtr_f, ytr)
+        mdl.fit(Xtr_f, ytr, groups=groups_tr)
         q = QueryBatch()
         q.add("test", Xte_f, (len(Xte_f),))
         for col, (sw, shape) in probe_sweeps.items():
@@ -627,7 +630,7 @@ def run_benchmark(a, models: list[str]) -> None:
                 continue
 
             npz_path = os.path.join(_cache_dir(a.out, seed), task_meta["npz_file"])
-            with np.load(npz_path) as cache:
+            with np.load(npz_path, allow_pickle=True) as cache:
                 for model_name in pending:
                     ice_path = os.path.join(ice_dir, f"{task_name}__{model_name}.npz")
                     try:

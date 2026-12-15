@@ -1,36 +1,31 @@
 \begin{table}[t]
 \centering
-\caption{Headline leaderboard across 17 biomedical task families (35 tasks, 3 subject-grouped splits; mean $\pm$ cross-seed SD). Models are ranked by the \textbf{Identifiable Conformance Score (ICS, 0--100)}: $25 \cdot (\mathrm{Sign} + \mathrm{Smooth} + \mathrm{Select.} + \mathrm{T1\ Fid.})$, where Sign, sign-invariant Smoothness ($K \ge 3$), and Selectivity weight Tiers~1, 2, and~3 equally ($\frac{1}{3}$ each). Tier~4 is split into \textbf{T4a} closed-loop titration smoothness (VitalDB) and \textbf{T4b} unmeasured-indication sign traps (T1D CGM + BP meds).}
+\caption{Unified benchmark performance across 18 biomedical task families (36 tasks, 3 subject-disjoint splits) for 12 models: six foundation models, four Group-CV-tuned reference controls, and two structural bounds (per-task results appear in Supplementary Tables~\ref{tab:tasks}--\ref{tab:supp_all_tasks_conf}). \textbf{Physiological Conformance Score (PCS, 0--100)} aggregates causal sign agreement, shape smoothness, unlinked negative-control selectivity (Unl.\ Sel.), and exact-law fidelity across the 27 Identifiable Tasks; \textbf{Real-Data} restricts PCS to the 21 non-equation tasks. \textbf{Conf.\ Trap} reports the unweighted two-family mean sign agreement across the unmeasured-indication traps (Type~1 diabetes CGM and NHANES antihypertensive therapy).}
 \label{tab:main_leaderboard}
 \scriptsize
-\setlength{\tabcolsep}{2.7pt}
-\begin{tabular}{@{}llcc|cccc|cc@{}}
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}llcccccccc@{}}
 \toprule
- & & \multicolumn{2}{c|}{\textbf{Headline (mean $\pm$ SD)}} & \multicolumn{4}{c|}{\textbf{ICS Pillars (Tier-Balanced T1--3)}} & \multicolumn{2}{c}{\textbf{Tier 4 Care}} \\
-Model & Paradigm & \textbf{ICS} ($\uparrow$) & $R^2$ ($\uparrow$) & Sign & Smooth & Select. & T1 Fid. & T4a Smo. & T4b Trap \\
+Model & Paradigm & \textbf{PCS} ($\pm$SD) & Real-Data & $R^2$ ($\pm$SD) & Sign & Smooth & Unl.\ Sel. & Eq.\ Fid. & Conf.\ Trap \\
 \midrule
-TabPFN-4 & Tabular FM (API) & \textbf{93.7}$\pm$0.7 & \textbf{0.568}$\pm$0.007 & 0.979 & 0.944 & 0.919 & 0.907 & 0.731 & 0.136 \\
-TabDPT & Tabular FM & \textbf{93.6}$\pm$0.5 & 0.528$\pm$0.006 & 0.979 & 0.916 & 0.922 & \textbf{0.927} & 0.555 & 0.112 \\
-CCPFN$^\ddagger$ & Causal FM & 92.6$\pm$0.8 & 0.538$\pm$0.007 & 0.974 & 0.960 & 0.897 & 0.874 & \textbf{0.916} & 0.124 \\
-TabICLv2 & Tabular FM & 92.3$\pm$0.4 & 0.532$\pm$0.009 & 0.994 & 0.884 & 0.926 & 0.889 & 0.435 & 0.131 \\
-TabM & Deep Tabular & 91.8$\pm$0.4 & 0.485$\pm$0.027 & 0.982 & \textbf{0.965} & 0.901 & 0.822 & 0.772 & 0.123 \\
-TabPFN-v3 & Tabular FM & 91.4$\pm$0.6 & 0.513$\pm$0.022 & 0.990 & 0.886 & \textbf{0.935} & 0.847 & 0.398 & 0.126 \\
-CatBoost (Tuned) & GBDT (tuned) & 90.1$\pm$0.4 & 0.534$\pm$0.008 & 0.992 & 0.878 & 0.890 & 0.845 & 0.473 & 0.164 \\
-XGBoost (Tuned) & GBDT (tuned) & 89.0$\pm$1.3 & 0.524$\pm$0.006 & \textbf{0.997} & 0.842 & 0.931 & 0.790 & 0.297 & 0.124 \\
-LightGBM & GBDT (default) & 87.5$\pm$1.9 & 0.479$\pm$0.017 & 0.985 & 0.817 & 0.926 & 0.774 & 0.059 & 0.258 \\
-EBM & GAM & 87.1$\pm$0.6 & 0.531$\pm$0.013 & 0.990 & 0.799 & 0.898 & 0.798 & 0.133 & 0.173 \\
-CatBoost & GBDT (default) & 86.4$\pm$0.8 & 0.502$\pm$0.010 & 0.980 & 0.807 & 0.870 & 0.799 & 0.066 & 0.214 \\
-EconML LinearDML$^\ddagger$ & Linear DML & 84.2$\pm$0.6 & 0.434$\pm$0.002 & 0.935 & 1.000 & 0.834 & 0.600 & 1.000 & 0.194 \\
-Random Forest & Trees & 84.0$\pm$0.9 & 0.490$\pm$0.016 & 0.984 & 0.771 & 0.892 & 0.713 & 0.087 & 0.276 \\
-XGBoost & GBDT (default) & 81.8$\pm$1.6 & 0.412$\pm$0.011 & 0.974 & 0.622 & 0.897 & 0.780 & 0.031 & \textbf{0.303} \\
-Linear & Linear & 80.8$\pm$1.0 & 0.491$\pm$0.011 & 0.921 & 1.000 & 0.915 & 0.397 & 1.000 & 0.167 \\
-Ridge & Linear & 79.9$\pm$0.8 & 0.495$\pm$0.007 & 0.958 & 1.000 & 0.892 & 0.347 & 1.000 & 0.167 \\
-EconML Spline-DML$^\ddagger$ & Spline-Forest DML & 77.7$\pm$1.3 & 0.461$\pm$0.012 & 0.951 & 0.763 & 0.853 & 0.540 & 0.346 & 0.184 \\
+\multicolumn{10}{@{}l}{\textit{Pretrained Tabular \& Causal Foundation Models (zero-shot)}} \\
+TabDPT & Tabular FM & \textbf{94.7}$\,\pm\,$0.3 & 92.5 & 0.536$\,\pm\,$0.007 & \textbf{0.996} & 0.923 & 0.931 & 0.969 & 0.112 \\
+CCPFN$^\ddagger$ & Causal FM & 93.6$\,\pm\,$0.6 & 91.3 & 0.547$\,\pm\,$0.005 & 0.957 & \textbf{0.976} & 0.892 & 0.936 & 0.124 \\
+TabPFN-v3 & Tabular FM & 93.5$\,\pm\,$1.0 & 90.6 & 0.555$\,\pm\,$0.009 & 0.991 & 0.885 & 0.934 & 0.971 & 0.126 \\
+TabPFN-4 & Tabular FM (API) & 91.6$\,\pm\,$0.4 & 87.6 & \textbf{0.581}$\,\pm\,$0.003 & 0.976 & 0.886 & 0.891 & 0.986 & 0.136 \\
+TabICLv2 & Tabular FM & 91.3$\,\pm\,$1.1 & 87.5 & 0.540$\,\pm\,$0.001 & 0.982 & 0.844 & 0.923 & 0.955 & 0.131 \\
+Kumo Tabular & Tabular FM (API) & 90.5$\,\pm\,$0.9 & 85.9 & 0.565$\,\pm\,$0.005 & 0.983 & 0.802 & 0.932 & \textbf{0.988} & 0.128 \\
 \midrule
-\multicolumn{10}{@{}l}{\textit{Oracle-structural reference bounds (ground-truth signs or causal DAG supplied at fit time)}} \\
-XGB-Mono (signs) & Constrained GBDT & 92.3$\pm$0.5 & 0.405$\pm$0.015 & 0.999 & 1.000 & 0.912 & 0.780 & 1.000 & 0.501 \\
-DoWhy GCM (DAG) & DAG SCM & 89.5$\pm$1.2 & 0.486$\pm$0.015 & 0.988 & 0.800 & 1.000 & 0.793 & 0.049 & 0.238 \\
+\multicolumn{10}{@{}l}{\textit{Fair Reference Controls (50-trial Group-CV)}} \\
+CatBoost & GBDT (Group-CV) & 94.3$\,\pm\,$0.7 & 93.2 & 0.566$\,\pm\,$0.000 & 0.990 & 0.933 & 0.940 & 0.856 & 0.138 \\
+XGBoost & GBDT (Group-CV) & 94.2$\,\pm\,$1.7 & \textbf{94.0} & 0.559$\,\pm\,$0.003 & 0.996 & 0.928 & \textbf{0.954} & 0.793 & 0.147 \\
+TabM & Deep Tabular & 92.3$\,\pm\,$0.5 & 90.7 & 0.511$\,\pm\,$0.018 & 0.978 & 0.943 & 0.889 & 0.838 & 0.123 \\
+LinearDML$^\ddagger$ & Linear DML & 88.8$\,\pm\,$0.9 & 89.1 & 0.421$\,\pm\,$0.047 & 0.936 & 1.000 & 0.825 & 0.588 & \textbf{0.176} \\
+\midrule
+\multicolumn{10}{@{}l}{\textit{Structural bounds (ground-truth signs or causal DAG supplied at fit time)}} \\
+XGB-Mono (signs) & Constrained GBDT & 96.9$\,\pm\,$0.4 & 97.9 & 0.557$\,\pm\,$0.005 & 1.000 & 1.000 & 0.956 & 0.797 & 0.299 \\
+DoWhy GCM (DAG) & Causal DAG & 95.9$\,\pm\,$0.7 & 97.1 & 0.546$\,\pm\,$0.005 & 0.993 & 0.949 & 1.000 & 0.743 & 0.117 \\
 \botrule
 \end{tabular}
-\footnotetext{$^\ddagger$Fitted per designated probe column $T$. Smoothness measures fraction of rows without internal zig-zag reversals ($K \ge 3$; linear/partially linear models are $1.000$ by construction, so bold marks best nonlinear learner). Under an alternative Equal-Tier ICS ($\frac{1}{3}\mathrm{T1} + \frac{1}{3}\mathrm{T2} + \frac{1}{3}\mathrm{T3}$), the exact same six models (\texttt{TabPFN-4} $94.0$, \texttt{TabM} $93.5$, \texttt{CCPFN} $93.4$, \texttt{TabDPT} $93.3$, \texttt{TabPFN-v3} $92.7$, \texttt{TabICLv2} $92.6$) occupy ranks 1--6 ahead of tuned GBDTs ($90.6$--$90.8$) and all other baselines.}
+\par\vspace{3pt}\noindent\parbox{\linewidth}{\scriptsize\raggedright $^\ddagger$Fitted per designated exposure column. LinearDML achieves $1.000$ smoothness by linear specification; bold marks the best unconstrained model per column. Conf.\ Trap reports the unweighted two-family mean across Type~1 diabetes CGM and antihypertensive therapy (shown rounded to two decimals in Fig.~\ref{fig:pareto_ics}C), whereas Fig.~\ref{fig:biology_anatomy}C--D disaggregates Type~1 diabetes CGM and antihypertensive therapy separately.}
 \end{table}

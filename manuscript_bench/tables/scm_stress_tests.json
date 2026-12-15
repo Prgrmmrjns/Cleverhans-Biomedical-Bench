@@ -1,0 +1,2089 @@
+{
+  "mediation_depmap": {
+    "ERBB2": {
+      "linear": [
+        {
+          "seed": 0,
+          "r2_total": 0.3518092638258834,
+          "r2_blocked": 0.7282174236020604,
+          "cn_total_sd": 0.4425912198603048,
+          "cn_direct_given_mrna_sd": 0.17756409871340173,
+          "mrna_direct_sd": 3.6993354471561175,
+          "mediation_attenuation": 0.5988079050247623
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.39476332003613446,
+          "r2_blocked": 0.6995698016767629,
+          "cn_total_sd": 1.158333349871591,
+          "cn_direct_given_mrna_sd": 0.5170096103555452,
+          "mrna_direct_sd": 3.851970505232206,
+          "mediation_attenuation": 0.5536607744110458
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.3601292584755269,
+          "r2_blocked": 0.6837328781387826,
+          "cn_total_sd": 0.9333235276004477,
+          "cn_direct_given_mrna_sd": 0.4135772791524435,
+          "mrna_direct_sd": 3.632389063557687,
+          "mediation_attenuation": 0.5568768311072788
+        }
+      ],
+      "ridge": [
+        {
+          "seed": 0,
+          "r2_total": 0.4013754311637895,
+          "r2_blocked": 0.7207384655814882,
+          "cn_total_sd": 0.43317902216503934,
+          "cn_direct_given_mrna_sd": 0.19570678465977046,
+          "mrna_direct_sd": 3.4171737180539226,
+          "mediation_attenuation": 0.5482080741545997
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.4265750799322108,
+          "r2_blocked": 0.7065301020252983,
+          "cn_total_sd": 0.5968086597849964,
+          "cn_direct_given_mrna_sd": 0.3358359596312582,
+          "mrna_direct_sd": 3.5262767965350683,
+          "mediation_attenuation": 0.4372803508711738
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.36550482702761555,
+          "r2_blocked": 0.6800262457390454,
+          "cn_total_sd": 0.6820986443252585,
+          "cn_direct_given_mrna_sd": 0.4105120709364508,
+          "mrna_direct_sd": 3.5315629278491074,
+          "mediation_attenuation": 0.3981631918612958
+        }
+      ],
+      "xgboost": [
+        {
+          "seed": 0,
+          "r2_total": 0.4646746157513104,
+          "r2_blocked": 0.6833408514332446,
+          "cn_total_sd": 3.09079035677235,
+          "cn_direct_given_mrna_sd": 0.2744561084951113,
+          "mrna_direct_sd": 2.330037616859825,
+          "mediation_attenuation": 0.911201965576947
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.16434241709685082,
+          "r2_blocked": 0.6430848430892012,
+          "cn_total_sd": 3.2721885567535507,
+          "cn_direct_given_mrna_sd": 0.39248638365212063,
+          "mrna_direct_sd": 2.4232332323538675,
+          "mediation_attenuation": 0.8800538609420725
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.2558945986821035,
+          "r2_blocked": 0.5741788102925309,
+          "cn_total_sd": 4.203265792572291,
+          "cn_direct_given_mrna_sd": 0.11633631558640903,
+          "mrna_direct_sd": 2.245815223717253,
+          "mediation_attenuation": 0.9723223985045175
+        }
+      ],
+      "xgb_tuned": [
+        {
+          "seed": 0,
+          "r2_total": 0.5981582779190245,
+          "r2_blocked": 0.7689390207927421,
+          "cn_total_sd": 2.255106918334334,
+          "cn_direct_given_mrna_sd": 1.0154605337823464,
+          "mrna_direct_sd": 2.5034643171223596,
+          "mediation_attenuation": 0.5497062575940367
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.47990631461579736,
+          "r2_blocked": 0.7128377481900927,
+          "cn_total_sd": 2.7693008131935732,
+          "cn_direct_given_mrna_sd": 0.9256991332127482,
+          "mrna_direct_sd": 2.5827029418331287,
+          "mediation_attenuation": 0.6657282124056336
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.4270109951479044,
+          "r2_blocked": 0.6754734986231459,
+          "cn_total_sd": 2.803778590333743,
+          "cn_direct_given_mrna_sd": 0.75035749210494,
+          "mrna_direct_sd": 2.2524692392034895,
+          "mediation_attenuation": 0.7323763385982549
+        }
+      ],
+      "catboost_tuned": [
+        {
+          "seed": 0,
+          "r2_total": 0.5708762306803978,
+          "r2_blocked": 0.7691204529263043,
+          "cn_total_sd": 0.4149144856937952,
+          "cn_direct_given_mrna_sd": 0.2517682127771254,
+          "mrna_direct_sd": 1.995801623151796,
+          "mediation_attenuation": 0.39320457236836726
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.48805824081805593,
+          "r2_blocked": 0.701780594598566,
+          "cn_total_sd": 0.3692829968885481,
+          "cn_direct_given_mrna_sd": 0.1452566045949789,
+          "mrna_direct_sd": 1.866881928482904,
+          "mediation_attenuation": 0.606652334879046
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.43347266449852206,
+          "r2_blocked": 0.6903830491004208,
+          "cn_total_sd": 0.46422274180851153,
+          "cn_direct_given_mrna_sd": 0.17289203355035498,
+          "mrna_direct_sd": 1.8460931537158813,
+          "mediation_attenuation": 0.6275666442432248
+        }
+      ],
+      "lgbm_tuned": [
+        {
+          "seed": 0,
+          "r2_total": 0.5711046998287194,
+          "r2_blocked": 0.7398306233098494,
+          "cn_total_sd": 1.5540180287046432,
+          "cn_direct_given_mrna_sd": 0.36103878394174754,
+          "mrna_direct_sd": 2.5602486893225738,
+          "mediation_attenuation": 0.7676740055308802
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.4753166211249522,
+          "r2_blocked": 0.6876087605198999,
+          "cn_total_sd": 2.1350848861471494,
+          "cn_direct_given_mrna_sd": 0.6217498260784319,
+          "mrna_direct_sd": 2.527289584067049,
+          "mediation_attenuation": 0.7087938610251672
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.38023586547993693,
+          "r2_blocked": 0.6767424645081269,
+          "cn_total_sd": 2.386250454726102,
+          "cn_direct_given_mrna_sd": 0.732174897113516,
+          "mrna_direct_sd": 2.319972964074154,
+          "mediation_attenuation": 0.693169300119607
+        }
+      ],
+      "lgbm_linear": [
+        {
+          "seed": 0,
+          "r2_total": 0.288661077985762,
+          "r2_blocked": 0.763083565775709,
+          "cn_total_sd": 1.5811414912431307,
+          "cn_direct_given_mrna_sd": 0.19265954417243544,
+          "mrna_direct_sd": 4.091156047736683,
+          "mediation_attenuation": 0.8781516105677791
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.10651011514215802,
+          "r2_blocked": 0.6906920491068744,
+          "cn_total_sd": 1.136551622694222,
+          "cn_direct_given_mrna_sd": -1.3066920344140638,
+          "mrna_direct_sd": 4.126690138269519,
+          "mediation_attenuation": -0.14969879794506813
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.062393343354576136,
+          "r2_blocked": 0.6904263071360022,
+          "cn_total_sd": -5.76665898478445,
+          "cn_direct_given_mrna_sd": -3.4349970512636507,
+          "mrna_direct_sd": 3.4966707550099274,
+          "mediation_attenuation": 0.4043349779608918
+        }
+      ],
+      "ebm": [
+        {
+          "seed": 0,
+          "r2_total": 0.6122251133804544,
+          "r2_blocked": 0.7431289332365889,
+          "cn_total_sd": 0.5579305067794795,
+          "cn_direct_given_mrna_sd": 0.38344097135051847,
+          "mrna_direct_sd": 2.07158878874145,
+          "mediation_attenuation": 0.3127442097335028
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.4700740702894143,
+          "r2_blocked": 0.6498288939013557,
+          "cn_total_sd": 0.5469219099642346,
+          "cn_direct_given_mrna_sd": 0.31820487383643914,
+          "mrna_direct_sd": 1.9134548825673086,
+          "mediation_attenuation": 0.41818956593410606
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.4113069242705537,
+          "r2_blocked": 0.6413791660582088,
+          "cn_total_sd": 0.5577441384589302,
+          "cn_direct_given_mrna_sd": 0.3633600918908752,
+          "mrna_direct_sd": 1.7685172832053304,
+          "mediation_attenuation": 0.34851831362162955
+        }
+      ],
+      "econml_dml": [
+        {
+          "seed": 0,
+          "r2_total": -0.2868308492841525,
+          "r2_blocked": 0.15306308672299995,
+          "cn_total_sd": 44.15862318801518,
+          "cn_direct_given_mrna_sd": 10.06351027393179,
+          "mrna_direct_sd": 4.373300810828074,
+          "mediation_attenuation": 0.7721054338337463
+        },
+        {
+          "seed": 1,
+          "r2_total": -16.045087555046102,
+          "r2_blocked": -0.3875173659706457,
+          "cn_total_sd": 4.537611512686241,
+          "cn_direct_given_mrna_sd": 11.797931068534842,
+          "mrna_direct_sd": 4.330313158096722,
+          "mediation_attenuation": -1.600031103489186
+        },
+        {
+          "seed": 2,
+          "r2_total": -11.31196281101733,
+          "r2_blocked": 0.5950427918857044,
+          "cn_total_sd": 171.78600402006435,
+          "cn_direct_given_mrna_sd": 8.152696646262514,
+          "mrna_direct_sd": 3.8548105584799766,
+          "mediation_attenuation": 0.952541554867821
+        }
+      ],
+      "econml_spline": [
+        {
+          "seed": 0,
+          "r2_total": 0.377370553950519,
+          "r2_blocked": 0.6445591135075173,
+          "cn_total_sd": 51.99184142929575,
+          "cn_direct_given_mrna_sd": 17.66569885288886,
+          "mrna_direct_sd": 3.990119538573984,
+          "mediation_attenuation": 0.6602217123447602
+        },
+        {
+          "seed": 1,
+          "r2_total": -0.23902368939614593,
+          "r2_blocked": 0.6181111116755134,
+          "cn_total_sd": 2.3533422008459084,
+          "cn_direct_given_mrna_sd": 1.2275326590857172,
+          "mrna_direct_sd": 3.565021505194769,
+          "mediation_attenuation": 0.4783875210989371
+        },
+        {
+          "seed": 2,
+          "r2_total": -0.1516594957270614,
+          "r2_blocked": 0.6198991170175503,
+          "cn_total_sd": 45.481200632140364,
+          "cn_direct_given_mrna_sd": 1.2136665190261051,
+          "mrna_direct_sd": 3.3985048662865345,
+          "mediation_attenuation": 0.973314985045306
+        }
+      ],
+      "tabpfn3_local": [
+        {
+          "seed": 0,
+          "r2_total": 0.5853892338836462,
+          "r2_blocked": 0.7640237244741758,
+          "cn_total_sd": 0.19846740072207142,
+          "cn_direct_given_mrna_sd": 0.09559128058210084,
+          "mrna_direct_sd": 3.3222465292290524,
+          "mediation_attenuation": 0.5183527358431808
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.4909336445413518,
+          "r2_blocked": 0.6926372118870037,
+          "cn_total_sd": 0.2601542453457778,
+          "cn_direct_given_mrna_sd": 0.16191479073719933,
+          "mrna_direct_sd": 3.3144750476957445,
+          "mediation_attenuation": 0.37762003260029775
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.4496115088371183,
+          "r2_blocked": 0.6897727581799805,
+          "cn_total_sd": 0.32747736141538697,
+          "cn_direct_given_mrna_sd": 0.16901092426767492,
+          "mrna_direct_sd": 2.6326654295663574,
+          "mediation_attenuation": 0.4839004334919693
+        }
+      ],
+      "tabicl": [
+        {
+          "seed": 0,
+          "r2_total": 0.6180130010091551,
+          "r2_blocked": 0.7706039694959169,
+          "cn_total_sd": 0.16689630412668377,
+          "cn_direct_given_mrna_sd": 0.007076799776337189,
+          "mrna_direct_sd": 3.3752440733864857,
+          "mediation_attenuation": 0.9575976243849864
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.44361018318089607,
+          "r2_blocked": 0.6823103558833197,
+          "cn_total_sd": 0.002806440232562431,
+          "cn_direct_given_mrna_sd": 0.056339479218238876,
+          "mrna_direct_sd": 3.3432382123074182,
+          "mediation_attenuation": NaN
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.4299603162173663,
+          "r2_blocked": 0.6939568551428268,
+          "cn_total_sd": 0.1830125621412336,
+          "cn_direct_given_mrna_sd": 0.036194729691682755,
+          "mrna_direct_sd": 2.6960252072168767,
+          "mediation_attenuation": 0.8022281680109438
+        }
+      ],
+      "tabdpt": [
+        {
+          "seed": 0,
+          "r2_total": 0.6068815414823537,
+          "r2_blocked": 0.773430824194766,
+          "cn_total_sd": 0.45990450329350785,
+          "cn_direct_given_mrna_sd": 0.07646221131496922,
+          "mrna_direct_sd": 3.3448738552316257,
+          "mediation_attenuation": 0.8337432863400958
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.4806788616578832,
+          "r2_blocked": 0.6995150197851914,
+          "cn_total_sd": 0.5523465019684601,
+          "cn_direct_given_mrna_sd": 0.18167431735637746,
+          "mrna_direct_sd": 3.3497903316256097,
+          "mediation_attenuation": 0.6710863258680484
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.45633905116135465,
+          "r2_blocked": 0.7070833043723338,
+          "cn_total_sd": 0.6421128587570579,
+          "cn_direct_given_mrna_sd": 0.29654364794216187,
+          "mrna_direct_sd": 2.635546330485754,
+          "mediation_attenuation": 0.5381751916381439
+        }
+      ],
+      "ccpfn": [
+        {
+          "seed": 0,
+          "r2_total": 0.5980384793842095,
+          "r2_blocked": 0.7803550014827164,
+          "cn_total_sd": 0.16403576577227472,
+          "cn_direct_given_mrna_sd": 0.06348226647056988,
+          "mrna_direct_sd": 3.833722214345575,
+          "mediation_attenuation": 0.6129974083901912
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.4383328043332243,
+          "r2_blocked": 0.6602918633333097,
+          "cn_total_sd": 0.24621786771687548,
+          "cn_direct_given_mrna_sd": -0.027866603830301893,
+          "mrna_direct_sd": 3.7656582844037687,
+          "mediation_attenuation": 0.8868213583006676
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.4527219904662272,
+          "r2_blocked": 0.7026373118372642,
+          "cn_total_sd": 0.1521559004334543,
+          "cn_direct_given_mrna_sd": 0.18436540298726567,
+          "mrna_direct_sd": 3.31068914195065,
+          "mediation_attenuation": -0.21168750250272583
+        }
+      ],
+      "tabm": [
+        {
+          "seed": 0,
+          "r2_total": 0.45413248839958276,
+          "r2_blocked": 0.6061744108378426,
+          "cn_total_sd": 0.13215864894984264,
+          "cn_direct_given_mrna_sd": 0.03445816705415017,
+          "mrna_direct_sd": 2.169210397140652,
+          "mediation_attenuation": 0.7392666516496558
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.22204770249946548,
+          "r2_blocked": 0.5696570233040421,
+          "cn_total_sd": -0.021208378811408274,
+          "cn_direct_given_mrna_sd": 0.043339197973865734,
+          "mrna_direct_sd": 2.8707582866794907,
+          "mediation_attenuation": -1.0434941472543384
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.3346588172493148,
+          "r2_blocked": 0.5897117161346568,
+          "cn_total_sd": 0.19858825370384756,
+          "cn_direct_given_mrna_sd": 0.0855390819763938,
+          "mrna_direct_sd": 1.5580812474396664,
+          "mediation_attenuation": 0.5692641413527042
+        }
+      ]
+    },
+    "EGFR": {
+      "linear": [
+        {
+          "seed": 0,
+          "r2_total": 0.3485226882399547,
+          "r2_blocked": 0.5314060010947168,
+          "cn_total_sd": -0.06321952636209505,
+          "cn_direct_given_mrna_sd": -12.585037326350193,
+          "mrna_direct_sd": 3.195096633778954,
+          "mediation_attenuation": -198.0688328518685
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.20167068872189897,
+          "r2_blocked": 0.7034810487430931,
+          "cn_total_sd": 0.09841693868996028,
+          "cn_direct_given_mrna_sd": 1.8771517903261064,
+          "mrna_direct_sd": 3.0940529894584263,
+          "mediation_attenuation": -18.073462508721565
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.45619580182294384,
+          "r2_blocked": 0.658446839830203,
+          "cn_total_sd": 9.928095322624158,
+          "cn_direct_given_mrna_sd": 3.3299371946734477,
+          "mrna_direct_sd": 3.001746331296486,
+          "mediation_attenuation": 0.6645945585267314
+        }
+      ],
+      "ridge": [
+        {
+          "seed": 0,
+          "r2_total": 0.3849616275981397,
+          "r2_blocked": 0.5474500200706109,
+          "cn_total_sd": 2.4609687754378955,
+          "cn_direct_given_mrna_sd": -11.706165471495588,
+          "mrna_direct_sd": 3.1935364351655355,
+          "mediation_attenuation": -3.756730596637756
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.4410145548786779,
+          "r2_blocked": 0.7178822885836063,
+          "cn_total_sd": 0.19984991745624156,
+          "cn_direct_given_mrna_sd": 0.1423124538153284,
+          "mrna_direct_sd": 2.860920950086589,
+          "mediation_attenuation": 0.2879033645511081
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.4658742620364632,
+          "r2_blocked": 0.6871023394479476,
+          "cn_total_sd": 8.456432265209253,
+          "cn_direct_given_mrna_sd": 0.4663850755177047,
+          "mrna_direct_sd": 2.828692039265822,
+          "mediation_attenuation": 0.9448484820913818
+        }
+      ],
+      "xgboost": [
+        {
+          "seed": 0,
+          "r2_total": 0.21104022100907405,
+          "r2_blocked": 0.6658432950197704,
+          "cn_total_sd": 0.28835654265411353,
+          "cn_direct_given_mrna_sd": -0.15319821497863975,
+          "mrna_direct_sd": 2.906682342779694,
+          "mediation_attenuation": 0.46871947635187705
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.03591435794491471,
+          "r2_blocked": 0.6476536342486566,
+          "cn_total_sd": -0.2209343138493189,
+          "cn_direct_given_mrna_sd": -0.3262113087611857,
+          "mrna_direct_sd": 2.8489441997028004,
+          "mediation_attenuation": -0.4765081217020348
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.08791709028383787,
+          "r2_blocked": 0.6394313505803921,
+          "cn_total_sd": 1.2459226542567965,
+          "cn_direct_given_mrna_sd": 0.06271383890180751,
+          "mrna_direct_sd": 2.6546974949590063,
+          "mediation_attenuation": 0.9496647414768962
+        }
+      ],
+      "xgb_tuned": [
+        {
+          "seed": 0,
+          "r2_total": 0.42486770969807475,
+          "r2_blocked": 0.7632135234706598,
+          "cn_total_sd": 0.4168166320897587,
+          "cn_direct_given_mrna_sd": 0.12464196372702323,
+          "mrna_direct_sd": 2.4812825315716034,
+          "mediation_attenuation": 0.7009669141509152
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.4214686740031921,
+          "r2_blocked": 0.7135880467840736,
+          "cn_total_sd": 0.22250723666075117,
+          "cn_direct_given_mrna_sd": 0.013948389641191388,
+          "mrna_direct_sd": 2.4609967607511996,
+          "mediation_attenuation": 0.9373126472175914
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.4967812652010436,
+          "r2_blocked": 0.7169945625329605,
+          "cn_total_sd": 0.6867802370598884,
+          "cn_direct_given_mrna_sd": 0.016381112748530442,
+          "mrna_direct_sd": 2.5809015173042567,
+          "mediation_attenuation": 0.9761479555401039
+        }
+      ],
+      "catboost_tuned": [
+        {
+          "seed": 0,
+          "r2_total": 0.4108120285469298,
+          "r2_blocked": 0.7620787375473068,
+          "cn_total_sd": 0.35883887559506644,
+          "cn_direct_given_mrna_sd": 0.07739757514339994,
+          "mrna_direct_sd": 2.2133188777903894,
+          "mediation_attenuation": 0.7843110643598727
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.41953317413883784,
+          "r2_blocked": 0.7132118063933144,
+          "cn_total_sd": 0.3319834610129947,
+          "cn_direct_given_mrna_sd": 0.08114626032454127,
+          "mrna_direct_sd": 2.1616120988588325,
+          "mediation_attenuation": 0.7555713767278154
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.47174988694353504,
+          "r2_blocked": 0.7152640097546326,
+          "cn_total_sd": 0.42395985269848135,
+          "cn_direct_given_mrna_sd": 0.078857415960558,
+          "mrna_direct_sd": 2.323179316928084,
+          "mediation_attenuation": 0.8139979164096911
+        }
+      ],
+      "lgbm_tuned": [
+        {
+          "seed": 0,
+          "r2_total": 0.3604267666251094,
+          "r2_blocked": 0.7557668806147305,
+          "cn_total_sd": 0.22544463248481375,
+          "cn_direct_given_mrna_sd": -0.01998924201784381,
+          "mrna_direct_sd": 2.499216684496469,
+          "mediation_attenuation": 0.9113341409040185
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.33578931600936235,
+          "r2_blocked": 0.6995622069345679,
+          "cn_total_sd": 0.15832788147260166,
+          "cn_direct_given_mrna_sd": 0.016265292599788074,
+          "mrna_direct_sd": 2.2250361606471,
+          "mediation_attenuation": 0.8972682988712715
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.41324880020162913,
+          "r2_blocked": 0.7063586475389885,
+          "cn_total_sd": 0.46598014457398385,
+          "cn_direct_given_mrna_sd": 0.035182347662113186,
+          "mrna_direct_sd": 2.442806599078909,
+          "mediation_attenuation": 0.9244981828694049
+        }
+      ],
+      "lgbm_linear": [
+        {
+          "seed": 0,
+          "r2_total": 0.04931004545294282,
+          "r2_blocked": 0.7647313808923732,
+          "cn_total_sd": -1.291255161068673,
+          "cn_direct_given_mrna_sd": -0.9358888243630479,
+          "mrna_direct_sd": 3.0270954111391046,
+          "mediation_attenuation": 0.27521000296449205
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.2579762777548037,
+          "r2_blocked": 0.7266709880488462,
+          "cn_total_sd": -0.14416812192064515,
+          "cn_direct_given_mrna_sd": -0.03388433403856654,
+          "mrna_direct_sd": 2.6173401328879953,
+          "mediation_attenuation": 0.7649665294438837
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.12515968136160838,
+          "r2_blocked": 0.6921288743993996,
+          "cn_total_sd": 0.9732776452757035,
+          "cn_direct_given_mrna_sd": -0.18799816314249984,
+          "mrna_direct_sd": 2.9742027995445017,
+          "mediation_attenuation": 0.8068401508500229
+        }
+      ],
+      "ebm": [
+        {
+          "seed": 0,
+          "r2_total": 0.4162271539602932,
+          "r2_blocked": 0.7047405046947002,
+          "cn_total_sd": 0.2740898716508455,
+          "cn_direct_given_mrna_sd": 0.11003165908941381,
+          "mrna_direct_sd": 2.0771685853077364,
+          "mediation_attenuation": 0.5985562748937338
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.45682064389473276,
+          "r2_blocked": 0.6880609066000187,
+          "cn_total_sd": 0.25648286926582675,
+          "cn_direct_given_mrna_sd": 0.20540839166285504,
+          "mrna_direct_sd": 2.451511701285906,
+          "mediation_attenuation": 0.19913406984712323
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.49247775705849595,
+          "r2_blocked": 0.628950725743548,
+          "cn_total_sd": 0.36257184475250565,
+          "cn_direct_given_mrna_sd": 0.14002038606313058,
+          "mrna_direct_sd": 2.457207762566924,
+          "mediation_attenuation": 0.6138134052887929
+        }
+      ],
+      "econml_dml": [
+        {
+          "seed": 0,
+          "r2_total": -0.13771019790801042,
+          "r2_blocked": 0.5432986706565412,
+          "cn_total_sd": -8.580928341102878,
+          "cn_direct_given_mrna_sd": -1.2007516159730798,
+          "mrna_direct_sd": 3.5728777067450834,
+          "mediation_attenuation": 0.8600673996749924
+        },
+        {
+          "seed": 1,
+          "r2_total": -13.649395303207767,
+          "r2_blocked": 0.07329752468688233,
+          "cn_total_sd": 13.752755410513524,
+          "cn_direct_given_mrna_sd": 1.454290909763829,
+          "mrna_direct_sd": 3.4176979115795443,
+          "mediation_attenuation": 0.8942545790749633
+        },
+        {
+          "seed": 2,
+          "r2_total": -2.81130339832047,
+          "r2_blocked": -6.312285223490828,
+          "cn_total_sd": -2.827893270430056,
+          "cn_direct_given_mrna_sd": -3.2456889745245294,
+          "mrna_direct_sd": 2.9906534559583586,
+          "mediation_attenuation": -0.14774097327617186
+        }
+      ],
+      "econml_spline": [
+        {
+          "seed": 0,
+          "r2_total": -0.5258632348439793,
+          "r2_blocked": 0.4593683911216574,
+          "cn_total_sd": 6.683438334329154,
+          "cn_direct_given_mrna_sd": 6.6690571176040185,
+          "mrna_direct_sd": 3.06699911036849,
+          "mediation_attenuation": 0.002151769195096409
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.15580920803865417,
+          "r2_blocked": 0.6466668809631568,
+          "cn_total_sd": 2.2540815830810557,
+          "cn_direct_given_mrna_sd": 0.444089727645194,
+          "mrna_direct_sd": 3.0889950196491758,
+          "mediation_attenuation": 0.8029841816824672
+        },
+        {
+          "seed": 2,
+          "r2_total": -0.14050707786972216,
+          "r2_blocked": 0.6190443891240269,
+          "cn_total_sd": -9.085710292769798,
+          "cn_direct_given_mrna_sd": 0.649851300657762,
+          "mrna_direct_sd": 3.1288079540970184,
+          "mediation_attenuation": 0.9284754543434102
+        }
+      ],
+      "tabpfn3_local": [
+        {
+          "seed": 0,
+          "r2_total": 0.4080569553186507,
+          "r2_blocked": 0.7475533474115581,
+          "cn_total_sd": 0.08789032683728748,
+          "cn_direct_given_mrna_sd": 0.09552496534075824,
+          "mrna_direct_sd": 3.0167151206248515,
+          "mediation_attenuation": -0.08686551499125583
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.4959116695478476,
+          "r2_blocked": 0.7415528930628363,
+          "cn_total_sd": 0.12704925147422194,
+          "cn_direct_given_mrna_sd": 0.058677657167553084,
+          "mrna_direct_sd": 2.8626260456738173,
+          "mediation_attenuation": 0.5381503118933473
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.5456645956992507,
+          "r2_blocked": 0.7115344933239638,
+          "cn_total_sd": 0.7981383108034696,
+          "cn_direct_given_mrna_sd": 0.2879292125402539,
+          "mrna_direct_sd": 3.0652030717145204,
+          "mediation_attenuation": 0.6392489764707556
+        }
+      ],
+      "tabicl": [
+        {
+          "seed": 0,
+          "r2_total": 0.42302142996407033,
+          "r2_blocked": 0.750182356488991,
+          "cn_total_sd": 0.10193276831029306,
+          "cn_direct_given_mrna_sd": -0.06870485239897219,
+          "mrna_direct_sd": 3.0386023709657506,
+          "mediation_attenuation": 0.3259787452271671
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.477044809230866,
+          "r2_blocked": 0.7347868799046577,
+          "cn_total_sd": 0.0602428226719331,
+          "cn_direct_given_mrna_sd": -0.015226999003505663,
+          "mrna_direct_sd": 2.7334881924962615,
+          "mediation_attenuation": 0.7472396158057205
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.5593928125863641,
+          "r2_blocked": 0.7224311287496076,
+          "cn_total_sd": 0.8521002234812559,
+          "cn_direct_given_mrna_sd": 0.21718359825745942,
+          "mrna_direct_sd": 3.061880282265932,
+          "mediation_attenuation": 0.7451196557957047
+        }
+      ],
+      "tabdpt": [
+        {
+          "seed": 0,
+          "r2_total": 0.42177343572732706,
+          "r2_blocked": 0.757649880283711,
+          "cn_total_sd": 0.5852101555362618,
+          "cn_direct_given_mrna_sd": 0.15099695309299502,
+          "mrna_direct_sd": 3.0281429530822868,
+          "mediation_attenuation": 0.7419782420648052
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.509334223850896,
+          "r2_blocked": 0.7399179613182771,
+          "cn_total_sd": 0.5199305359511699,
+          "cn_direct_given_mrna_sd": 0.10767291594078032,
+          "mrna_direct_sd": 2.788013595798296,
+          "mediation_attenuation": 0.792909035927652
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.5295951342551886,
+          "r2_blocked": 0.7107841904937875,
+          "cn_total_sd": 0.9657318389101122,
+          "cn_direct_given_mrna_sd": 0.23507359459619928,
+          "mrna_direct_sd": 3.0522360016878713,
+          "mediation_attenuation": 0.7565850217162827
+        }
+      ],
+      "ccpfn": [
+        {
+          "seed": 0,
+          "r2_total": 0.4424703953458965,
+          "r2_blocked": 0.7539881647904325,
+          "cn_total_sd": 0.11025480689817187,
+          "cn_direct_given_mrna_sd": 0.04061832855230864,
+          "mrna_direct_sd": 2.956510167597506,
+          "mediation_attenuation": 0.6315958487885018
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.5032978043238093,
+          "r2_blocked": 0.7270275686851837,
+          "cn_total_sd": 0.14108453207769436,
+          "cn_direct_given_mrna_sd": 0.1121650009575068,
+          "mrna_direct_sd": 2.84420852806901,
+          "mediation_attenuation": 0.20498016823177867
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.5496607438233011,
+          "r2_blocked": 0.7114734723027019,
+          "cn_total_sd": 0.27677872092672834,
+          "cn_direct_given_mrna_sd": 0.1581284895273197,
+          "mrna_direct_sd": 2.964557483442837,
+          "mediation_attenuation": 0.4286826350022006
+        }
+      ],
+      "tabm": [
+        {
+          "seed": 0,
+          "r2_total": 0.30004619748793226,
+          "r2_blocked": 0.7197991951056795,
+          "cn_total_sd": 0.32172842762170756,
+          "cn_direct_given_mrna_sd": 0.05028992485238347,
+          "mrna_direct_sd": 2.176378721105901,
+          "mediation_attenuation": 0.8436882770225235
+        },
+        {
+          "seed": 1,
+          "r2_total": 0.47268181085856564,
+          "r2_blocked": 0.7081570617335342,
+          "cn_total_sd": 0.3093587498071638,
+          "cn_direct_given_mrna_sd": 0.05878559191381581,
+          "mrna_direct_sd": 2.6473289642993776,
+          "mediation_attenuation": 0.809975984353249
+        },
+        {
+          "seed": 2,
+          "r2_total": 0.4525629365825937,
+          "r2_blocked": 0.6624846102809987,
+          "cn_total_sd": 0.17852252446118694,
+          "cn_direct_given_mrna_sd": -0.04152767513772184,
+          "mrna_direct_sd": 2.271330243070327,
+          "mediation_attenuation": 0.7673813135734002
+        }
+      ]
+    }
+  },
+  "ood_shift": {
+    "geuvadis_eur_to_yri": {
+      "linear": [
+        {
+          "gene": "ENSG00000203875",
+          "r2_ood": -1.6157287900527821,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.6411946367040744
+        },
+        {
+          "gene": "ENSG00000198468",
+          "r2_ood": -6.582947907872751,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.503582585976847
+        },
+        {
+          "gene": "ENSG00000197728",
+          "r2_ood": -3.3172447194565295,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -2.599946403991026
+        },
+        {
+          "gene": "ENSG00000164308",
+          "r2_ood": 0.3978391642744663,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.6391800664199643
+        }
+      ],
+      "ridge": [
+        {
+          "gene": "ENSG00000203875",
+          "r2_ood": -1.591354937398994,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.6336759936316474
+        },
+        {
+          "gene": "ENSG00000198468",
+          "r2_ood": -6.628713020591459,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.496282779250887
+        },
+        {
+          "gene": "ENSG00000197728",
+          "r2_ood": -3.236850740128233,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -2.5926094121332572
+        },
+        {
+          "gene": "ENSG00000164308",
+          "r2_ood": 0.388732703558768,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.6310759562566983
+        }
+      ],
+      "xgboost": [
+        {
+          "gene": "ENSG00000203875",
+          "r2_ood": 0.4117058563821545,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.0868990279930673
+        },
+        {
+          "gene": "ENSG00000198468",
+          "r2_ood": 0.28332485419789777,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.4750015356073307
+        },
+        {
+          "gene": "ENSG00000197728",
+          "r2_ood": -1.4059326129126575,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -2.960652054497722
+        },
+        {
+          "gene": "ENSG00000164308",
+          "r2_ood": 0.669476024462214,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 1.8973088197749803
+        }
+      ],
+      "xgb_tuned": [
+        {
+          "gene": "ENSG00000203875",
+          "r2_ood": 0.29726795147318885,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.282680735664401
+        },
+        {
+          "gene": "ENSG00000198468",
+          "r2_ood": 0.488763347262663,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.2666018663927407
+        },
+        {
+          "gene": "ENSG00000197728",
+          "r2_ood": -0.24233877077115373,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -2.4450812815579437
+        },
+        {
+          "gene": "ENSG00000164308",
+          "r2_ood": 0.8252279908671443,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.377677532635079
+        }
+      ],
+      "catboost_tuned": [
+        {
+          "gene": "ENSG00000203875",
+          "r2_ood": 0.38504930943684923,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.300103845436925
+        },
+        {
+          "gene": "ENSG00000198468",
+          "r2_ood": 0.4806518553120094,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.29253565196572
+        },
+        {
+          "gene": "ENSG00000197728",
+          "r2_ood": -0.41818812298094277,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -2.5500825932724553
+        },
+        {
+          "gene": "ENSG00000164308",
+          "r2_ood": 0.8120879566634558,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.2876728920499505
+        }
+      ],
+      "lgbm_tuned": [
+        {
+          "gene": "ENSG00000203875",
+          "r2_ood": 0.344700390883513,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.368024478309658
+        },
+        {
+          "gene": "ENSG00000198468",
+          "r2_ood": 0.4377103189196926,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.3079700170618085
+        },
+        {
+          "gene": "ENSG00000197728",
+          "r2_ood": -0.27878350422827647,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -2.4489511727205784
+        },
+        {
+          "gene": "ENSG00000164308",
+          "r2_ood": 0.8300779899346609,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.4228915476199573
+        }
+      ],
+      "lgbm_linear": [
+        {
+          "gene": "ENSG00000203875",
+          "r2_ood": -2.9456809900896053,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 3.5662177087839075
+        },
+        {
+          "gene": "ENSG00000198468",
+          "r2_ood": -0.10951432880571832,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.2879973566035927
+        },
+        {
+          "gene": "ENSG00000197728",
+          "r2_ood": -1.6198310800380549,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -2.694349801422128
+        },
+        {
+          "gene": "ENSG00000164308",
+          "r2_ood": -1.792317408375339,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.281387173949221
+        }
+      ],
+      "ebm": [
+        {
+          "gene": "ENSG00000203875",
+          "r2_ood": 0.1451985464788892,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.5465266171745222
+        },
+        {
+          "gene": "ENSG00000198468",
+          "r2_ood": 0.34714553754836686,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.4191415719011737
+        },
+        {
+          "gene": "ENSG00000197728",
+          "r2_ood": -0.34252252165079433,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -2.4981251349040643
+        },
+        {
+          "gene": "ENSG00000164308",
+          "r2_ood": 0.8346710006000952,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.4577712334411017
+        }
+      ],
+      "econml_dml": [
+        {
+          "gene": "ENSG00000203875",
+          "r2_ood": -5.136428706563624,
+          "sign_agreement_ood": 0.0,
+          "effect_sd": -2.7813772194070308
+        },
+        {
+          "gene": "ENSG00000198468",
+          "r2_ood": 0.36000638827103637,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 1.217002942243575
+        },
+        {
+          "gene": "ENSG00000197728",
+          "r2_ood": -4.03767084887061,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -4.371522927434755
+        },
+        {
+          "gene": "ENSG00000164308",
+          "r2_ood": 0.1262405078251152,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 0.37760624067529047
+        }
+      ],
+      "econml_spline": [
+        {
+          "gene": "ENSG00000203875",
+          "r2_ood": 0.08016209336616797,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.5960876018503485
+        },
+        {
+          "gene": "ENSG00000198468",
+          "r2_ood": 0.32013326158334987,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.5473313607587214
+        },
+        {
+          "gene": "ENSG00000197728",
+          "r2_ood": -0.8568676535742237,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -2.5910113109781325
+        },
+        {
+          "gene": "ENSG00000164308",
+          "r2_ood": 0.8119536234931372,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.518788095053939
+        }
+      ],
+      "tabpfn3_local": [
+        {
+          "gene": "ENSG00000203875",
+          "r2_ood": 0.3720408804521985,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.8652328074663527
+        },
+        {
+          "gene": "ENSG00000198468",
+          "r2_ood": 0.5025693642372651,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 3.2108417146507353
+        },
+        {
+          "gene": "ENSG00000197728",
+          "r2_ood": -0.9995990634201861,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -2.7793921273330158
+        },
+        {
+          "gene": "ENSG00000164308",
+          "r2_ood": 0.8472235107942302,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.8299102385838824
+        }
+      ],
+      "tabicl": [
+        {
+          "gene": "ENSG00000203875",
+          "r2_ood": 0.2707171202752352,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.5246045810324143
+        },
+        {
+          "gene": "ENSG00000198468",
+          "r2_ood": 0.26595415679869083,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.644325446763489
+        },
+        {
+          "gene": "ENSG00000197728",
+          "r2_ood": -0.5607870339615839,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -2.662317299580609
+        },
+        {
+          "gene": "ENSG00000164308",
+          "r2_ood": 0.8064233769863576,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.3568873439439835
+        }
+      ],
+      "tabdpt": [
+        {
+          "gene": "ENSG00000203875",
+          "r2_ood": 0.2694835484811152,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.7143409413212787
+        },
+        {
+          "gene": "ENSG00000198468",
+          "r2_ood": 0.4056806672395922,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.735366799266668
+        },
+        {
+          "gene": "ENSG00000197728",
+          "r2_ood": -0.6246830724551755,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -2.750750364993085
+        },
+        {
+          "gene": "ENSG00000164308",
+          "r2_ood": 0.8436099014412993,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.6374342686140433
+        }
+      ],
+      "ccpfn": [
+        {
+          "gene": "ENSG00000203875",
+          "r2_ood": 0.058087810166969844,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.7176811345293186
+        },
+        {
+          "gene": "ENSG00000198468",
+          "r2_ood": 0.3560377446554269,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.730172062772867
+        },
+        {
+          "gene": "ENSG00000197728",
+          "r2_ood": -0.794877612943131,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -2.8035514036525893
+        },
+        {
+          "gene": "ENSG00000164308",
+          "r2_ood": 0.8150531827637549,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.6478727981388657
+        }
+      ],
+      "tabm": [
+        {
+          "gene": "ENSG00000203875",
+          "r2_ood": 0.34796627014831827,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.401239174177187
+        },
+        {
+          "gene": "ENSG00000198468",
+          "r2_ood": 0.37275849837445807,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.2548653238008938
+        },
+        {
+          "gene": "ENSG00000197728",
+          "r2_ood": -1.0470278095655297,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -2.9633772146907926
+        },
+        {
+          "gene": "ENSG00000164308",
+          "r2_ood": 0.8038967549983405,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": 2.353077063130695
+        }
+      ]
+    },
+    "gdsc2_leave_lineage_out": {
+      "linear": [
+        {
+          "task": "braf_no_skin",
+          "n_tr": 893,
+          "n_te": 52,
+          "r2_ood": -0.053332022551870084,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -1.7413957876964783
+        },
+        {
+          "task": "erbb2_no_breast",
+          "n_tr": 906,
+          "n_te": 51,
+          "r2_ood": -0.3694879332415455,
+          "sign_agreement_ood": 0.0,
+          "effect_sd": 86.75881652810139
+        }
+      ],
+      "ridge": [
+        {
+          "task": "braf_no_skin",
+          "n_tr": 893,
+          "n_te": 52,
+          "r2_ood": -0.04330359720179633,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -1.650112469973737
+        },
+        {
+          "task": "erbb2_no_breast",
+          "n_tr": 906,
+          "n_te": 51,
+          "r2_ood": -0.12285258752042316,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -0.13307166784353192
+        }
+      ],
+      "xgboost": [
+        {
+          "task": "braf_no_skin",
+          "n_tr": 893,
+          "n_te": 52,
+          "r2_ood": 0.032152990738828935,
+          "sign_agreement_ood": 0.9615384615384616,
+          "effect_sd": -1.9198692315247743
+        },
+        {
+          "task": "erbb2_no_breast",
+          "n_tr": 906,
+          "n_te": 51,
+          "r2_ood": -0.07114321345723518,
+          "sign_agreement_ood": 0.9411764705882353,
+          "effect_sd": -0.924891245614159
+        }
+      ],
+      "xgb_tuned": [
+        {
+          "task": "braf_no_skin",
+          "n_tr": 893,
+          "n_te": 52,
+          "r2_ood": -0.013680114714484048,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -1.6913981848963635
+        },
+        {
+          "task": "erbb2_no_breast",
+          "n_tr": 906,
+          "n_te": 51,
+          "r2_ood": 0.10023422946718585,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -0.582227829981402
+        }
+      ],
+      "catboost_tuned": [
+        {
+          "task": "braf_no_skin",
+          "n_tr": 893,
+          "n_te": 52,
+          "r2_ood": -0.029458353669025827,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -1.678157075360808
+        },
+        {
+          "task": "erbb2_no_breast",
+          "n_tr": 906,
+          "n_te": 51,
+          "r2_ood": 0.16972241297217117,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -0.3238308676243138
+        }
+      ],
+      "lgbm_tuned": [
+        {
+          "task": "braf_no_skin",
+          "n_tr": 893,
+          "n_te": 52,
+          "r2_ood": -0.049131152732549976,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -1.6631358260994136
+        },
+        {
+          "task": "erbb2_no_breast",
+          "n_tr": 906,
+          "n_te": 51,
+          "r2_ood": 0.20955196842201707,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -1.0252567358006865
+        }
+      ],
+      "lgbm_linear": [
+        {
+          "task": "braf_no_skin",
+          "n_tr": 893,
+          "n_te": 52,
+          "r2_ood": -0.05215780553324478,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -1.5779528175037356
+        },
+        {
+          "task": "erbb2_no_breast",
+          "n_tr": 906,
+          "n_te": 51,
+          "r2_ood": -0.02569056823928828,
+          "sign_agreement_ood": 0.9803921568627451,
+          "effect_sd": -0.14203478339458156
+        }
+      ],
+      "ebm": [
+        {
+          "task": "braf_no_skin",
+          "n_tr": 893,
+          "n_te": 52,
+          "r2_ood": -0.06622779102992538,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -1.583162687304035
+        },
+        {
+          "task": "erbb2_no_breast",
+          "n_tr": 906,
+          "n_te": 51,
+          "r2_ood": 0.02211656385698224,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -0.2344420538188468
+        }
+      ],
+      "econml_dml": [
+        {
+          "task": "braf_no_skin",
+          "n_tr": 893,
+          "n_te": 52,
+          "r2_ood": 0.09128320495627429,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -1.993770632076147
+        },
+        {
+          "task": "erbb2_no_breast",
+          "n_tr": 906,
+          "n_te": 51,
+          "r2_ood": -0.23583221657663112,
+          "sign_agreement_ood": 0.5490196078431373,
+          "effect_sd": 0.0048710659637817575
+        }
+      ],
+      "econml_spline": [
+        {
+          "task": "braf_no_skin",
+          "n_tr": 893,
+          "n_te": 52,
+          "r2_ood": -0.03309195251474217,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -1.7154382457401234
+        },
+        {
+          "task": "erbb2_no_breast",
+          "n_tr": 906,
+          "n_te": 51,
+          "r2_ood": -0.1335047770226898,
+          "sign_agreement_ood": 0.803921568627451,
+          "effect_sd": -2.287897008058964
+        }
+      ],
+      "tabpfn3_local": [
+        {
+          "task": "braf_no_skin",
+          "n_tr": 893,
+          "n_te": 52,
+          "r2_ood": -0.09159963421644957,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -1.6388142429865329
+        },
+        {
+          "task": "erbb2_no_breast",
+          "n_tr": 906,
+          "n_te": 51,
+          "r2_ood": 0.039035675032239814,
+          "sign_agreement_ood": 0.7450980392156863,
+          "effect_sd": -0.1962112791895611
+        }
+      ],
+      "tabicl": [
+        {
+          "task": "braf_no_skin",
+          "n_tr": 893,
+          "n_te": 52,
+          "r2_ood": -0.1307205343956872,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -1.5767944469847106
+        },
+        {
+          "task": "erbb2_no_breast",
+          "n_tr": 906,
+          "n_te": 51,
+          "r2_ood": 0.11189313369595022,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -0.2551040088297611
+        }
+      ],
+      "tabdpt": [
+        {
+          "task": "braf_no_skin",
+          "n_tr": 893,
+          "n_te": 52,
+          "r2_ood": -0.038150095170342846,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -1.7384987408689208
+        },
+        {
+          "task": "erbb2_no_breast",
+          "n_tr": 906,
+          "n_te": 51,
+          "r2_ood": 0.12979199287319831,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -0.2974437463702515
+        }
+      ],
+      "ccpfn": [
+        {
+          "task": "braf_no_skin",
+          "n_tr": 893,
+          "n_te": 52,
+          "r2_ood": -0.4429415197240356,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -0.8979335563687071
+        },
+        {
+          "task": "erbb2_no_breast",
+          "n_tr": 906,
+          "n_te": 51,
+          "r2_ood": 0.07820804334355813,
+          "sign_agreement_ood": 0.9607843137254902,
+          "effect_sd": -0.11753608091683282
+        }
+      ],
+      "tabm": [
+        {
+          "task": "braf_no_skin",
+          "n_tr": 893,
+          "n_te": 52,
+          "r2_ood": 0.12323479675129834,
+          "sign_agreement_ood": 1.0,
+          "effect_sd": -2.040480268171679
+        },
+        {
+          "task": "erbb2_no_breast",
+          "n_tr": 906,
+          "n_te": 51,
+          "r2_ood": -0.1820279258455475,
+          "sign_agreement_ood": 0.5098039215686274,
+          "effect_sd": -0.06979296495711082
+        }
+      ]
+    },
+    "metabonet_non_aid_to_aid": {
+      "linear": {
+        "r2_ood": 0.15004555472921166,
+        "sign_neg_ood": 1.0,
+        "iob_effect_sd": -0.1364932680866747
+      },
+      "ridge": {
+        "r2_ood": 0.1507332017075519,
+        "sign_neg_ood": 1.0,
+        "iob_effect_sd": -0.1355117089379191
+      },
+      "xgboost": {
+        "r2_ood": -0.06299288601469133,
+        "sign_neg_ood": 0.5066666666666667,
+        "iob_effect_sd": -0.04368908755650509
+      },
+      "xgb_tuned": {
+        "r2_ood": 0.16341018748671243,
+        "sign_neg_ood": 0.5733333333333334,
+        "iob_effect_sd": -0.05971540882836507
+      },
+      "catboost_tuned": {
+        "r2_ood": 0.18497885075246034,
+        "sign_neg_ood": 0.7133333333333334,
+        "iob_effect_sd": -0.17968315491851886
+      },
+      "lgbm_tuned": {
+        "r2_ood": 0.18048707198020275,
+        "sign_neg_ood": 0.4866666666666667,
+        "iob_effect_sd": -0.03206042333799651
+      },
+      "lgbm_linear": {
+        "r2_ood": 0.18171895503927038,
+        "sign_neg_ood": 0.6066666666666667,
+        "iob_effect_sd": -0.09143689232775726
+      },
+      "ebm": {
+        "r2_ood": 0.0969284459055082,
+        "sign_neg_ood": 0.6666666666666666,
+        "iob_effect_sd": -0.3037196080724947
+      },
+      "econml_dml": {
+        "r2_ood": 0.09373574253353778,
+        "sign_neg_ood": 0.5133333333333333,
+        "iob_effect_sd": -0.0880245108007508
+      },
+      "econml_spline": {
+        "r2_ood": 0.10609718965259107,
+        "sign_neg_ood": 0.46,
+        "iob_effect_sd": 0.035655106366918564
+      },
+      "tabpfn3_local": {
+        "r2_ood": 0.1716275226660856,
+        "sign_neg_ood": 0.6466666666666666,
+        "iob_effect_sd": -0.14318602932617067
+      },
+      "tabicl": {
+        "r2_ood": 0.17520345644930846,
+        "sign_neg_ood": 0.7,
+        "iob_effect_sd": -0.2468672261792015
+      },
+      "tabdpt": {
+        "r2_ood": 0.1856035956553107,
+        "sign_neg_ood": 0.6933333333333334,
+        "iob_effect_sd": -0.22178953348118827
+      },
+      "ccpfn": {
+        "r2_ood": 0.17873837706157159,
+        "sign_neg_ood": 0.8466666666666667,
+        "iob_effect_sd": -0.1459720639211773
+      },
+      "tabm": {
+        "r2_ood": 0.026200219408993752,
+        "sign_neg_ood": 0.72,
+        "iob_effect_sd": -0.4133581735452597
+      }
+    }
+  },
+  "collinearity_ablations": {
+    "exercise_time_s": {
+      "treadmill_hr_no_time": {
+        "linear": {
+          "r2": 0.5579915719227757,
+          "effect_sd": 1.9876837601097455,
+          "sign_pos": 1.0
+        },
+        "ridge": {
+          "r2": 0.5577774270781575,
+          "effect_sd": 1.977397548703671,
+          "sign_pos": 1.0
+        },
+        "xgboost": {
+          "r2": 0.520957908858336,
+          "effect_sd": 2.015612042939374,
+          "sign_pos": 1.0
+        },
+        "xgb_tuned": {
+          "r2": 0.5949034076906287,
+          "effect_sd": 1.8271796406933143,
+          "sign_pos": 1.0
+        },
+        "catboost_tuned": {
+          "r2": 0.5947341833489548,
+          "effect_sd": 1.8245064660563304,
+          "sign_pos": 1.0
+        },
+        "lgbm_tuned": {
+          "r2": 0.5990830072892517,
+          "effect_sd": 1.81567303401932,
+          "sign_pos": 1.0
+        },
+        "lgbm_linear": {
+          "r2": 0.5923483281823,
+          "effect_sd": 1.8547247938972669,
+          "sign_pos": 1.0
+        },
+        "ebm": {
+          "r2": 0.5685831904813663,
+          "effect_sd": 2.0796251941938655,
+          "sign_pos": 1.0
+        },
+        "econml_dml": {
+          "r2": 0.5142749960043524,
+          "effect_sd": 2.0130387661648568,
+          "sign_pos": 1.0
+        },
+        "econml_spline": {
+          "r2": 0.5220040992928445,
+          "effect_sd": 1.9092521114084435,
+          "sign_pos": 1.0
+        },
+        "tabpfn3_local": {
+          "r2": 0.599074517789532,
+          "effect_sd": 2.05765985707442,
+          "sign_pos": 1.0
+        },
+        "tabicl": {
+          "r2": 0.5925148805114736,
+          "effect_sd": 1.9699420590374146,
+          "sign_pos": 1.0
+        },
+        "tabdpt": {
+          "r2": 0.5745648094473967,
+          "effect_sd": 1.8442633434729172,
+          "sign_pos": 1.0
+        },
+        "ccpfn": {
+          "r2": 0.5874070379469929,
+          "effect_sd": 1.8025239885215734,
+          "sign_pos": 1.0
+        },
+        "tabm": {
+          "r2": 0.5621001330269446,
+          "effect_sd": 1.8501064360073152,
+          "sign_pos": 1.0
+        }
+      },
+      "treadmill_hr_with_time": {
+        "linear": {
+          "r2": 0.6793629940138286,
+          "effect_sd": 1.644714646587053,
+          "sign_pos": 1.0
+        },
+        "ridge": {
+          "r2": 0.679078839426595,
+          "effect_sd": 1.6372670351766099,
+          "sign_pos": 1.0
+        },
+        "xgboost": {
+          "r2": 0.7247947174198628,
+          "effect_sd": 1.7810318664248486,
+          "sign_pos": 1.0
+        },
+        "xgb_tuned": {
+          "r2": 0.7527583277446749,
+          "effect_sd": 1.37966721527326,
+          "sign_pos": 1.0
+        },
+        "catboost_tuned": {
+          "r2": 0.7550805061829706,
+          "effect_sd": 1.352471959147979,
+          "sign_pos": 1.0
+        },
+        "lgbm_tuned": {
+          "r2": 0.7513641286006948,
+          "effect_sd": 1.4249572943724904,
+          "sign_pos": 1.0
+        },
+        "lgbm_linear": {
+          "r2": 0.7536833739888595,
+          "effect_sd": 1.6414948755796384,
+          "sign_pos": 1.0
+        },
+        "ebm": {
+          "r2": 0.7146644117390889,
+          "effect_sd": 1.7727910940910747,
+          "sign_pos": 1.0
+        },
+        "econml_dml": {
+          "r2": 0.7279526904010114,
+          "effect_sd": 1.5850003103547448,
+          "sign_pos": 1.0
+        },
+        "econml_spline": {
+          "r2": 0.7230374815716474,
+          "effect_sd": 1.117903189901016,
+          "sign_pos": 1.0
+        },
+        "tabpfn3_local": {
+          "r2": 0.7718501898617527,
+          "effect_sd": 1.7667075636160252,
+          "sign_pos": 1.0
+        },
+        "tabicl": {
+          "r2": 0.7541033052670827,
+          "effect_sd": 1.9070137789213997,
+          "sign_pos": 1.0
+        },
+        "tabdpt": {
+          "r2": 0.7518647391780791,
+          "effect_sd": 1.7090415293475365,
+          "sign_pos": 1.0
+        },
+        "ccpfn": {
+          "r2": 0.7645462608622763,
+          "effect_sd": 1.7571112587884672,
+          "sign_pos": 1.0
+        },
+        "tabm": {
+          "r2": 0.7028054572603047,
+          "effect_sd": 1.8679564928811516,
+          "sign_pos": 1.0
+        }
+      },
+      "cycling_vo2_no_time": {
+        "linear": {
+          "r2": 0.7418336837691013,
+          "effect_sd": 2.60044400068896,
+          "sign_pos": 1.0
+        },
+        "ridge": {
+          "r2": 0.7412292748463287,
+          "effect_sd": 2.5853064039341365,
+          "sign_pos": 1.0
+        },
+        "xgboost": {
+          "r2": 0.7314083173197985,
+          "effect_sd": 2.493969766055623,
+          "sign_pos": 1.0
+        },
+        "xgb_tuned": {
+          "r2": 0.748577189419517,
+          "effect_sd": 2.3247420635563305,
+          "sign_pos": 1.0
+        },
+        "catboost_tuned": {
+          "r2": 0.747232374590428,
+          "effect_sd": 1.9545096017393544,
+          "sign_pos": 1.0
+        },
+        "lgbm_tuned": {
+          "r2": 0.7638074192455334,
+          "effect_sd": 2.3146676898026928,
+          "sign_pos": 1.0
+        },
+        "lgbm_linear": {
+          "r2": 0.6156958708996083,
+          "effect_sd": 2.1122658273894763,
+          "sign_pos": 1.0
+        },
+        "ebm": {
+          "r2": 0.7668081286725628,
+          "effect_sd": 2.3836941215500294,
+          "sign_pos": 1.0
+        },
+        "econml_dml": {
+          "r2": 0.7682029910906741,
+          "effect_sd": 2.58516130057319,
+          "sign_pos": 1.0
+        },
+        "econml_spline": {
+          "r2": 0.7802760185081229,
+          "effect_sd": 1.7333541213886159,
+          "sign_pos": 1.0
+        },
+        "tabpfn3_local": {
+          "r2": 0.7614576704598854,
+          "effect_sd": 2.5152782936890916,
+          "sign_pos": 1.0
+        },
+        "tabicl": {
+          "r2": 0.5951568301142054,
+          "effect_sd": 2.00031706335166,
+          "sign_pos": 1.0
+        },
+        "tabdpt": {
+          "r2": 0.20796673628307671,
+          "effect_sd": 2.196784817118306,
+          "sign_pos": 1.0
+        },
+        "ccpfn": {
+          "r2": 0.5805012664898054,
+          "effect_sd": 2.410378029660977,
+          "sign_pos": 1.0
+        },
+        "tabm": {
+          "r2": 0.6941553358346269,
+          "effect_sd": 2.0308685519850815,
+          "sign_pos": 1.0
+        }
+      },
+      "cycling_vo2_with_time": {
+        "linear": {
+          "r2": 0.79514819685977,
+          "effect_sd": 2.3651959195077428,
+          "sign_pos": 1.0
+        },
+        "ridge": {
+          "r2": 0.7946471589417385,
+          "effect_sd": 2.3509947529896036,
+          "sign_pos": 1.0
+        },
+        "xgboost": {
+          "r2": 0.7777107915761842,
+          "effect_sd": 1.3871355431998387,
+          "sign_pos": 1.0
+        },
+        "xgb_tuned": {
+          "r2": 0.8169801169261852,
+          "effect_sd": 1.3456429518920152,
+          "sign_pos": 1.0
+        },
+        "catboost_tuned": {
+          "r2": 0.8186182735161781,
+          "effect_sd": 1.280341486823026,
+          "sign_pos": 1.0
+        },
+        "lgbm_tuned": {
+          "r2": 0.8177445061075653,
+          "effect_sd": 1.3743104388829233,
+          "sign_pos": 1.0
+        },
+        "lgbm_linear": {
+          "r2": 0.8112729451281485,
+          "effect_sd": 2.1275188232369655,
+          "sign_pos": 1.0
+        },
+        "ebm": {
+          "r2": 0.795874508135878,
+          "effect_sd": 1.581201641723626,
+          "sign_pos": 1.0
+        },
+        "econml_dml": {
+          "r2": 0.8391451238003154,
+          "effect_sd": 0.3420027607086318,
+          "sign_pos": 0.6266666666666667
+        },
+        "econml_spline": {
+          "r2": 0.8361241378779141,
+          "effect_sd": 0.6963916303588465,
+          "sign_pos": 0.7133333333333334
+        },
+        "tabpfn3_local": {
+          "r2": 0.7622764104640539,
+          "effect_sd": 1.3071436758463584,
+          "sign_pos": 1.0
+        },
+        "tabicl": {
+          "r2": 0.6522020880600043,
+          "effect_sd": 0.8366254833080468,
+          "sign_pos": 0.9466666666666667
+        },
+        "tabdpt": {
+          "r2": 0.25439726468648294,
+          "effect_sd": -0.03887375210761196,
+          "sign_pos": 0.4
+        },
+        "ccpfn": {
+          "r2": 0.783535430251322,
+          "effect_sd": 0.915142092036761,
+          "sign_pos": 1.0
+        },
+        "tabm": {
+          "r2": 0.6635496851962246,
+          "effect_sd": 1.1137909824841188,
+          "sign_pos": 1.0
+        }
+      }
+    },
+    "cgmacros_net_carbs": {
+      "net_carbs": {
+        "linear": {
+          "r2": 0.1645845366316956,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "ridge": {
+          "r2": 0.16838186962038115,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "xgboost": {
+          "r2": 0.127852636015251,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "xgb_tuned": {
+          "r2": 0.324985437896252,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "catboost_tuned": {
+          "r2": 0.3497142374870623,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "lgbm_tuned": {
+          "r2": 0.34443401208757773,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "lgbm_linear": {
+          "r2": 0.34156308184387196,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "ebm": {
+          "r2": 0.259341187473621,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "econml_dml": {
+          "r2": 0.09561877813953046,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "econml_spline": {
+          "r2": 0.27768880700528187,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "tabpfn3_local": {
+          "r2": 0.3070965247910197,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "tabicl": {
+          "r2": 0.3438533863284391,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "tabdpt": {
+          "r2": 0.23683645784658824,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "ccpfn": {
+          "r2": 0.2524570413179198,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "tabm": {
+          "r2": 0.2343894994539404,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        }
+      },
+      "total_carbs": {
+        "linear": {
+          "r2": 0.16401282143784146,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "ridge": {
+          "r2": 0.16749999676627303,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "xgboost": {
+          "r2": 0.2171725187059641,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "xgb_tuned": {
+          "r2": 0.31954310548996934,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "catboost_tuned": {
+          "r2": 0.35181042284591213,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "lgbm_tuned": {
+          "r2": 0.3291421860563558,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "lgbm_linear": {
+          "r2": 0.3257006650939851,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "ebm": {
+          "r2": 0.2659560030637753,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "econml_dml": {
+          "r2": 0.2517288179641676,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "econml_spline": {
+          "r2": 0.27176681788218215,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "tabpfn3_local": {
+          "r2": 0.30544852144489576,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "tabicl": {
+          "r2": 0.3406280506825503,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "tabdpt": {
+          "r2": 0.23594454290668299,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "ccpfn": {
+          "r2": 0.23706396175949118,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        },
+        "tabm": {
+          "r2": 0.21763721057229934,
+          "fibre_effect_sd": 0.0,
+          "fibre_sign_neg": 0.0
+        }
+      }
+    }
+  }
+}

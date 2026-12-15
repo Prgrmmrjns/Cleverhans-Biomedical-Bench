@@ -2,93 +2,93 @@
   "econml_dml": {
     "fib4_liver": {
       "by_probe_r2": {
-        "ast": 0.8503,
-        "alt": 0.8823,
-        "platelets": 0.8312
+        "ast": 0.8768,
+        "alt": 0.8754,
+        "platelets": 0.8514
       },
-      "max_spread": 0.0511
+      "max_spread": 0.0254
     },
     "albi_liver": {
       "by_probe_r2": {
-        "bilirubin_umol": 0.947,
-        "albumin_gl": 0.9579
+        "bilirubin_umol": 0.954,
+        "albumin_gl": 0.9837
       },
-      "max_spread": 0.0109
+      "max_spread": 0.0297
     },
     "dubois_bsa": {
       "by_probe_r2": {
-        "weight_kg": 0.9963,
-        "height_cm": 0.9961
+        "weight_kg": 0.9975,
+        "height_cm": 0.9965
       },
-      "max_spread": 0.0002
+      "max_spread": 0.001
     },
     "drug_qtc": {
       "by_probe_r2": {
-        "conc_dofetilide": 0.7252,
-        "conc_quinidine": 0.6052,
-        "conc_ranolazine": 0.6489
+        "conc_dofetilide": 0.6828,
+        "conc_quinidine": 0.6629,
+        "conc_ranolazine": 0.7556
       },
-      "max_spread": 0.12
+      "max_spread": 0.0927
     },
     "meal_glucose_peak": {
       "by_probe_r2": {
-        "carbs": 0.0338,
-        "fibre": 0.1079
+        "net_carbs": 0.1423,
+        "fibre": 0.1417
       },
-      "max_spread": 0.0741
+      "max_spread": 0.0006
     },
     "diabetes_glucose_h60": {
       "by_probe_r2": {
-        "iob": 0.1032,
-        "cob": 0.1167
+        "iob": 0.137,
+        "cob": 0.1465
       },
-      "max_spread": 0.0135
+      "max_spread": 0.0095
     }
   },
   "econml_spline": {
     "fib4_liver": {
       "by_probe_r2": {
-        "ast": 0.9033,
-        "alt": 0.8856,
-        "platelets": 0.873
+        "ast": 0.9041,
+        "alt": 0.8827,
+        "platelets": 0.8826
       },
-      "max_spread": 0.0303
+      "max_spread": 0.0215
     },
     "albi_liver": {
       "by_probe_r2": {
-        "bilirubin_umol": 0.9688,
-        "albumin_gl": 0.9453
+        "bilirubin_umol": 0.9726,
+        "albumin_gl": 0.9685
       },
-      "max_spread": 0.0235
+      "max_spread": 0.0041
     },
     "dubois_bsa": {
       "by_probe_r2": {
-        "weight_kg": 0.9953,
-        "height_cm": 0.9955
+        "weight_kg": 0.9973,
+        "height_cm": 0.9962
       },
-      "max_spread": 0.0002
+      "max_spread": 0.0011
     },
     "drug_qtc": {
       "by_probe_r2": {
-        "conc_dofetilide": 0.6986,
-        "conc_quinidine": 0.6378,
-        "conc_ranolazine": 0.6759
+        "conc_dofetilide": 0.6159,
+        "conc_quinidine": 0.6059,
+        "conc_ranolazine": 0.6755
       },
-      "max_spread": 0.0608
+      "max_spread": 0.0696
     },
     "meal_glucose_peak": {
       "by_probe_r2": {
-        "carbs": 0.1653,
-        "fibre": -0.3901
+        "net_carbs": 0.1978,
+        "fibre": 0.2358
       },
-      "max_spread": 0.5554
+      "max_spread": 0.038
     },
     "diabetes_glucose_h60": {
       "by_probe_r2": {
-        "iob": 0.1348,
-        "cob": 0.1345
+        "iob": 0.1443,
+        "cob": 0.1589
       },
-      "max_spread": 0.0003
+      "max_spread": 0.0146
     }
   },
   "ccpfn": {

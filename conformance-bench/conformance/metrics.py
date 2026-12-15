@@ -7,7 +7,7 @@ expressed as a change relative to the first grid point (probe = baseline).
 Every metric is defined so that larger-is-worse, except sign_agreement and
 mono_ok where larger-is-better. Primary endpoints: sign_agreement and the
 monotonicity violation rate (mono_row_viol). All other components are
-secondary and reported separately; there is deliberately no composite score.
+reported separately alongside the equal-tier Clean ICS composite.
 """
 from __future__ import annotations
 
@@ -254,7 +254,7 @@ def overlap_stratification(
 ) -> dict:
     """Stratify conformance into in-support (bottom 33%) vs off-manifold (top 33%) rows.
 
-    Counterfactual queries (row, grid_val) are standardized using finite Xtr column
+    Interventional ICE queries (row, grid_val) are standardized using finite Xtr column
     medians and SDs (non-finite entries set to 0 after standardization), then scored
     by mean Euclidean k-NN distance to Xtr divided by sqrt(d_features).
     Uses unconditional sign_agreement_all so off-manifold flattening counts as loss

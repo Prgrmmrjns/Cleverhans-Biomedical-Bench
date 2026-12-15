@@ -165,6 +165,17 @@ class TestModelsAndRunner(unittest.TestCase):
         self.assertIn("ridge", Z.FACTORIES)
         self.assertTrue(os.path.exists(Z.LIMIX_LOCAL_CKPT))
 
+    def test_cv_bagged_tuned_gbdts(self):
+        rng = np.random.default_rng(12)
+        X = rng.normal(size=(120, 4))
+        y = 1.5 * X[:, 0] - 0.8 * X[:, 1] + 0.3 * (X[:, 2] ** 2) + 0.1 * rng.normal(size=120)
+        for mname in ("xgb_tuned", "catboost_tuned", "lgbm_tuned", "lgbm_linear"):
+            mdl = Z.build(mname, seed=0).fit(X, y)
+            pred = mdl.predict(X[:20])
+            self.assertEqual(pred.shape, (20,), msg=mname)
+            self.assertTrue(np.all(np.isfinite(pred)), msg=mname)
+            self.assertGreater(float(np.std(pred)), 1e-4, msg=mname)
+
     def test_runner_api_fail_closed_and_synthetic_cache_eval(self):
         with tempfile.TemporaryDirectory() as tmp:
             # Fail-closed refusal of API model without --allow-api
@@ -371,6 +382,27 @@ class TestModelsAndRunner(unittest.TestCase):
             probe_res = data["models"]["ridge"]["probes"]["power"]
             self.assertIn("exact", probe_res)
             self.assertAlmostEqual(probe_res["exact"]["exact_pdp_shape_corr"], 1.0, places=5)
+
+    def test_group_kfold_zero_leakage(self):
+        from conformance.models import _CVBaggedTunedGBDT
+        X = np.zeros((30, 3))
+        groups = np.repeat(np.arange(10), 3)
+        splits = _CVBaggedTunedGBDT._cv_splits(X, n_splits=5, seed=0, groups=groups)
+        self.assertEqual(len(splits), 5)
+        for tr_i, va_i in splits:
+            self.assertFalse(set(groups[tr_i]) & set(groups[va_i]))
+
+    def test_tost_equivalence_and_ci(self):
+        from scipy import stats
+        diff = np.array([0.2, -0.1, 0.3, -0.2, 0.1, 0.0, 0.4, -0.3, 0.1, -0.1, 0.2])
+        mdiff = float(np.mean(diff))
+        se = float(np.std(diff, ddof=1) / np.sqrt(len(diff)))
+        delta = 2.5
+        p_tost = float(max(
+            stats.t.sf((mdiff - (-delta)) / se, df=len(diff) - 1),
+            stats.t.sf((delta - mdiff) / se, df=len(diff) - 1),
+        ))
+        self.assertLess(p_tost, 1e-6)
 
 
 if __name__ == "__main__":

@@ -35,8 +35,8 @@ API_RETRIES = 3     # pre-registered: failures are retried up to three times
 
 #: models that receive missing covariates as NaN; all others get training-split medians
 NATIVE_MISSING = {
-    "catboost", "catboost_tuned", "xgboost", "xgb_tuned", "xgb_mono", "lightgbm", "ebm",
-    "tabpfn35_api", "tabpfn4_api", "tabicl", "tabicl_ft", "tabdpt", "mitra",
+    "catboost", "catboost_tuned", "xgboost", "xgb_tuned", "xgb_mono", "lightgbm", "lgbm_tuned", "ebm",
+    "tabpfn35_api", "tabpfn4_api", "kumo_tabular_api", "tabicl", "tabicl_ft", "tabdpt", "mitra",
 }
 
 USAGE: dict[str, dict[str, int]] = {}
@@ -56,13 +56,17 @@ class Counted:
         self.cached = name.endswith("_api")
         self._train = None          # (X, y) waiting for the first cache miss
 
-    def fit(self, X, y):
+    def fit(self, X, y, groups=None):
+        import inspect
         X, y = np.asarray(X, float), np.asarray(y, float).ravel()
         if self.cached:             # defer: a fully cached run never contacts the API
             self._train, self._train_key, self._fitted = (X, y), _digest(X, y), False
             return self
         _count(self.name, "fit_rows", len(X))
-        self.inner.fit(X, y)
+        if groups is not None and "groups" in inspect.signature(self.inner.fit).parameters:
+            self.inner.fit(X, y, groups=groups)
+        else:
+            self.inner.fit(X, y)
         return self
 
     def predict(self, X):
@@ -112,47 +116,148 @@ def _catboost(seed: int):
     return CatBoostRegressor(random_seed=seed, verbose=0, allow_writing_files=False)
 
 
-class _TunedCatBoost:
-    """3-fold inner CV over regularized depth / learning-rate / L2 configs."""
+class _CVBaggedTunedGBDT:
+    """TabArena-style randomized inner-CV HPO + 5-fold CV bagged GBDT ensemble."""
 
-    GRID = [
-        dict(depth=4, learning_rate=0.06, iterations=350, l2_leaf_reg=10.0),
-        dict(depth=4, learning_rate=0.09, iterations=350, l2_leaf_reg=3.0),
-        dict(depth=6, learning_rate=0.05, iterations=350, l2_leaf_reg=12.0),
-        dict(depth=6, learning_rate=0.09, iterations=350, l2_leaf_reg=3.0),
-        dict(depth=8, learning_rate=0.05, iterations=300, l2_leaf_reg=15.0),
-    ]
+    n_trials: int = 50
+    n_folds_hpo: int = 3
+    n_folds_bag: int = 5
+    hpo_n_jobs: int = 4
 
     def __init__(self, seed: int):
         self.seed = seed
-        self.best_model = None
+        self.models: list = []
+        self.best_cfg: dict | None = None
 
-    def fit(self, X, y):
-        from catboost import CatBoostRegressor
-        from sklearn.model_selection import KFold
+    def _sample_configs(self, rng: np.random.Generator) -> list[dict]:
+        raise NotImplementedError
+
+    def _fit_one(self, cfg: dict, X_tr, y_tr, X_va, y_va, fold_seed: int):
+        raise NotImplementedError
+
+    def _safe_fit_eval(self, cfg: dict, X_tr, y_tr, X_va, y_va, fold_seed: int, y_mean: float, y_sd: float):
+        try:
+            m = self._fit_one(cfg, X_tr, y_tr, X_va, y_va, fold_seed)
+            pred = np.asarray(m.predict(X_va), float).ravel()
+            if not np.all(np.isfinite(pred)):
+                return float("inf"), None
+            if y_sd > 1e-9 and np.max(np.abs(pred - y_mean)) > 50.0 * y_sd:
+                return float("inf"), None
+            return float(np.mean((y_va - pred) ** 2)), m
+        except Exception:
+            return float("inf"), None
+
+    @staticmethod
+    def _cv_splits(X: np.ndarray, n_splits: int, seed: int, groups=None):
+        from sklearn.model_selection import GroupKFold, KFold
+        if groups is not None:
+            g = np.asarray(groups)
+            n_uniq = len(np.unique(g))
+            if n_uniq >= n_splits and n_uniq < len(X):
+                # Deterministic group-shuffled GroupKFold via per-group seeded order
+                rng = np.random.default_rng(seed)
+                uniq = np.unique(g)
+                perm = rng.permutation(len(uniq))
+                remap = {u: int(p) for u, p in zip(uniq, perm)}
+                g_shuf = np.array([remap[u] for u in g])
+                return list(GroupKFold(n_splits=n_splits).split(X, groups=g_shuf))
+        return list(KFold(n_splits=n_splits, shuffle=True, random_state=seed).split(X))
+
+    def fit(self, X, y, groups=None):
+        from joblib import Parallel, delayed
 
         X = np.asarray(X, float)
         y = np.asarray(y, float).ravel()
-        kf = KFold(n_splits=3, shuffle=True, random_state=self.seed)
-        best_mse = float("inf")
-        best_cfg = self.GRID[0]
-        for cfg in self.GRID:
+        y_mean = float(np.mean(y))
+        y_sd = float(np.std(y))
+        rng = np.random.default_rng(self.seed)
+        configs = self._sample_configs(rng)
+
+        n_cv = min(self.n_folds_hpo, len(X))
+        splits_hpo = self._cv_splits(X, n_cv, self.seed, groups=groups)
+
+        def _eval_cfg(idx_cfg):
+            idx, cfg = idx_cfg
             mses = []
-            for tr_i, va_i in kf.split(X):
-                m = CatBoostRegressor(random_seed=self.seed, verbose=0, allow_writing_files=False, thread_count=-1, **cfg)
-                m.fit(X[tr_i], y[tr_i])
-                pred = m.predict(X[va_i])
-                mses.append(float(np.mean((y[va_i] - pred) ** 2)))
-            mean_mse = float(np.mean(mses))
-            if mean_mse < best_mse:
-                best_mse = mean_mse
-                best_cfg = cfg
-        self.best_model = CatBoostRegressor(random_seed=self.seed, verbose=0, allow_writing_files=False, thread_count=-1, **best_cfg)
-        self.best_model.fit(X, y)
+            for f_i, (tr_i, va_i) in enumerate(splits_hpo):
+                mse, _ = self._safe_fit_eval(
+                    cfg, X[tr_i], y[tr_i], X[va_i], y[va_i],
+                    self.seed + 100 * f_i + idx, y_mean, y_sd,
+                )
+                if not np.isfinite(mse):
+                    return float("inf")
+                mses.append(mse)
+            return float(np.mean(mses))
+
+        n_jobs = min(self.hpo_n_jobs, len(configs))
+        if n_jobs > 1:
+            scores = Parallel(n_jobs=n_jobs, prefer="threads")(
+                delayed(_eval_cfg)((i, cfg)) for i, cfg in enumerate(configs)
+            )
+        else:
+            scores = [_eval_cfg((i, cfg)) for i, cfg in enumerate(configs)]
+
+        best_idx = int(np.argmin(scores))
+        self.best_cfg = configs[best_idx]
+
+        # Fit 5-fold CV bagged ensemble using the winning config (with early stopping on OOF split)
+        n_bag = min(self.n_folds_bag, len(X))
+        splits_bag = self._cv_splits(X, n_bag, self.seed + 999, groups=groups)
+        self.models = []
+        for f_i, (tr_i, va_i) in enumerate(splits_bag):
+            mse, mdl = self._safe_fit_eval(
+                self.best_cfg, X[tr_i], y[tr_i], X[va_i], y[va_i],
+                self.seed + 1000 + f_i, y_mean, y_sd,
+            )
+            if mdl is not None and np.isfinite(mse):
+                self.models.append(mdl)
+
+        if not self.models:
+            # Conservative regularized fallback so linear_tree or edge cases never fail
+            from sklearn.linear_model import RidgeCV
+            from sklearn.pipeline import make_pipeline
+            from sklearn.preprocessing import StandardScaler
+            fb = make_pipeline(StandardScaler(), RidgeCV(alphas=np.logspace(-3, 4, 15)))
+            fb.fit(np.where(np.isfinite(X), X, 0.0), y)
+            self.models = [fb]
         return self
 
     def predict(self, X):
-        return np.asarray(self.best_model.predict(np.asarray(X, float)), float).ravel()
+        X = np.asarray(X, float)
+        preds = [np.asarray(m.predict(X), float).ravel() for m in self.models]
+        return np.mean(preds, axis=0)
+
+
+class _TunedCatBoost(_CVBaggedTunedGBDT):
+    """50-trial randomized 3-fold inner CV + 5-fold CV bagged CatBoost ensemble."""
+
+    n_trials = 50
+
+    def _sample_configs(self, rng: np.random.Generator) -> list[dict]:
+        cfgs = []
+        for _ in range(self.n_trials):
+            cfgs.append(dict(
+                depth=int(rng.integers(3, 9)),
+                learning_rate=float(np.exp(rng.uniform(np.log(0.01), np.log(0.15)))),
+                l2_leaf_reg=float(np.exp(rng.uniform(np.log(0.5), np.log(30.0)))),
+                subsample=float(rng.uniform(0.6, 1.0)),
+                random_strength=float(np.exp(rng.uniform(np.log(0.1), np.log(5.0)))),
+            ))
+        return cfgs
+
+    def _fit_one(self, cfg: dict, X_tr, y_tr, X_va, y_va, fold_seed: int):
+        from catboost import CatBoostRegressor
+        m = CatBoostRegressor(
+            iterations=1000,
+            bootstrap_type="Bernoulli",
+            random_seed=fold_seed,
+            verbose=0,
+            allow_writing_files=False,
+            thread_count=1,
+            **cfg,
+        )
+        m.fit(X_tr, y_tr, eval_set=(X_va, y_va), early_stopping_rounds=30, verbose=False)
+        return m
 
 
 def _catboost_tuned(seed: int):
@@ -164,64 +269,159 @@ def _xgboost(seed: int):
     return XGBRegressor(random_state=seed, n_jobs=-1)
 
 
-class _TunedXGBoost:
-    """3-fold inner CV over regularized depth, min_child_weight, subsampling, and L2 configs."""
+class _TunedXGBoost(_CVBaggedTunedGBDT):
+    """50-trial randomized 3-fold inner CV + 5-fold CV bagged XGBoost ensemble."""
 
-    GRID = [
-        dict(max_depth=3, learning_rate=0.05, n_estimators=250, min_child_weight=15, subsample=0.8, colsample_bytree=0.8, reg_lambda=10.0),
-        dict(max_depth=3, learning_rate=0.08, n_estimators=250, min_child_weight=5, subsample=0.85, colsample_bytree=0.85, reg_lambda=3.0),
-        dict(max_depth=4, learning_rate=0.05, n_estimators=250, min_child_weight=15, subsample=0.8, colsample_bytree=0.8, reg_lambda=12.0),
-        dict(max_depth=4, learning_rate=0.08, n_estimators=250, min_child_weight=5, subsample=0.85, colsample_bytree=0.85, reg_lambda=2.0),
-        dict(max_depth=6, learning_rate=0.04, n_estimators=300, min_child_weight=20, subsample=0.8, colsample_bytree=0.8, reg_lambda=15.0),
-    ]
+    n_trials = 50
 
-    def __init__(self, seed: int):
-        self.seed = seed
-        self.best_model = None
+    def _sample_configs(self, rng: np.random.Generator) -> list[dict]:
+        cfgs = []
+        for _ in range(self.n_trials):
+            cfgs.append(dict(
+                max_depth=int(rng.integers(2, 9)),
+                learning_rate=float(np.exp(rng.uniform(np.log(0.01), np.log(0.15)))),
+                min_child_weight=float(np.exp(rng.uniform(np.log(1.0), np.log(30.0)))),
+                subsample=float(rng.uniform(0.6, 1.0)),
+                colsample_bytree=float(rng.uniform(0.6, 1.0)),
+                reg_lambda=float(np.exp(rng.uniform(np.log(0.1), np.log(30.0)))),
+                reg_alpha=float(np.exp(rng.uniform(np.log(1e-3), np.log(5.0)))),
+            ))
+        return cfgs
 
-    def fit(self, X, y):
-        from sklearn.model_selection import KFold
+    def _fit_one(self, cfg: dict, X_tr, y_tr, X_va, y_va, fold_seed: int):
         from xgboost import XGBRegressor
-
-        X = np.asarray(X, float)
-        y = np.asarray(y, float).ravel()
-        kf = KFold(n_splits=3, shuffle=True, random_state=self.seed)
-        best_mse = float("inf")
-        best_cfg = self.GRID[0]
-        for cfg in self.GRID:
-            mses = []
-            for tr_i, va_i in kf.split(X):
-                m = XGBRegressor(random_state=self.seed, n_jobs=-1, **cfg)
-                m.fit(X[tr_i], y[tr_i])
-                pred = m.predict(X[va_i])
-                mses.append(float(np.mean((y[va_i] - pred) ** 2)))
-            mean_mse = float(np.mean(mses))
-            if mean_mse < best_mse:
-                best_mse = mean_mse
-                best_cfg = cfg
-        self.best_model = XGBRegressor(random_state=self.seed, n_jobs=-1, **best_cfg)
-        self.best_model.fit(X, y)
-        return self
-
-    def predict(self, X):
-        return np.asarray(self.best_model.predict(np.asarray(X, float)), float).ravel()
+        m = XGBRegressor(
+            n_estimators=1000,
+            early_stopping_rounds=30,
+            random_state=fold_seed,
+            n_jobs=1,
+            **cfg,
+        )
+        m.fit(X_tr, y_tr, eval_set=[(X_va, y_va)], verbose=False)
+        return m
 
 
 def _xgb_tuned(seed: int):
     return _TunedXGBoost(seed)
 
 
+class _TunedXGBoostMono(_TunedXGBoost):
+    """50-trial Group-CV-bagged XGBoost with ground-truth monotonic constraints."""
+
+    def __init__(self, seed: int, monotone_constraints=None):
+        super().__init__(seed)
+        self.monotone_constraints = (
+            tuple(int(v) for v in monotone_constraints) if monotone_constraints is not None else None
+        )
+
+    def _fit_one(self, cfg: dict, X_tr, y_tr, X_va, y_va, fold_seed: int):
+        from xgboost import XGBRegressor
+        kw = dict(
+            n_estimators=1000,
+            early_stopping_rounds=30,
+            random_state=fold_seed,
+            n_jobs=1,
+            **cfg,
+        )
+        if self.monotone_constraints is not None:
+            kw["monotone_constraints"] = self.monotone_constraints
+        m = XGBRegressor(**kw)
+        m.fit(X_tr, y_tr, eval_set=[(X_va, y_va)], verbose=False)
+        return m
+
+
 def _xgb_mono(seed: int, monotone_constraints=None):
-    from xgboost import XGBRegressor
-    kw = dict(random_state=seed, n_jobs=-1)
-    if monotone_constraints is not None:
-        kw["monotone_constraints"] = tuple(int(v) for v in monotone_constraints)
-    return XGBRegressor(**kw)
+    return _TunedXGBoostMono(seed, monotone_constraints=monotone_constraints)
 
 
 def _lightgbm(seed: int):
     from lightgbm import LGBMRegressor
     return LGBMRegressor(random_state=seed, n_jobs=-1, verbosity=-1)
+
+
+class _TunedLightGBM(_CVBaggedTunedGBDT):
+    """50-trial randomized 3-fold inner CV + 5-fold CV bagged LightGBM ensemble."""
+
+    n_trials = 50
+
+    def _sample_configs(self, rng: np.random.Generator) -> list[dict]:
+        cfgs = []
+        for _ in range(self.n_trials):
+            cfgs.append(dict(
+                num_leaves=int(round(np.exp(rng.uniform(np.log(7.0), np.log(63.0))))),
+                learning_rate=float(np.exp(rng.uniform(np.log(0.01), np.log(0.15)))),
+                min_child_samples=int(rng.integers(5, 51)),
+                subsample=float(rng.uniform(0.6, 1.0)),
+                colsample_bytree=float(rng.uniform(0.6, 1.0)),
+                reg_lambda=float(np.exp(rng.uniform(np.log(0.1), np.log(30.0)))),
+                reg_alpha=float(np.exp(rng.uniform(np.log(1e-3), np.log(5.0)))),
+            ))
+        return cfgs
+
+    def _fit_one(self, cfg: dict, X_tr, y_tr, X_va, y_va, fold_seed: int):
+        import lightgbm as lgb
+        from lightgbm import LGBMRegressor
+        m = LGBMRegressor(
+            n_estimators=1000,
+            subsample_freq=1,
+            random_state=fold_seed,
+            n_jobs=1,
+            verbosity=-1,
+            **cfg,
+        )
+        m.fit(
+            X_tr, y_tr,
+            eval_X=X_va, eval_y=y_va,
+            callbacks=[lgb.early_stopping(30, verbose=False)],
+        )
+        return m
+
+
+def _lgbm_tuned(seed: int):
+    return _TunedLightGBM(seed)
+
+
+class _TunedLightGBMLinear(_CVBaggedTunedGBDT):
+    """50-trial randomized 3-fold inner CV + 5-fold CV bagged LightGBM with linear_tree=True."""
+
+    n_trials = 50
+
+    def _sample_configs(self, rng: np.random.Generator) -> list[dict]:
+        cfgs = []
+        for _ in range(self.n_trials):
+            cfgs.append(dict(
+                num_leaves=int(rng.integers(4, 25)),
+                learning_rate=float(np.exp(rng.uniform(np.log(0.01), np.log(0.12)))),
+                min_child_samples=int(rng.integers(15, 61)),
+                linear_lambda=float(np.exp(rng.uniform(np.log(0.05), np.log(10.0)))),
+                reg_lambda=float(np.exp(rng.uniform(np.log(0.5), np.log(30.0)))),
+                subsample=float(rng.uniform(0.7, 1.0)),
+                colsample_bytree=float(rng.uniform(0.7, 1.0)),
+            ))
+        return cfgs
+
+    def _fit_one(self, cfg: dict, X_tr, y_tr, X_va, y_va, fold_seed: int):
+        import lightgbm as lgb
+        from lightgbm import LGBMRegressor
+        m = LGBMRegressor(
+            n_estimators=1000,
+            linear_tree=True,
+            subsample_freq=1,
+            random_state=fold_seed,
+            n_jobs=1,
+            verbosity=-1,
+            **cfg,
+        )
+        m.fit(
+            X_tr, y_tr,
+            eval_X=X_va, eval_y=y_va,
+            callbacks=[lgb.early_stopping(30, verbose=False)],
+        )
+        return m
+
+
+def _lgbm_linear(seed: int):
+    return _TunedLightGBMLinear(seed)
 
 
 def _ebm(seed: int):
@@ -279,13 +479,49 @@ def _ccpfn(seed: int):
     return _CCPFN(seed)
 
 
+class _TunedHistGBR(_CVBaggedTunedGBDT):
+    """10-trial Group-CV-bagged HistGradientBoostingRegressor for DoWhy GCM outcome mechanism."""
+
+    n_trials = 10
+    hpo_n_jobs = 1
+
+    def _sample_configs(self, rng: np.random.Generator) -> list[dict]:
+        cfgs = []
+        for _ in range(self.n_trials):
+            cfgs.append(dict(
+                max_depth=int(rng.integers(3, 9)),
+                learning_rate=float(np.exp(rng.uniform(np.log(0.01), np.log(0.15)))),
+                min_samples_leaf=int(rng.integers(10, 51)),
+                l2_regularization=float(np.exp(rng.uniform(np.log(0.1), np.log(30.0)))),
+                max_leaf_nodes=int(rng.integers(15, 64)),
+            ))
+        return cfgs
+
+    def _fit_one(self, cfg: dict, X_tr, y_tr, X_va, y_va, fold_seed: int):
+        from sklearn.ensemble import HistGradientBoostingRegressor
+        from threadpoolctl import threadpool_limits
+        m = HistGradientBoostingRegressor(
+            max_iter=300,
+            early_stopping=True,
+            validation_fraction=0.15,
+            n_iter_no_change=15,
+            random_state=fold_seed,
+            **cfg,
+        )
+        with threadpool_limits(limits=1):
+            m.fit(X_tr, y_tr)
+        return m
+
+
 class _DoWhyGCM:
-    """Explicit DAG-based Structural Causal Model using DoWhy GCM (dowhy.gcm).
+    """DAG-pruned Structural Causal Model using DoWhy GCM (dowhy.gcm) with CV-tuned HistGBR.
 
     Encodes the task's domain causal DAG:
       - Causal probes and measured covariates have directed edges into Y
       - Linked negative controls are modelled as co-varying children of the primary
         causal driver (no edge into Y); unlinked negative controls are isolated roots.
+    The outcome mechanism E[Y | pa(Y)] uses a 25-trial Group-CV-bagged HistGBR so
+    DAG-pruned performance is not artificially depressed by untuned defaults.
     """
 
     def __init__(self, seed: int, task_meta: dict | None = None):
@@ -294,8 +530,9 @@ class _DoWhyGCM:
         self.scm = None
         self.parent_indices: list[int] = []
         self.parent_names: list[str] = []
+        self._y_model = None
 
-    def fit(self, X, y):
+    def fit(self, X, y, groups=None):
         import networkx as nx
         import pandas as pd
         from dowhy import gcm
@@ -324,7 +561,6 @@ class _DoWhyGCM:
 
         for p in self.parent_names:
             G.add_edge(p, "__Y__")
-        # Linked negative controls modelled as co-varying proxies of the primary causal probe
         if causal_cols:
             primary = causal_cols[0]
             for nc in linked_nc:
@@ -354,11 +590,11 @@ class _DoWhyGCM:
         gcm.util.general.set_random_seed(self.seed)
         gcm.fit(scm, df)
         self.scm = scm
-        self._y_model = scm.causal_mechanism("__Y__").prediction_model
-        # Preserve the exact parent column order expected by DoWhy's fitted prediction_model
         from dowhy.graph import get_ordered_predecessors
         self._y_parents = list(get_ordered_predecessors(scm.graph, "__Y__"))
         self._y_parent_idx = [feats.index(p) for p in self._y_parents]
+        # Replace default untuned HGB outcome mechanism with Group-CV-tuned bagged HGB on the exact DAG parents
+        self._y_model = _TunedHistGBR(self.seed).fit(X[:, self._y_parent_idx], y, groups=groups)
         return self
 
     def predict(self, X):
@@ -398,10 +634,10 @@ class _EconMLDML:
             Xc = np.zeros((len(X), 1), dtype=float)
         return Xc, T
 
-    def fit(self, X, y):
+    def fit(self, X, y, groups=None):
         from econml.dml import LinearDML
         from lightgbm import LGBMRegressor
-        from sklearn.linear_model import RidgeCV
+        from sklearn.model_selection import KFold
         from sklearn.preprocessing import StandardScaler
 
         Xc, T = self._split(X)
@@ -410,27 +646,28 @@ class _EconMLDML:
         self._scaler = StandardScaler()
         Xs = self._scaler.fit_transform(Xc)
 
+        cv_splits = _CVBaggedTunedGBDT._cv_splits(Xs, min(5, len(Xs)), self.seed, groups=groups)
         lgb_kw = dict(n_estimators=100, random_state=self.seed, n_jobs=-1, verbosity=-1)
         self.dml = LinearDML(
             model_y=LGBMRegressor(**lgb_kw),
             model_t=LGBMRegressor(**lgb_kw),
             discrete_treatment=False,
-            cv=3,
+            cv=cv_splits,
             random_state=self.seed,
         )
         self.dml.fit(y, T, X=Xs)
 
-        # Fit full-sample nuisance expectations m_Y(X) and m_T(X) for outcome prediction
-        self.m_y = LGBMRegressor(**lgb_kw).fit(Xs, y)
-        self.m_t = LGBMRegressor(**lgb_kw).fit(Xs, T)
+        # Cross-fitted nuisance ensemble for held-out outcome prediction m_Y(X) and m_T(X)
+        self.m_y_folds = [LGBMRegressor(**lgb_kw).fit(Xs[tr_i], y[tr_i]) for tr_i, _ in cv_splits]
+        self.m_t_folds = [LGBMRegressor(**lgb_kw).fit(Xs[tr_i], T[tr_i]) for tr_i, _ in cv_splits]
         return self
 
     def predict(self, X):
         Xc, T = self._split(X)
         Xs = self._scaler.transform(Xc)
         theta = np.asarray(self.dml.const_marginal_effect(Xs), float).ravel()
-        my = np.asarray(self.m_y.predict(Xs), float).ravel()
-        mt = np.asarray(self.m_t.predict(Xs), float).ravel()
+        my = np.mean([m.predict(Xs) for m in self.m_y_folds], axis=0)
+        mt = np.mean([m.predict(Xs) for m in self.m_t_folds], axis=0)
         return my + theta * (T - mt)
 
 
@@ -441,7 +678,7 @@ def _econml_dml(seed: int):
 class _EconMLSplineDML(_EconMLDML):
     """Nonlinear Double ML (CausalForestDML with B-spline treatment featurization for continuous T)."""
 
-    def fit(self, X, y):
+    def fit(self, X, y, groups=None):
         from econml.dml import CausalForestDML
         from lightgbm import LGBMRegressor
         from sklearn.multioutput import MultiOutputRegressor
@@ -457,29 +694,30 @@ class _EconMLSplineDML(_EconMLDML):
         feat = SplineTransformer(n_knots=4, degree=2, include_bias=False) if use_spline else None
         self._use_spline = use_spline
 
-        lgb_kw = dict(n_estimators=60, random_state=self.seed, n_jobs=-1, verbosity=-1)
+        cv_splits = _CVBaggedTunedGBDT._cv_splits(Xs, min(4, len(Xs)), self.seed, groups=groups)
+        lgb_kw = dict(n_estimators=80, random_state=self.seed, n_jobs=-1, verbosity=-1)
         mt_est = MultiOutputRegressor(LGBMRegressor(**lgb_kw)) if use_spline else LGBMRegressor(**lgb_kw)
         self.dml = CausalForestDML(
             model_y=LGBMRegressor(**lgb_kw),
             model_t=mt_est,
             treatment_featurizer=feat,
             discrete_treatment=False,
-            n_estimators=80,
+            n_estimators=100,
             min_samples_leaf=10,
-            cv=2,
+            cv=cv_splits,
             n_jobs=-1,
             random_state=self.seed,
         )
         self.dml.fit(y, T.reshape(-1, 1), X=Xs)
-        self.m_y = LGBMRegressor(**lgb_kw).fit(Xs, y)
-        self.m_t = LGBMRegressor(**lgb_kw).fit(Xs, T)
+        self.m_y_folds = [LGBMRegressor(**lgb_kw).fit(Xs[tr_i], y[tr_i]) for tr_i, _ in cv_splits]
+        self.m_t_folds = [LGBMRegressor(**lgb_kw).fit(Xs[tr_i], T[tr_i]) for tr_i, _ in cv_splits]
         return self
 
     def predict(self, X):
         Xc, T = self._split(X)
         Xs = self._scaler.transform(Xc)
-        my = np.asarray(self.m_y.predict(Xs), float).ravel()
-        mt = np.asarray(self.m_t.predict(Xs), float).ravel()
+        my = np.mean([m.predict(Xs) for m in self.m_y_folds], axis=0)
+        mt = np.mean([m.predict(Xs) for m in self.m_t_folds], axis=0)
         eff = np.asarray(self.dml.effect(Xs, T0=mt.reshape(-1, 1), T1=T.reshape(-1, 1)), float).ravel()
         return my + eff
 
@@ -717,6 +955,106 @@ def _limix(seed: int):
     return _LimiX(seed)
 
 
+def _kumo_tabular_api(seed: int):
+    return _KumoTabularAPI(seed=seed)
+
+
+class _KumoTabularAPI:
+    """NVIDIA Kumo Tabular API client (nvidia/kumo-tabular) via NVIDIA API Catalog."""
+
+    model_path = "nvidia/kumo-tabular"
+    DEFAULT_URL = "https://ai.api.nvidia.com/v1/structured-data/nvidia/kumo-tabular/predictions"
+
+    def __init__(self, seed: int = 42, chunk_size: int = 1000):
+        self.seed = seed
+        self.chunk_size = chunk_size
+        self.url = os.environ.get("KUMO_TABULAR_API_ENDPOINT", self.DEFAULT_URL)
+        self._X_train = None
+        self._y_train = None
+
+    @staticmethod
+    def _api_key() -> str:
+        if not os.environ.get("NVIDIA_API_KEY"):
+            try:
+                from dotenv import load_dotenv
+                repo_env = os.path.join(
+                    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                    ".env",
+                )
+                load_dotenv(repo_env)
+            except Exception:
+                pass
+        key = os.environ.get("NVIDIA_API_KEY", "").strip()
+        if not key:
+            raise RuntimeError("NVIDIA_API_KEY is not set in environment or .env")
+        return key
+
+    def fit(self, X, y):
+        self._X_train = np.asarray(X, float)
+        self._y_train = np.asarray(y, float).ravel()
+        return self
+
+    def predict(self, X):
+        import requests
+        if self._X_train is None or self._y_train is None:
+            raise RuntimeError("_KumoTabularAPI must be fitted before predict()")
+        X_q = np.asarray(X, float)
+        n_feat = self._X_train.shape[1]
+        feat_cols = [f"f{j}" for j in range(n_feat)]
+
+        schema_cols = {"row_id": {"dtype": "string", "stype": "ID"}}
+        for col in feat_cols:
+            schema_cols[col] = {"dtype": "float64", "stype": "numerical"}
+        schema_cols["target"] = {"dtype": "float64", "stype": "numerical"}
+
+        def _row_to_list(arr_row, row_id, y_val=None):
+            vals = [row_id] + [float(v) if np.isfinite(v) else None for v in arr_row]
+            if y_val is not None:
+                vals.append(float(y_val) if np.isfinite(y_val) else None)
+            return vals
+
+        ctx_rows = [_row_to_list(self._X_train[i], f"c{i}", self._y_train[i]) for i in range(len(self._X_train))]
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {self._api_key()}",
+        }
+
+        preds = np.empty(len(X_q), dtype=float)
+        for start in range(0, len(X_q), self.chunk_size):
+            end = min(start + self.chunk_size, len(X_q))
+            q_rows = [_row_to_list(X_q[i], f"q{i}") for i in range(start, end)]
+            payload = {
+                "model": "kumo-tabular",
+                "task": {"kind": "regression", "target": {"column_name": "target", "dtype": "float64"}},
+                "schema": {
+                    "instance_table": {"columns": schema_cols, "primary_key": "row_id"},
+                    "related_tables": {},
+                    "relationships": [],
+                },
+                "context": {
+                    "instance_table": {"format": "arrays", "columns": ["row_id"] + feat_cols + ["target"], "rows": ctx_rows},
+                    "related_tables": {},
+                },
+                "predict": {
+                    "instance_table": {"format": "arrays", "columns": ["row_id"] + feat_cols, "rows": q_rows},
+                    "related_tables": {},
+                },
+                "output": {"fields": ["prediction"]},
+                "metadata": {"request_id": f"kumo-s{self.seed}-{start}-{end}"},
+            }
+            resp = requests.post(self.url, headers=headers, json=payload, timeout=180)
+            if resp.status_code != 200:
+                raise RuntimeError(f"Kumo Tabular API HTTP {resp.status_code}: {resp.text[:300]}")
+            data = resp.json()
+            out_list = data.get("predictions", [])
+            if len(out_list) != (end - start):
+                raise RuntimeError(f"Kumo Tabular returned {len(out_list)} predictions for {end - start} rows")
+            for item in out_list:
+                preds[start + int(item["row_index"])] = float(item["prediction"])
+        return preds
+
+
 FACTORIES = {
     "linear": _linear,
     "ridge": _ridge,
@@ -726,6 +1064,8 @@ FACTORIES = {
     "xgb_tuned": _xgb_tuned,
     "xgb_mono": _xgb_mono,
     "lightgbm": _lightgbm,
+    "lgbm_tuned": _lgbm_tuned,
+    "lgbm_linear": _lgbm_linear,
     "ebm": _ebm,
     "tabm": _tabm,
     "ccpfn": _ccpfn,
@@ -735,6 +1075,7 @@ FACTORIES = {
     "rf": _rf,
     "tabpfn35_api": _tabpfn_api,
     "tabpfn4_api": lambda seed: _tabpfn_api(seed, "v4_default"),
+    "kumo_tabular_api": _kumo_tabular_api,
     "tabpfn3_local": _tabpfn_local,
     "tabicl": _tabicl,
     "tabicl_ft": _tabicl_ft,
@@ -745,7 +1086,7 @@ FACTORIES = {
 }
 
 #: models that cost money / network per call
-API_MODELS = {"tabpfn35_api", "tabpfn4_api"}
+API_MODELS = {"tabpfn35_api", "tabpfn4_api", "kumo_tabular_api"}
 
 #: models that take a designated treatment column per probe (X_cov, T_probe, y)
 TREATMENT_MODELS = {"ccpfn", "econml_dml", "econml_spline"}

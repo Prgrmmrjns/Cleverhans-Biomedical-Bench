@@ -1,33 +1,34 @@
 \begin{table}[t]
 \centering
-\caption{Overview of the 17 Clever Hans Biomedical Bench task families (35 tasks) organized into four causal identifiability tiers.}
+\caption{Overview of the 18 Clever Hans Biomedical Bench task families (36 tasks) grouped into Identifiable Tasks (27 tasks, 11 families) and Confounded Clinical Traps (9 tasks, 7 families).}
 \label{tab:tasks}
 \scriptsize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}clllll@{}}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}clll>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
 \toprule
-Tier & Domain & Task Family (Tasks) & $N$ (Groups) & Causal Probe (Dir.) & Controls / Confounding Structure \\
+Bucket & Domain & Task Family (Tasks) & $N$ (Groups) & Causal Probe (Dir.) & Controls / Confounding Structure \\
 \midrule
-T1 & Nephrology & CKD-EPI 2021 (eGFR) & 5,650 (5,650) & Creatinine ($-$) & Linked: urea, uric acid; Unlinked: albumin, glucose \\
-T1 & Hepatology & FIB-4 Liver Fibrosis & 5,498 (5,498) & AST ($+$), ALT ($-$), Platelets ($-$) & Correlated AST--ALT ($r{=}0.71$); Linked: GGT, ALP, bili; Unlinked: SCr, glu \\
-T1 & Hepatology & ALBI Liver Reserve & 5,471 (5,471) & Bilirubin ($+$), Albumin ($-$) & Log--linear law; Linked: AST, ALT, GGT, ALP; Unlinked: SCr, K$^+$ \\
-T1 & Oncology & Du Bois BSA & 5,982 (5,982) & Weight ($+$), Height ($+$) & Power law; Linked: BMI, waist, arm ($r{\approx}0.89$); Unlinked: age, sex \\
+Identifiable & Nephrology & CKD-EPI 2021 (eGFR) & 5,650 (5,650) & Creatinine ($-$) & Linked: urea, uric acid; Unlinked: albumin, glucose \\
+Identifiable & Hepatology & FIB-4 Liver Fibrosis & 5,498 (5,498) & AST ($+$), ALT ($-$), Platelets ($-$) & Correlated AST--ALT ($r{=}0.71$); Linked: GGT, ALP, bili; Unlinked: SCr, glu \\
+Identifiable & Hepatology & ALBI Liver Reserve & 5,471 (5,471) & Bilirubin ($+$), Albumin ($-$) & Log--linear law; Linked: AST, ALT, GGT, ALP; Unlinked: SCr, K$^+$ \\
+Identifiable & Oncology & Du Bois BSA & 5,982 (5,982) & Weight ($+$), Height ($+$) & Power law; Linked: BMI, waist, arm ($r{\approx}0.89$); Unlinked: age, sex \\
 \midrule
-T2 & Cardiology & Cardiac Safety (QTc) & 1,632 (22) & Dofetilide, Quinidine, Ranolazine ($+$) & Unlinked: verapamil (randomized 5-arm crossover) \\
-T2 & Exercise Physiol. & Exercise Physiology (3 tasks) & 791--29.3k (18--857) & Speed / Power ($+$) & Protocol ramp; elapsed time collinear with load \\
-T2 & Genomics & Mendelian \textit{cis}-eQTL (8 genes) & 445 (445) $\times$ 8 & Lead \textit{cis}-SNP dosage ($7+, 1-$) & Unlinked: 4 \textit{trans} SNPs per gene; ancestry PCs \\
+Identifiable & Cardiology & Cardiac Safety (PK/PD QTc) & 1,632 (22) & Dofetilide, Quinidine, Ranolazine ($+$) & Unlinked: verapamil (randomized 5-arm crossover) \\
+Identifiable & Cardiology & Cardiac Safety (ITT Arm) & 763 (22) & Randomized arm vs.\ placebo ($+$) & Peak 1.5--5.0\,h; Unlinked: verapamil arm \\
+Identifiable & Exercise Physiol. & Exercise Physiology (3 tasks) & 791--29.3k (18--857) & Speed / Power ($+$) & Protocol ramp; \texttt{time\_s} omitted (ablated) \\
+Identifiable & Genomics & \textit{cis}-eQTL (8 genes) & 445 (445) $\times$ 8 & Lead \textit{cis}-SNP dosage ($7+, 1-$) & Unlinked: 4 \textit{trans} SNPs/gene; top-5 genotype PCs \\
 \midrule
-T3 & Nutrition & Postprandial Nutrition & 1,641 (45) & Carbohydrates ($+$), Fibre ($-$) & Measured macronutrients, baseline glucose, A1c, BMI \\
-T3 & Cancer Genomics & Amplicon CN $\rightarrow$ mRNA (6 genes) & 1,597 (1,597) $\times$ 6 & Target gene copy number ($+$) & Linked: 4 amplicon neighbours ($r{\approx}0.86$--$1.0$); Unlinked: 2 \\
-T3 & Proteomics & mRNA $\rightarrow$ Protein (2 genes) & 370 (370) $\times$ 2 & Target gene mRNA ($+$) & Linked: 4 co-amplified neighbour mRNAs \\
-T3 & Pharmacogenomics & Drug Sensitivity IC50 (3 drugs) & 945--959 (945--959) & TP53 mut ($+$), BRAF mut ($-$), ERBB2 CN ($-$) & Linked: 4 17q12 CN (ERBB2); Unlinked: 4 mut / 2 CN \\
+Identifiable & Nutrition & Postprandial Nutrition & 1,641 (45) & Net carbs ($+$), Fibre ($-$) & Cyclic hour, sensor, baseline glucose, A1c, BMI \\
+Identifiable & Cancer Genomics & Amplicon CN $\rightarrow$ mRNA (6 genes) & 1,597 (1,597) $\times$ 6 & Target gene copy number ($+$) & Linked: 4 amplicon neighbours ($r{\approx}0.86$--$1.0$); Unlinked: 2 \\
+Identifiable & Proteomics & mRNA $\rightarrow$ Protein (2 genes) & 370 (370) $\times$ 2 & Target gene mRNA ($+$) & Linked: 4 co-amplified neighbour mRNAs \\
+Identifiable & Pharmacogenomics & Drug Sensitivity IC50 (3 drugs) & 945--959 (945--959) & TP53 mut ($+$), BRAF mut ($-$), ERBB2 CN ($-$) & Linked: 4 17q12 CN; Unlinked: 4 passenger mut / 2 CN; top-20 lineages \\
 \midrule
-T4 & Endocrinology & T1D Closed-Loop CGM & 24,273 (244) & Insulin on board ($-$), Carbs ($+$) & Confounding by indication: bolus dosed to meals/glucose \\
-T4 & Anaesthesia & Propofol $\rightarrow$ BIS & 36,096 (247) & Effect-site propofol $C_e$ ($-$) & Titrated to BIS under unmeasured surgical stimulus \\
-T4 & Anaesthesia & Volatile Agent $\rightarrow$ BIS (2) & 17.7k--31.4k (157--191) & End-tidal sevoflurane / desflurane ($-$) & Closed-loop titration to BIS and surgical stress \\
-T4 & Anaesthesia & Ventilation $\rightarrow$ EtCO$_2$ & 48,865 (295) & Minute ventilation ($-$) & Closed-loop feedback titration to measured EtCO$_2$ \\
-T4 & Anaesthesia & Vasopressor $\rightarrow$ MAP & 32,497 (110) & Phenylephrine infusion ($+$) & Initiated for hypotension, weaned on recovery \\
-T4 & Cardiovascular & Antihypertensive $\rightarrow$ SBP & 6,054 (6,054) & On BP medication ($-$) & Unidentifiable trap: pre-treatment BP unmeasured \\
+Confounded & Endocrinology & T1D Closed-Loop CGM & 24,273 (244) & Insulin on board ($-$), Carbs ($+$) & 13 open cohorts; bolus dosed to meals/glucose \\
+Confounded & Anaesthesia & Propofol $\rightarrow$ BIS & 36,096 (247) & Effect-site propofol $C_e$ ($-$) & Titrated to BIS under unmeasured surgical stimulus \\
+Confounded & Anaesthesia & Volatile Agent $\rightarrow$ BIS (2) & 17.7k--31.4k (157--191) & End-tidal sevoflurane / desflurane ($-$) & Closed-loop titration; BIS/SR $\le 10$ filter \\
+Confounded & Anaesthesia & Ventilation $\rightarrow$ EtCO$_2$ & 48,865 (295) & Minute ventilation ($-$) & Closed-loop feedback titration to measured EtCO$_2$ \\
+Confounded & Anaesthesia & Vasopressor $\rightarrow$ MAP & 32,497 (110) & Phenylephrine infusion ($+$) & Initiated for hypotension, weaned on recovery \\
+Confounded & Cardiovascular & Antihypertensive $\rightarrow$ SBP & 6,054 (6,054) & On BP medication ($-$) & Unidentifiable trap: pre-treatment BP unmeasured \\
 \botrule
 \end{tabular}
 \end{table}
