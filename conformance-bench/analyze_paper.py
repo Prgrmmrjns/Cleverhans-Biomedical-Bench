@@ -3535,10 +3535,6 @@ def plot_fig_main2_pareto(summary: dict[str, Any], ics_map: dict[str, Any]) -> N
     ORACLE = {"xgb_mono", "dowhy_gcm"}
     CTRLS = {"catboost_tuned", "xgb_tuned", "tabm", "econml_dml"}
 
-    ax1.axhspan(92.5, 97.8, color="#1d4ed8", alpha=0.06, zorder=0)
-    ax1.text(0.415, 97.95, "High-Conformance Zone (PCS $\\geq 92.5$)",
-             fontsize=7.7, color="#1e40af", fontweight="bold")
-
     offsets = {
         "tabpfn4_api": (8, 5),
         "kumo_tabular_api": (8, -6),
