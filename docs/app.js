@@ -3,7 +3,7 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const FIGURES = {
   fig1: {
     src: "assets/fig_intro_spurious.png",
-    cap: "Figure 1 — Three clinical and molecular mechanisms that create spurious correlations in real patient data: confounding by indication, closed-loop feedback, and collinear or coupled covariates."
+    cap: "Figure 1 — Three clinical and molecular mechanisms that create spurious correlations in real patient data: confounding by indication, meal-compensated insulin dosing, and collinear or coupled covariates."
   },
   fig2: {
     src: "assets/fig_main1_overview.png",
@@ -15,7 +15,7 @@ const FIGURES = {
   },
   fig4: {
     src: "assets/fig_main3_biology_vs_failures.png",
-    cap: "Figure 4 — Biological ground truth (green) vs. patient ICE trajectories and mean PDPs across cycling ergometry, 17q12 ERBB2/GRB7 amplicon, T1D closed-loop insulin, VitalDB ventilation, and NHANES BP meds."
+    cap: "Figure 4 — Biological ground truth (green) vs. patient ICE trajectories and mean PDPs across cycling ergometry, 17q12 ERBB2/GRB7 amplicon, T1D meal-compensated insulin dosing, VitalDB ventilation, and NHANES BP meds."
   },
   fig5: {
     src: "assets/fig_main5_pdp_masking.png",
@@ -23,7 +23,7 @@ const FIGURES = {
   },
   fig6: {
     src: "assets/fig_main5_negative_controls.png",
-    cap: "Figure 6 — Negative-control leakage and selectivity index across all 11 models and 25 control-equipped tasks (10 families)."
+    cap: "Figure 6 — Negative-control leakage and selectivity index heatmap across all 11 models and 25 control-equipped tasks (10 families)."
   },
   figA1: {
     src: "assets/fig_main6_causal_stress.png",

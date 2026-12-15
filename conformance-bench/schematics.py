@@ -168,7 +168,7 @@ def fig_intro() -> str:
     xs = [14, 423, 832]
     heads = [
         ("a", "Confounding by indication", "Sicker patients are treated more often", "pill"),
-        ("b", "Closed-loop clinical feedback", "Care reacts to the outcome it changes", "syringe"),
+        ("b", "Compensatory dosing", "Insulin is taken to offset eaten carbs", "syringe"),
         ("c", "Collinear proxies", "Bystanders travel with the true driver", "layers"),
     ]
     for (letter, title, sub, ic), x in zip(heads, xs):
@@ -225,22 +225,24 @@ def fig_intro() -> str:
     s.text((gx[0] + gx[1]) / 2 - 2, base + 34, "model: +7 mmHg", size=11, weight=700, fill=SPUR_D, anchor="middle", rotate=-14)
     s.text((gx[0] + gx[1]) / 2 + 6, oy - 12, "trials: −10 mmHg", size=11, weight=700, fill=TRUE_D, anchor="middle", rotate=4)
 
-    # ---------------- panel b: closed-loop feedback ----------------
+    # ---------------- panel b: compensatory mealtime dosing ----------------
     x0, y0 = xs[1] + 12, PY + 56
-    G = (x0 + 78, y0 + 104)
-    I = (x0 + 292, y0 + 104)
-    node(s, *G, 22, "neutral", icon="droplet")
-    node(s, *I, 22, "true", icon="syringe")
-    # top arc: reactive dosing (care decision driven by glucose)
-    s.path(f"M{G[0] + 16:.1f} {G[1] - 18:.1f} Q{(G[0] + I[0]) / 2:.1f} {y0 + 30:.1f} {I[0] - 19:.1f} {I[1] - 17:.1f}",
-           stroke=HID, sw=2.0, dash="5 3.5", marker="aHid")
-    s.text((G[0] + I[0]) / 2, y0 + 54, "high glucose triggers a bolus", size=10.5, weight=600, fill=HID_D, anchor="middle")
-    # bottom arc: physiology
-    s.path(f"M{I[0] - 18:.1f} {I[1] + 16:.1f} Q{(G[0] + I[0]) / 2:.1f} {y0 + 172:.1f} {G[0] + 19:.1f} {G[1] + 17:.1f}",
-           stroke=TRUE, sw=2.4, marker="aTrue")
-    s.text((G[0] + I[0]) / 2, y0 + 128, "insulin lowers glucose", size=10.5, weight=600, fill=TRUE_D, anchor="middle")
-    s.text(G[0], G[1] + 40, "Blood glucose", size=10.5, weight=600, anchor="middle")
-    s.text(I[0], I[1] + 40, "Insulin on board", size=10.5, weight=600, anchor="middle")
+    U = (x0 + 185, y0 + 56)
+    T = (x0 + 72, y0 + 120)
+    Y = (x0 + 298, y0 + 120)
+    node(s, *U, 21, "hid", icon="utensils")
+    node(s, *T, 21, "true", icon="syringe")
+    node(s, *Y, 21, "neutral", icon="droplet")
+    arrow_between(s, *U, 21, *T, 21, HID, "aHid", dash="5 3.5")
+    arrow_between(s, *U, 21, *Y, 21, HID, "aHid", dash="5 3.5")
+    arrow_between(s, *T, 21, *Y, 21, TRUE, "aTrue", sw=2.4)
+    s.text(U[0] + 28, U[1] - 4, "Meal carbs", size=11, weight=700, fill=HID_D)
+    s.text(U[0] + 28, U[1] + 10, "(often unlogged)", size=10, fill=HID_D)
+    s.text((U[0] + T[0]) / 2 - 12, (U[1] + T[1]) / 2 - 12, "bolus covers carbs", size=9.6, weight=600, fill=HID_D, anchor="end")
+    s.text((U[0] + Y[0]) / 2 + 12, (U[1] + Y[1]) / 2 - 12, "raises glucose", size=9.6, weight=600, fill=HID_D, anchor="start")
+    s.text((T[0] + Y[0]) / 2, T[1] + 18, "insulin lowers glucose", size=10.5, weight=500, fill=TRUE_D, anchor="middle")
+    s.text(T[0], T[1] + 37, "Insulin on board", size=10.5, weight=600, anchor="middle")
+    s.text(Y[0], Y[1] + 37, "Blood glucose", size=10.5, weight=600, anchor="middle")
 
     # plot b
     px, py = xs[1] + 12, PY + 236
@@ -388,7 +390,7 @@ def fig_overview() -> str:
     s.text(rx_ + 42, ry_ + 45, "7 tasks · 6 families · direction not identifiable", size=12, fill=MUTE)
     rows = [
         ("pill", "Indication bias", "NHANES antihypertensives", ("severity", "BP drug", "SBP")),
-        ("syringe", "Closed-loop feedback", "MetaboNet T1D (13 cohorts)", ("glucose", "insulin", "glucose")),
+        ("syringe", "Compensatory dosing", "MetaboNet T1D (13 cohorts)", ("meals", "insulin", "glucose")),
         ("wind", "Intraoperative titration", "VitalDB anaesthesia", ("stimulus", "drug dose", "BIS · MAP")),
     ]
     for k, (ic, title, src, (u, t, y)) in enumerate(rows):

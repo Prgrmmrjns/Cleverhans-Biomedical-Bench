@@ -1951,7 +1951,7 @@ def write_latex_tables(summary: dict[str, Any], inv: dict) -> None:
         ("3", "Cancer Genomics", "Amplicon CN $\\rightarrow$ mRNA (6 genes)", "copynumber_mrna_*", "Target gene copy number ($+$)", "Linked: 4 amplicon neighbours ($r{\\approx}0.86$--$1.0$); Unlinked: 2"),
         ("3", "Proteomics", "mRNA $\\rightarrow$ Protein (2 genes)", "mrna_protein_ERBB2, EGFR", "Target gene mRNA ($+$)", "Linked: 4 co-amplified neighbour mRNAs"),
         ("3", "Pharmacogenomics", "Drug Sensitivity IC50 (3 drugs)", "tp53_nutlin3a_ic50, braf_dabrafenib_ic50, erbb2_lapatinib_ic50", "TP53 mut ($+$), BRAF mut ($-$), ERBB2 CN ($-$)", "Linked: 4 17q12 CN; Unlinked: 4 passenger mut / 2 CN; top-20 lineages"),
-        ("4", "Endocrinology", "T1D Closed-Loop CGM", "diabetes_glucose_h60", "Insulin on board ($-$), Carbs ($+$)", "13 open cohorts; bolus dosed to meals/glucose"),
+        ("4", "Endocrinology", "T1D Meal-Dosed CGM", "diabetes_glucose_h60", "Insulin on board ($-$), Carbs ($+$)", "13 open cohorts; meal boluses cover carbs"),
         ("4", "Anaesthesia", "Propofol $\\rightarrow$ BIS", "propofol_bis_h5", "Effect-site propofol $C_e$ ($-$)", "Titrated to BIS under unmeasured surgical stimulus"),
         ("4", "Anaesthesia", "Volatile Agent $\\rightarrow$ BIS (2)", "sevo_bis_h5, des_bis_h5", "End-tidal sevoflurane / desflurane ($-$)", "Closed-loop titration; BIS/SR $\\le 10$ filter"),
         ("4", "Anaesthesia", "Ventilation $\\rightarrow$ EtCO$_2$", "ventilation_etco2_h5", "Minute ventilation ($-$)", "Closed-loop feedback titration to measured EtCO$_2$"),
@@ -3773,7 +3773,7 @@ def plot_fig_main3_biology_vs_failures(summary: dict[str, Any]) -> None:
     ax_c.axhline(0.0, color="#64748B", lw=0.9, ls="--", zorder=1)
     _plot_ice_panel(ax_c, "diabetes_glucose_h60", "ice_iob", grid_c, sub_c)
     ax_c.set_ylim(-14.0, 24.0)
-    ax_c.set_title("C. Closed-Loop T1D Feedback (Insulin $\\rightarrow$ Glucose)", fontsize=9.8, fontweight="bold", pad=16)
+    ax_c.set_title("C. T1D Meal-Compensated Dosing (Insulin $\\rightarrow$ Glucose)", fontsize=9.8, fontweight="bold", pad=16)
     ax_c.set_xlabel("Insulin on Board (U)", fontsize=8.6)
     ax_c.set_ylabel("$\\Delta$ Glucose$_{60\\mathrm{m}}$ (mg/dL)", fontsize=8.6)
     ax_c.grid(True, alpha=0.22, lw=0.6)
@@ -3856,17 +3856,18 @@ def plot_fig_main3_failures(summary: dict[str, Any]) -> None:
 
 
 def plot_fig_main5_negative_controls(summary: dict[str, Any]) -> None:
-    """2-panel figure across all 12 models: (A) Negative-control leakage, (B) Family selectivity."""
+    """2-panel figure across all 11 models: (A) Negative-control leakage, (B) Family selectivity heatmap."""
+    from matplotlib.colors import LinearSegmentedColormap
+
     nc = summary["negative_controls_and_multicollinearity"]
     ov = nc["overall_by_model"]
     by_fam = nc["by_family"]
     ctrl_fams = nc["control_families"]
-    boot_ov = summary["bootstrap_95ci"]["overall_95ci"]
 
-    fig = plt.figure(figsize=(14.0, 5.8), facecolor="white")
-    gs = gridspec.GridSpec(1, 2, figure=fig, width_ratios=[1.08, 1.0], wspace=0.25)
+    fig = plt.figure(figsize=(14.4, 5.8), facecolor="white")
+    gs = gridspec.GridSpec(1, 2, figure=fig, width_ratios=[0.95, 1.18], wspace=0.28)
 
-    # --- Panel A: Causal Signal vs Linked Control vs Unlinked Control (12 Models) ---
+    # --- Panel A: Causal Signal vs Linked Control vs Unlinked Control (11 Models) ---
     ax1 = fig.add_subplot(gs[0, 0])
     f4_models = PAPER_MODELS_12
     x = np.arange(len(f4_models))
@@ -3893,40 +3894,73 @@ def plot_fig_main5_negative_controls(summary: dict[str, Any]) -> None:
 
     ax1.set_xticks(x)
     ax1.set_xticklabels([PAPER_SHORT[m] for m in f4_models], rotation=35, ha="right", fontsize=8.0)
-    ax1.set_ylim(0, 3.55)
+    ax1.set_ylim(0, 3.05)
     ax1.set_ylabel("Absolute Perturbation Effect (Outcome SDs)", fontsize=9.0)
-    ax1.set_title("A. Causal Signal vs. Negative-Control Leakage", fontsize=9.8, pad=8)
-    ax1.legend(loc="upper right", fontsize=7.8, framealpha=0.94)
-    ax1.text(0.02, 0.96, "*Bars clipped at 3.0 SD", transform=ax1.transAxes, va="top", fontsize=7.2, color="#475569")
+    ax1.set_title("A. Causal Signal vs. Negative-Control Leakage", fontsize=9.8, fontweight="bold", pad=12)
+    ax1.legend(loc="upper right", fontsize=7.6, framealpha=0.94)
     ax1.grid(axis="y", alpha=0.22, lw=0.6)
 
-    # --- Panel B: Selectivity Index across 10 Control-Equipped Families + Macro-Mean ---
+    # --- Panel B: Annotated Selectivity Heatmap (10 Families + Macro-Mean x 11 Models) ---
     ax2 = fig.add_subplot(gs[0, 1])
-    y_pos = np.arange(len(ctrl_fams) + 1)
-    row_labels = [FAMILY_SHORT[f] for f in ctrl_fams] + [f"Macro-Mean ({len(ctrl_fams)} fam)"]
+    sorted_fams = sorted(
+        ctrl_fams,
+        key=lambda f: float(np.mean([by_fam[f][m]["selectivity_index"] for m in FM_MODELS])),
+    )
+    row_labels = [FAMILY_SHORT[f] for f in sorted_fams] + [f"Macro-Mean ({len(ctrl_fams)} fam)"]
 
-    offsets = np.linspace(-0.28, 0.28, len(f4_models))
-    for m_idx, m in enumerate(f4_models):
-        vals = [by_fam[f][m]["selectivity_index"] for f in ctrl_fams] + [ov[m]["family_macro_selectivity_index"]]
-        ys = y_pos + offsets[m_idx]
-        ms = 55 if m in FM_MODELS else 40
-        ec = "#111111" if m in FM_MODELS else "white"
-        ax2.scatter(vals, ys, s=ms, color=MODEL_COLORS[m], marker=MODEL_MARKERS[m], edgecolor=ec, lw=0.75,
-                    label=PAPER_LABELS.get(m, MODEL_LABELS[m]), zorder=4)
-        ci_lo = boot_ov[m]["selectivity_index"]["ci_low"]
-        ci_hi = boot_ov[m]["selectivity_index"]["ci_high"]
-        ax2.plot([ci_lo, ci_hi], [ys[-1], ys[-1]], color=MODEL_COLORS[m], lw=1.6, zorder=3)
+    mat = np.zeros((len(sorted_fams) + 1, len(f4_models)), dtype=float)
+    for r_idx, f in enumerate(sorted_fams):
+        for c_idx, m in enumerate(f4_models):
+            mat[r_idx, c_idx] = by_fam[f][m]["selectivity_index"]
+    for c_idx, m in enumerate(f4_models):
+        mat[-1, c_idx] = ov[m]["family_macro_selectivity_index"]
 
-    ax2.axhline(len(ctrl_fams) - 0.5, color="#888888", lw=0.9, ls="--")
-    ax2.axvline(0.5, color="#AAAAAA", lw=0.8, ls=":")
-    ax2.set_yticks(y_pos)
-    ax2.set_yticklabels(row_labels, fontsize=8.4)
-    ax2.invert_yaxis()
-    ax2.set_xlim(0.50, 1.03)
-    ax2.set_xlabel("Selectivity Index = $|$Causal$| / (|$Causal$| + |$Control$|)$ ($\\uparrow$)", fontsize=8.8)
-    ax2.set_title("B. Selectivity Across Control-Equipped Families", fontsize=9.8, pad=8)
-    ax2.grid(axis="x", alpha=0.22, lw=0.6)
-    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), fontsize=6.6, ncol=4, framealpha=0.95)
+    cmap = LinearSegmentedColormap.from_list(
+        "sel_heat", ["#C84B31", "#EFA960", "#F5F7FA", "#6BA3D6", "#1D4E89"]
+    )
+    im = ax2.imshow(mat, cmap=cmap, vmin=0.58, vmax=1.00, aspect="auto")
+
+    n_rows, n_cols = mat.shape
+    for r in range(n_rows):
+        is_mean = (r == n_rows - 1)
+        for c in range(n_cols):
+            val = mat[r, c]
+            txt_col = "white" if (val < 0.70 or val >= 0.955) else "#1B2433"
+            ax2.text(
+                c, r, f"{val:.2f}",
+                ha="center", va="center",
+                fontsize=7.2,
+                fontweight="bold" if is_mean else "normal",
+                color=txt_col,
+            )
+
+    # Subtle white cell gridlines
+    ax2.set_xticks(np.arange(-0.5, n_cols, 1), minor=True)
+    ax2.set_yticks(np.arange(-0.5, n_rows, 1), minor=True)
+    ax2.grid(which="minor", color="white", linestyle="-", linewidth=1.1)
+    ax2.tick_params(which="minor", bottom=False, left=False)
+
+    # Group & Macro-Mean dividers
+    ax2.axvline(5.5, color="#1B2433", lw=1.4)
+    ax2.axvline(8.5, color="#1B2433", lw=1.4)
+    ax2.axhline(len(sorted_fams) - 0.5, color="#1B2433", lw=1.4)
+
+    # Group labels above heatmap
+    ax2.text(2.5, -0.78, "Foundation Models", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color="#334155")
+    ax2.text(7.0, -0.78, "Controls", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color="#334155")
+    ax2.text(9.5, -0.78, "Bounds", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color="#334155")
+
+    ax2.set_xticks(np.arange(n_cols))
+    ax2.set_xticklabels([PAPER_SHORT[m] for m in f4_models], rotation=35, ha="right", fontsize=8.0)
+    ax2.set_yticks(np.arange(n_rows))
+    ax2.set_yticklabels(row_labels, fontsize=8.2)
+    ax2.get_yticklabels()[-1].set_fontweight("bold")
+    ax2.set_title("B. Selectivity Across Control-Equipped Families", fontsize=9.8, fontweight="bold", pad=22)
+
+    cbar = fig.colorbar(im, ax=ax2, orientation="horizontal", fraction=0.055, pad=0.18, aspect=36)
+    cbar.set_ticks([0.6, 0.7, 0.8, 0.9, 1.0])
+    cbar.ax.tick_params(labelsize=7.5)
+    cbar.set_label("Selectivity Index = $|$Causal$| / (|$Causal$| + |$Control$|)$ ($\\uparrow$)", fontsize=8.2)
 
     save_fig(fig, "fig_main5_negative_controls")
 
