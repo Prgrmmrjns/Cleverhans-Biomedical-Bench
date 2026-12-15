@@ -100,7 +100,7 @@ The second bucket comprises 7 Confounded Clinical Traps across 6 families (8 cau
 
 \subsection{Foundation models, fair controls, and structural bounds}\label{sec:models}
 
-We evaluate 11 models spanning three groups under the same subject-disjoint splits. First, we audit six pretrained FMs: TabPFN-4~\cite{priorlabs2026tabpfn4}, TabPFN-v3~\cite{grinsztajn2026tabpfn3}, TabICLv2~\cite{tabiclv22026}, TabDPT~\cite{tabdpt2025}, Kumo Tabular~\cite{kumotabular2026}, and the causal transformer CCPFN~\cite{stith2026ccpfn}. TabPFN-4 and Kumo Tabular run via cached official cloud APIs (fixed checkpoints detailed in Appendix~\ref{app:software}), whereas the remaining four run locally. Because cloud endpoints apply opaque server-side preprocessing, ensembling, and row or rate caps, we cache deterministic responses per split and treat API models as fixed black-box checkpoints alongside local models. Second, to ensure FMs are not flattered by untuned strawmen and to reflect established tabular inductive biases~\cite{grinsztajn2022trees}, we include three fair reference controls tuned via 50-trial inner 3-fold group cross-validation with 5-fold out-of-fold bagging: XGBoost~\cite{chen2016}, the deep tabular network TabM~\cite{gorishniy2025tabm}, and Group-CV Double Machine Learning via EconML LinearDML~\cite{chernozhukov2018,battocchi2019econml}. Third, we include two structural bounds supplied with ground-truth causal direction or graphs at fit time: monotonicity-constrained XGBoost (XGB-Mono)~\cite{sill1998,gupta2016} and DoWhy Graphical Causal Models (DoWhy GCM)~\cite{blobaum2024dowhy}.
+We evaluate 11 models spanning three groups under the same subject-disjoint splits. First, we audit six pretrained FMs: TabPFN-4~\cite{priorlabs2026tabpfn4}, TabPFN-v3~\cite{grinsztajn2026tabpfn3}, TabICLv2~\cite{tabiclv22026}, TabDPT~\cite{tabdpt2025}, Kumo Tabular~\cite{kumotabular2026}, and the causal transformer CCPFN~\cite{stith2026ccpfn}. TabPFN-4 and Kumo Tabular run via cached official cloud APIs (fixed default checkpoints at evaluation time; exact package versions and tuning configurations are available in the public repository), whereas the remaining four run locally. Because cloud endpoints apply opaque server-side preprocessing, ensembling, and row or rate caps, we cache deterministic responses per split and treat API models as fixed black-box checkpoints alongside local models. Second, to ensure FMs are not flattered by untuned strawmen and to reflect established tabular inductive biases~\cite{grinsztajn2022trees}, we include three fair reference controls tuned via 50-trial inner 3-fold group cross-validation with 10\% early stopping and 5-fold out-of-fold bagging: XGBoost~\cite{chen2016}, the deep tabular network TabM~\cite{gorishniy2025tabm}, and Group-CV Double Machine Learning via EconML LinearDML~\cite{chernozhukov2018,battocchi2019econml}. Third, we include two structural bounds supplied with ground-truth causal direction or graphs at fit time: monotonicity-constrained XGBoost (XGB-Mono)~\cite{sill1998,gupta2016} and DoWhy Graphical Causal Models (DoWhy GCM)~\cite{blobaum2024dowhy}.
 
 \subsection{Patient-level auditing, Physiological Conformance Score, and stress tests}\label{sec:metrics}
 
@@ -224,7 +224,7 @@ Clever Hans Biomedical Bench demonstrates across 36 biomedical tasks and 11 mode
 \backmatter
 
 \bmhead{Supplementary information}
-Supplementary Appendices~A--C provide software versions and tuning details, supplementary coupled-covariate and biological mediation stress tests (Fig.~\ref{fig:causal_stress}), and four compact summary and per-task tables across all 36 tasks.
+Supplementary Appendices~A--B provide coupled-covariate and biological mediation stress tests (Fig.~\ref{fig:causal_stress}) and four compact summary and per-task tables across all 36 tasks.
 
 \bmhead{Acknowledgements}
 Computations were performed with computing resources granted by RWTH Aachen University under project rwth1951.
@@ -251,11 +251,6 @@ The complete benchmark suite, model runners, Group-CV tuning harnesses, analysis
 \clearpage
 \begin{appendices}
 
-\section{Software Versions and Tuning Configuration}\label{app:software}
-Experiments ran under Python with \texttt{scikit-learn} v1.9.0~\cite{pedregosa2011}, \texttt{xgboost} v3.4.1, \texttt{dowhy} v0.14, \texttt{econml} v0.17.1, \texttt{scipy} v1.15.3, \texttt{torch} v2.5.1 (and PyTorch \texttt{nvcr-26.08-py3} on RWTH HPC \texttt{c23g} GPUs), \texttt{pytabkit} v1.8.0, \texttt{tabpfn} v10.3.0, \texttt{tabpfn-client} v0.10.1 (\texttt{v4\_default}), \texttt{tabicl} v2.2.0, \texttt{tabdpt} v1.3.2, \texttt{ccpfn} v0.1.2, and \texttt{nvidia/kumo-tabular}. Reference tree controls sampled 50 inner 3-fold \texttt{GroupKFold} configurations with 10\% early stopping and 5-fold out-of-fold prediction bagging.
-
-\FloatBarrier
-\clearpage
 \section{Supplementary Stress Tests: Coupled Covariates and Biological Mediation}\label{app:causal_stress}
 
 Beyond single-feature sweeps, real biomedical tables contain structured causal relationships between input variables. Here we test the same causal-graph principle---holding a downstream variable fixed during an intervention---in two settings with opposite desired behaviors (Fig.~\ref{fig:causal_stress}). When a downstream variable is a deterministic mathematical ratio of the exposure, holding it fixed breaks the intervention unless updated jointly; conversely, when a downstream variable is a biological mediator on a causal chain, holding it fixed should block the direct effect of the upstream cause.
