@@ -76,7 +76,7 @@ FM_MODELS = ["tabpfn3_local", "tabpfn4_api", "kumo_tabular_api", "tabicl", "tabd
 TUNED_GBDT_MODELS = ["catboost_tuned", "xgb_tuned", "lgbm_tuned", "lgbm_linear"]
 PAPER_MODELS_12 = [
     "tabdpt", "ccpfn", "tabpfn3_local", "tabpfn4_api", "tabicl", "kumo_tabular_api",
-    "catboost_tuned", "xgb_tuned", "tabm", "econml_dml",
+    "xgb_tuned", "tabm", "econml_dml",
     "xgb_mono", "dowhy_gcm",
 ]
 PAPER_UNCONSTRAINED_10 = [m for m in PAPER_MODELS_12 if m not in ("xgb_mono", "dowhy_gcm")]
@@ -3220,7 +3220,7 @@ def write_main_leaderboard_table(summary: dict[str, Any]) -> tuple[dict[str, dic
 
     CORE_GROUPS = [
         ("Pretrained Tabular \& Causal Foundation Models (zero-shot)", sorted(list(FM_MODELS), key=lambda m: ics_map[m]["geo3_pcs"], reverse=True)),
-        ("Fair Reference Controls (50-trial Group-CV)", ["xgb_tuned", "catboost_tuned", "tabm", "econml_dml"]),
+        ("Fair Reference Controls (50-trial Group-CV)", ["xgb_tuned", "tabm", "econml_dml"]),
     ]
 
     best = {
@@ -3240,7 +3240,7 @@ def write_main_leaderboard_table(summary: dict[str, Any]) -> tuple[dict[str, dic
     lines = [
         r"\begin{table}[t]",
         r"\centering",
-        r"\caption{Unified benchmark performance across 18 biomedical task families (36 tasks, 3 subject-disjoint splits) for 12 models: six foundation models, four Group-CV-tuned reference controls, and two structural bounds (per-task results appear in Supplementary Tables~\ref{tab:tasks}--\ref{tab:supp_all_tasks_conf}). \textbf{Physiological Conformance Score (PCS, 0--100)} is the unified geometric mean $100\cdot(\overline{\mathrm{Sign}}\cdot\overline{\mathrm{Smooth}}\cdot\overline{\mathrm{Sel}})^{1/3}$ across the 11 clean identifiable families. \textbf{Eq.\ Fid.} reports analytical formula fidelity on exact clinical equations separately, and \textbf{Conf.\ Trap} reports the unweighted two-family mean sign agreement across the unmeasured-indication traps (Type~1 diabetes CGM and NHANES antihypertensive therapy).}",
+        r"\caption{Unified benchmark performance across 18 biomedical task families (36 tasks, 3 subject-disjoint splits) for 11 models: six foundation models, three Group-CV-tuned reference controls, and two structural bounds (per-task results appear in Supplementary Tables~\ref{tab:tasks}--\ref{tab:supp_all_tasks_conf}). \textbf{Physiological Conformance Score (PCS, 0--100)} is the unified geometric mean $100\cdot(\overline{\mathrm{Sign}}\cdot\overline{\mathrm{Smooth}}\cdot\overline{\mathrm{Sel}})^{1/3}$ across the 11 clean identifiable families. \textbf{Eq.\ Fid.} reports analytical formula fidelity on exact clinical equations separately, and \textbf{Conf.\ Trap} reports the unweighted two-family mean sign agreement across the unmeasured-indication traps (Type~1 diabetes CGM and NHANES antihypertensive therapy).}",
         r"\label{tab:main_leaderboard}",
         r"\scriptsize",
         r"\setlength{\tabcolsep}{4.6pt}",
@@ -3594,7 +3594,7 @@ def plot_fig_main2_pareto(summary: dict[str, Any], ics_map: dict[str, Any]) -> N
     ax1.set_ylim(88.5, 100.0)
     ax1.set_xlabel("Held-out Predictive Accuracy (18-Family Mean $R^2$, $\\uparrow$)", fontsize=9.2)
     ax1.set_ylabel("Physiological Conformance Score (0–100, $\\uparrow$)", fontsize=9.2)
-    ax1.set_title("A. Accuracy vs. Unified PCS Across 12 Models", fontsize=10.1, pad=8)
+    ax1.set_title("A. Accuracy vs. Unified PCS Across 11 Models", fontsize=10.1, pad=8)
     ax1.grid(True, alpha=0.22, lw=0.6)
     ax1.text(0.02, 0.03, "*Structural bounds supplied with ground-truth causal signs or DAG",
              transform=ax1.transAxes, fontsize=7.0, color="#475569")
@@ -3605,7 +3605,7 @@ def plot_fig_main2_pareto(summary: dict[str, Any], ics_map: dict[str, Any]) -> N
     ax3 = fig.add_subplot(gs_b[0, 1], sharey=ax2)
 
     g_fm = sorted(list(FM_MODELS), key=lambda m: ics_map[m]["geo3_pcs"], reverse=True)
-    g_ct = ["xgb_tuned", "catboost_tuned", "tabm", "econml_dml"]
+    g_ct = ["xgb_tuned", "tabm", "econml_dml"]
     g_or = ["xgb_mono", "dowhy_gcm"]
     order = g_fm + g_ct + g_or
 
@@ -3670,7 +3670,7 @@ def plot_fig_main3_biology_vs_failures(summary: dict[str, Any]) -> None:
     plot_models = [
         ("tabpfn4_api", "TabPFN-4", "#1D4ED8", "-", 2.3, 5),
         ("tabpfn3_local", "TabPFN-v3", "#DC2626", "-", 2.1, 4),
-        ("catboost_tuned", "CatBoost", "#D97706", "-", 2.0, 4),
+        ("xgb_tuned", "XGBoost", "#D97706", "-", 2.0, 4),
         ("xgb_mono", "XGB-Mono*", "#111111", "--", 2.0, 6),
     ]
 
@@ -3777,7 +3777,7 @@ def plot_fig_main3_biology_vs_failures(summary: dict[str, Any]) -> None:
         bbox=dict(boxstyle="round,pad=0.22", fc="#ECFDF5", ec="#6EE7B7", alpha=0.95),
     )
     ax_b2.text(
-        0.05, 0.94, "Bystander leakage:\nCatBoost +1.02\nTabPFN-v3 +0.49",
+        0.05, 0.94, "Bystander leakage:\nXGBoost +1.03\nTabPFN-v3 +0.49",
         transform=ax_b2.transAxes, ha="left", va="top", fontsize=7.1, color="#991B1B",
         bbox=dict(boxstyle="round,pad=0.22", fc="#FEF2F2", ec="#FCA5A5", alpha=0.95),
     )
@@ -3806,7 +3806,7 @@ def plot_fig_main3_biology_vs_failures(summary: dict[str, Any]) -> None:
         bbox=dict(boxstyle="round,pad=0.25", fc="#ECFDF5", ec="#6EE7B7", alpha=0.95),
     )
     ax_c.text(
-        0.04, 0.94, "Inverted by reactive bolusing:\nTabPFN-4 $+5.2$, TabPFN-v3 $+5.9$ mg/dL\n(Sign agreement 0.24--0.26)",
+        0.04, 0.94, "Inverted by reactive bolusing:\nTabPFN-4 $+5.2$, TabPFN-v3 $+5.9$ mg/dL\n(Sign agreement 0.21--0.26)",
         transform=ax_c.transAxes, ha="left", va="top", fontsize=7.2, color="#991B1B",
         bbox=dict(boxstyle="round,pad=0.25", fc="#FEF2F2", ec="#FCA5A5", alpha=0.95),
     )
@@ -3834,7 +3834,7 @@ def plot_fig_main3_biology_vs_failures(summary: dict[str, Any]) -> None:
         bbox=dict(boxstyle="round,pad=0.20", fc="#ECFDF5", ec="#6EE7B7", alpha=0.95),
     )
     ax_d1.text(
-        0.96, 0.94, "OR titration:\ntrees flatten ($-0.10$);\nTabPFN-v3 MV 67%",
+        0.96, 0.94, "OR titration:\ntrees flatten ($-0.06$);\nTabPFN-v3 MV 67%",
         transform=ax_d1.transAxes, ha="right", va="top", fontsize=7.0, color="#991B1B",
         bbox=dict(boxstyle="round,pad=0.22", fc="#FEF2F2", ec="#FCA5A5", alpha=0.95),
     )
@@ -3858,7 +3858,7 @@ def plot_fig_main3_biology_vs_failures(summary: dict[str, Any]) -> None:
         ha="center", va="center", fontsize=7.0, fontweight="bold", color="#065F46",
     )
     ax_d2.text(
-        0.05, 0.94, "Inverted (+6.5 to +7.1)\nSign $\\leq 0.02$",
+        0.05, 0.94, "Inverted (+5.7 to +7.1)\nSign $\\leq 0.02$",
         transform=ax_d2.transAxes, ha="left", va="top", fontsize=7.0, color="#991B1B",
         bbox=dict(boxstyle="round,pad=0.22", fc="#FEF2F2", ec="#FCA5A5", alpha=0.95),
     )
@@ -3879,7 +3879,7 @@ def plot_fig_main3_failures(summary: dict[str, Any]) -> None:
     mask = summary["pdp_masking"]["by_model"]
     show_m = [
         "xgb_mono", "ccpfn", "tabm", "tabpfn4_api", "kumo_tabular_api", "tabdpt",
-        "tabicl", "tabpfn3_local", "catboost_tuned", "xgb_tuned", "econml_dml",
+        "tabicl", "tabpfn3_local", "xgb_tuned", "econml_dml",
     ]
     y = np.arange(len(show_m))
     pdp_v = [mask[m]["fam_macro_pdp_mono_viol"] for m in show_m]
@@ -3913,7 +3913,7 @@ def plot_fig_main3_failures(summary: dict[str, Any]) -> None:
     bsa_ab_path = TABLES_DIR / "dubois_bsa_ablation.json"
     bsa_ab = json.loads(bsa_ab_path.read_text()) if bsa_ab_path.exists() else {}
     models_b = [
-        "xgb_tuned", "catboost_tuned", "tabm", "dowhy_gcm",
+        "xgb_tuned", "tabm", "dowhy_gcm",
         "tabpfn3_local", "tabpfn4_api", "kumo_tabular_api", "tabicl", "tabdpt", "ccpfn",
     ]
     yb = np.arange(len(models_b))
@@ -3943,7 +3943,7 @@ def plot_fig_main3_failures(summary: dict[str, Any]) -> None:
     if joint_x:
         ax2.scatter(joint_x, joint_y, s=60, facecolor="#10B981", edgecolor="#064E3B", marker="*", lw=0.75,
                     label="BSA (joint BMI=$W/H^2$)", zorder=6)
-    ax2.axhline(3.5, color="#64748B", lw=0.85, ls="--")
+    ax2.axhline(2.5, color="#64748B", lw=0.85, ls="--")
     ax2.set_xscale("log")
     ax2.set_xlim(0.0005, 1.8)
     ax2.set_yticks(yb)
@@ -4047,7 +4047,7 @@ def plot_fig_main6_causal_stress() -> None:
 
     show_models = [
         "tabdpt", "ccpfn", "tabpfn3_local", "tabicl",
-        "catboost_tuned", "xgb_tuned", "tabm", "econml_dml",
+        "xgb_tuned", "tabm", "econml_dml",
     ]
     present = [m for m in show_models if m in med.get("EGFR", {}) and m in ood.get("geuvadis_eur_to_yri", {})]
 
@@ -4265,7 +4265,7 @@ def plot_fig_main4_scm_stress() -> None:
 
     show_models = [
         "tabdpt", "ccpfn", "tabpfn3_local", "tabicl",
-        "catboost_tuned", "xgb_tuned", "tabm", "econml_dml",
+        "xgb_tuned", "tabm", "econml_dml",
     ]
     present = [m for m in show_models if m in med.get("EGFR", {}) and m in ood.get("geuvadis_eur_to_yri", {})]
 

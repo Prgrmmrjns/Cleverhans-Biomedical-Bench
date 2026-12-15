@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://prgrmmrjns.github.io/Cleverhans-Biomedical-Bench/"><img src="https://img.shields.io/badge/Website%20%26%20Leaderboard-GitHub%20Pages-0284c7?style=for-the-badge" alt="Website & Leaderboard" /></a>
   <img src="https://img.shields.io/badge/Tasks-36%20(18%20Families)-0d9488?style=for-the-badge" alt="36 Tasks" />
-  <img src="https://img.shields.io/badge/Models-12%20Core%20Audited-6366f1?style=for-the-badge" alt="12 Models" />
+  <img src="https://img.shields.io/badge/Models-11%20Core%20Audited-6366f1?style=for-the-badge" alt="11 Models" />
   <img src="https://img.shields.io/badge/Data-100%25%20Open%20Access-10b981?style=for-the-badge" alt="Zero DUA" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-slate?style=for-the-badge" alt="MIT License" /></a>
 </p>
@@ -14,7 +14,7 @@
 
 **High held-out $R^2$ does not mean a model obeys biology — synthetic-SCM pre-training does not immunize tabular foundation models against spurious correlations on real patient data.**
 
-**Clever Hans Biomedical Bench** is an open-access diagnostic benchmark for auditing **spurious correlations and physiological conformance** in tabular foundation models and fair clinical baselines across **36 real-patient and biomedical tasks (18 families)** and **12 core models** (6 foundation models, 4 Group-CV-tuned controls, 2 structural bounds) across 3 subject-disjoint splits with **zero credentialed database barriers**.
+**Clever Hans Biomedical Bench** is an open-access diagnostic benchmark for auditing **spurious correlations and physiological conformance** in tabular foundation models and fair clinical baselines across **36 real-patient and biomedical tasks (18 families, 46 causal probes)** and **11 core models** (6 foundation models, 3 Group-CV-tuned controls, 2 structural bounds) across 3 subject-disjoint splits with **zero credentialed database barriers**.
 
 - 🌐 **Interactive Leaderboard & Quickstart:** [`https://prgrmmrjns.github.io/Cleverhans-Biomedical-Bench/`](https://prgrmmrjns.github.io/Cleverhans-Biomedical-Bench/)
 - 📄 **Manuscript:** [`manuscript_bench/main.pdf`](manuscript_bench/main.pdf) *(submitted to BMC Medical Research Methodology — Real-World Evidence & Data Quality Collection)*
@@ -37,9 +37,9 @@
 
 ---
 
-## 12-Model Core Leaderboard (Unified Physiological Conformance Score, 0–100)
+## 11-Model Core Leaderboard (Unified Physiological Conformance Score, 0–100)
 
-**Physiological Conformance Score (`PCS`, 0–100)** is the single non-compensatory geometric mean $100 \cdot (\overline{\mathrm{Sign}} \cdot \overline{\mathrm{Smooth}} \cdot \overline{\mathrm{Sel}})^{1/3}$ across the **11 clean identifiable families** (27 Identifiable Tasks). **Eq. Fid.** reports analytical formula fidelity on exact clinical equations separately, and **Conf. Trap** reports the unweighted two-family mean sign agreement on unmeasured-indication traps (Type 1 diabetes CGM and NHANES antihypertensive therapy).
+**Physiological Conformance Score (`PCS`, 0–100)** is the single non-compensatory geometric mean $100 \cdot (\overline{\mathrm{Sign}} \cdot \overline{\mathrm{Smooth}} \cdot \overline{\mathrm{Sel}})^{1/3}$ weighted equally across the **11 clean identifiable families** (28 tasks; Du Bois BSA is evaluated in the derived-BMI ablation). **Eq. Fid.** reports analytical formula fidelity on exact clinical equations separately, and **Conf. Trap** reports the unweighted two-family mean sign agreement on unmeasured-indication traps (Type 1 diabetes CGM and NHANES antihypertensive therapy).
 
 | Model | Paradigm | **PCS (±SD)** ↑ | $R^2$ (±SD) ↑ | Sign ↑ | Smooth ↑ | Unl. Sel. ↑ | Eq. Fid. ↑ | Conf. Trap |
 | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -52,23 +52,22 @@
 | **Kumo Tabular** | Tabular FM (API) | 90.3 ± 1.2 | 0.565 ± 0.005 | 0.981 | 0.795 | 0.944 | **0.988** | 0.128 |
 | *Fair Reference Controls (50-trial Group-CV)* | | | | | | | | |
 | **XGBoost** | GBDT (Group-CV) | **96.2 ± 1.6** | 0.559 ± 0.003 | 0.995 | 0.931 | **0.961** | 0.793 | 0.147 |
-| **CatBoost** | GBDT (Group-CV) | 95.9 ± 0.7 | 0.566 ± 0.000 | 0.989 | 0.935 | 0.953 | 0.856 | 0.138 |
 | **TabM** | Deep Tabular | 94.2 ± 0.5 | 0.511 ± 0.018 | 0.976 | 0.945 | 0.907 | 0.838 | 0.123 |
 | **LinearDML**‡ | Linear DML | 92.3 ± 0.9 | 0.421 ± 0.047 | 0.931 | 1.000 | 0.846 | 0.588 | **0.176** |
 | *Structural Bounds (ground-truth signs or causal DAG at fit time)* | | | | | | | | |
 | *XGB-Mono (signs)* | *Constrained GBDT* | *98.7 ± 0.2* | *0.557 ± 0.005* | *0.999* | *1.000* | *0.963* | *0.797* | *0.299* |
 | *DoWhy GCM (DAG)* | *Causal DAG* | *98.0 ± 0.6* | *0.546 ± 0.005* | *0.992* | *0.950* | *1.000* | *0.743* | *0.117* |
 
-<sub>*‡ Fitted per designated exposure column. Bold marks the best unconstrained model per column. While FMs lead held-out $R^2$ (`TabPFN-4` `0.581`, Holm $p \le 0.035$) and exact clinical equations (`Eq. Fid.` `0.936`–`0.988`), every FM trails Group-CV tree controls on unified PCS (`90.3`–`95.5` vs. `95.9`–`96.2`). Only explicit structural bounds reach `98.0`–`98.7` without losing predictive accuracy.*</sub>
+<sub>*‡ Fitted per designated exposure column. Bold marks the best unconstrained model per column. While FMs lead held-out $R^2$ (`TabPFN-4` `0.581`, Holm $p \le 0.035$) and exact clinical equations (`Eq. Fid.` `0.936`–`0.988`), every FM trails Group-CV `XGBoost` on unified PCS (`90.3`–`95.5` vs. `96.2`). Only explicit structural bounds reach `98.0`–`98.7` without losing predictive accuracy.*</sub>
 
 ---
 
-## Two-Bucket Benchmark Design (36 Tasks, 18 Families)
+## Two-Bucket Benchmark Design (36 Tasks, 18 Families, 46 Causal Probes)
 
 | Bucket | Scope | Families / Tasks | What It Audits |
 | :--- | :--- | :--- | :--- |
-| **Identifiable Tasks** | Exact clinical equations, randomized/protocolized trials, genetic anchors, and controlled observational panels | 11 families / 27 tasks (`NHANES` CKD-EPI, FIB-4, ALBI, Du Bois BSA; `FDA ECG-RDVQ` ITT & PK/PD; PhysioNet exercise ramps; `GEUVADIS` *cis*-eQTL; `CGMacros`; `DepMap`/`CCLE`; `GDSC2`) | Patient-level sign agreement, shape smoothness, paired negative-control selectivity (collinear & orthogonal), exact-law fidelity, PDP masking, joint-BMI counterfactuals, mediation, and OOD transfer |
-| **Confounded Clinical Traps** | Closed-loop clinical titration and unmeasured confounding by indication | 7 families / 9 tasks (`VitalDB` propofol/sevoflurane/desflurane/ventilation/phenylephrine; `MetaboNet` T1D CGM across 13 open cohorts; `NHANES` antihypertensive therapy) | Exposes slope inversion and curve oscillation when reactive treatment decisions depend on unmeasured disease severity |
+| **Identifiable Tasks** | Exact clinical equations, randomized/protocolized trials, genetic anchors, and controlled observational panels | 12 families / 29 tasks (`NHANES` CKD-EPI, FIB-4, ALBI, Du Bois BSA; `FDA ECG-RDVQ` ITT & PK/PD; PhysioNet exercise ramps; `GEUVADIS` *cis*-eQTL; `CGMacros`; `DepMap`/`CCLE`; `GDSC2`) | Patient-level sign agreement, shape smoothness, paired negative-control selectivity (collinear & orthogonal), exact-law fidelity, PDP masking, joint-BMI counterfactuals, mediation, and OOD transfer |
+| **Confounded Clinical Traps** | Closed-loop clinical titration and unmeasured confounding by indication | 6 families / 7 tasks (`VitalDB` propofol/sevoflurane/desflurane/ventilation/phenylephrine; `MetaboNet` T1D CGM across 13 open cohorts; `NHANES` antihypertensive therapy) | Exposes slope compression, curve oscillation, and sign inversion when reactive treatment decisions depend on unmeasured disease severity |
 
 ---
 

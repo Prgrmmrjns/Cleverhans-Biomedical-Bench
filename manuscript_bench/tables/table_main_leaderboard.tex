@@ -1,6 +1,6 @@
 \begin{table}[t]
 \centering
-\caption{Unified benchmark performance across 18 biomedical task families (36 tasks, 3 subject-disjoint splits) for 12 models: six foundation models, four Group-CV-tuned reference controls, and two structural bounds (per-task results appear in Supplementary Tables~\ref{tab:tasks}--\ref{tab:supp_all_tasks_conf}). \textbf{Physiological Conformance Score (PCS, 0--100)} is the unified geometric mean $100\cdot(\overline{\mathrm{Sign}}\cdot\overline{\mathrm{Smooth}}\cdot\overline{\mathrm{Sel}})^{1/3}$ across the 11 clean identifiable families. \textbf{Eq.\ Fid.} reports analytical formula fidelity on exact clinical equations separately, and \textbf{Conf.\ Trap} reports the unweighted two-family mean sign agreement across the unmeasured-indication traps (Type~1 diabetes CGM and NHANES antihypertensive therapy).}
+\caption{Unified benchmark performance across 18 biomedical task families (36 tasks, 3 subject-disjoint splits) for 11 models: six foundation models, three Group-CV-tuned reference controls, and two structural bounds (per-task results appear in Supplementary Tables~\ref{tab:tasks}--\ref{tab:supp_all_tasks_conf}). \textbf{Physiological Conformance Score (PCS, 0--100)} is the unified geometric mean $100\cdot(\overline{\mathrm{Sign}}\cdot\overline{\mathrm{Smooth}}\cdot\overline{\mathrm{Sel}})^{1/3}$ across the 11 clean identifiable families. \textbf{Eq.\ Fid.} reports analytical formula fidelity on exact clinical equations separately, and \textbf{Conf.\ Trap} reports the unweighted two-family mean sign agreement across the unmeasured-indication traps (Type~1 diabetes CGM and NHANES antihypertensive therapy).}
 \label{tab:main_leaderboard}
 \scriptsize
 \setlength{\tabcolsep}{4.6pt}
@@ -18,7 +18,6 @@ Kumo Tabular & Tabular FM (API) & 90.3$\,\pm\,$1.2 & 0.565$\,\pm\,$0.005 & 0.981
 \midrule
 \multicolumn{9}{@{}l}{\textit{Fair Reference Controls (50-trial Group-CV)}} \\
 XGBoost & GBDT (Group-CV) & \textbf{96.2}$\,\pm\,$1.6 & 0.559$\,\pm\,$0.003 & 0.995 & 0.931 & \textbf{0.961} & 0.793 & 0.147 \\
-CatBoost & GBDT (Group-CV) & 95.9$\,\pm\,$0.7 & 0.566$\,\pm\,$0.000 & 0.989 & 0.935 & 0.953 & 0.856 & 0.138 \\
 TabM & Deep Tabular & 94.2$\,\pm\,$0.5 & 0.511$\,\pm\,$0.018 & 0.976 & 0.945 & 0.907 & 0.838 & 0.123 \\
 LinearDML$^\ddagger$ & Linear DML & 92.3$\,\pm\,$0.9 & 0.421$\,\pm\,$0.047 & 0.931 & 1.000 & 0.846 & 0.588 & \textbf{0.176} \\
 \midrule

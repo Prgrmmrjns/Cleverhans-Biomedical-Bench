@@ -320,13 +320,13 @@ def fig_overview() -> str:
     s.rect(bx, by, bw, bh, rx=14, fill=TRUE_TT, stroke="#C9D7EE", sw=1)
     s.badge("check", bx + 24, by + 24, 11, fill=TRUE, size=13, sw=2.6)
     s.text(bx + 42, by + 29, "Identifiable tasks", size=14, weight=700, fill=TRUE_D)
-    s.text(bx + 172, by + 29, "27 tasks · 11 families · causal direction anchored by design", size=12, fill=MUTE)
+    s.text(bx + 172, by + 29, "29 tasks · 12 families · causal direction anchored by design", size=12, fill=MUTE)
 
     cards = [
         ("calculator", "Clinical equations", "4 tasks", "CKD-EPI · FIB-4 · ALBI · BSA", "exact analytical law"),
         ("heart-pulse", "Trials & protocols", "5 tasks", "FDA ECG trial · exercise ramps", "randomized or graded dose"),
         ("split", "Mendelian genetics", "8 tasks", "GEUVADIS cis-eQTL", "random allele inheritance"),
-        ("microscope", "Omics & metabolic", "10 tasks", "DepMap · GDSC2 · CGMacros", "paired negative controls"),
+        ("microscope", "Omics & metabolic", "12 tasks", "DepMap · GDSC2 · CGMacros", "paired negative controls"),
     ]
     cw, ch, cg = 182, 196, 10
     for k, (ic, title, n, src, why) in enumerate(cards):
@@ -385,7 +385,7 @@ def fig_overview() -> str:
     s.rect(rx_, ry_, rw_, rh_, rx=14, fill=SPUR_TT, stroke="#F0C9C3", sw=1)
     s.badge("triangle-alert", rx_ + 24, ry_ + 24, 11, fill=SPUR, size=13, sw=2.4)
     s.text(rx_ + 42, ry_ + 29, "Confounded clinical traps", size=14, weight=700, fill=SPUR_D)
-    s.text(rx_ + 42, ry_ + 45, "9 tasks · 7 families · direction not identifiable", size=12, fill=MUTE)
+    s.text(rx_ + 42, ry_ + 45, "7 tasks · 6 families · direction not identifiable", size=12, fill=MUTE)
     rows = [
         ("pill", "Indication bias", "NHANES antihypertensives", ("severity", "BP drug", "SBP")),
         ("syringe", "Closed-loop feedback", "MetaboNet T1D (13 cohorts)", ("glucose", "insulin", "glucose")),
