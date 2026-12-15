@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 676" width="1240" height="676" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
 <defs><marker id="aTrue" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse"><path d="M1 1.2 L9 5 L1 8.8 z" fill="#2B5CA8"/></marker><marker id="aSpur" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse"><path d="M1 1.2 L9 5 L1 8.8 z" fill="#D4483B"/></marker><marker id="aHid" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse"><path d="M1 1.2 L9 5 L1 8.8 z" fill="#D9971C"/></marker><marker id="aInk" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse"><path d="M1 1.2 L9 5 L1 8.8 z" fill="#1B2433"/></marker><marker id="aMute" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse"><path d="M1 1.2 L9 5 L1 8.8 z" fill="#98A2B3"/></marker></defs>
 <rect width="1240" height="676" fill="#FFFFFF"/>
-<text x="14.0" y="30.0" font-size="17" font-weight="700" fill="#1B2433" text-anchor="start">a</text>
+<text x="14.0" y="30.0" font-size="17" font-weight="700" fill="#1B2433" text-anchor="start">A</text>
 <rect x="36.0" y="12.0" width="790.0" height="248.0" rx="14" fill="#F2F6FC" stroke="#C9D7EE" stroke-width="1"/>
 <circle cx="60.0" cy="36.0" r="11" fill="#2B5CA8" stroke="none" stroke-width="1.2"/>
 <g transform="translate(53.50 29.50) scale(0.5417)" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></g>
@@ -139,7 +139,7 @@
 <text x="1184.0" y="228.5" font-size="10.4" font-weight="700" fill="#1B2433" text-anchor="middle">BIS · MAP</text>
 <line x1="1109.0" y1="225.0" x2="1154.0" y2="225.0" stroke="#2B5CA8" stroke-width="1.4" stroke-linecap="round" marker-end="url(#aTrue)"/>
 <text x="1032.0" y="254.0" font-size="10.6" font-weight="500" fill="#A1322A" text-anchor="middle" font-style="italic">observed slope inverts; reported separately as a guardrail</text>
-<text x="14.0" y="300.0" font-size="17" font-weight="700" fill="#1B2433" text-anchor="start">b</text>
+<text x="14.0" y="300.0" font-size="17" font-weight="700" fill="#1B2433" text-anchor="start">B</text>
 <rect x="36.0" y="282.0" width="1190.0" height="384.0" rx="14" fill="#F5F7FA" stroke="#D6DCE5" stroke-width="1"/>
 <text x="56.0" y="310.0" font-size="14" font-weight="700" fill="#1B2433" text-anchor="start">Patient-level audit protocol</text>
 <text x="258.0" y="310.0" font-size="12" font-weight="400" fill="#5B6577" text-anchor="start">every model, every task, three subject-disjoint seeds</text>

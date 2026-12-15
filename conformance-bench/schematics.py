@@ -167,9 +167,9 @@ def fig_intro() -> str:
     PW, PH, PY = 394, 436, 40
     xs = [14, 423, 832]
     heads = [
-        ("a", "Confounding by indication", "Sicker patients are treated more often", "pill"),
-        ("b", "Compensatory dosing", "Insulin is taken to offset eaten carbs", "syringe"),
-        ("c", "Collinear proxies", "Bystanders travel with the true driver", "layers"),
+        ("A", "Confounding by indication", "Sicker patients are treated more often", "pill"),
+        ("B", "Compensatory dosing", "Insulin is taken to offset eaten carbs", "syringe"),
+        ("C", "Collinear proxies", "Bystanders travel with the true driver", "layers"),
     ]
     for (letter, title, sub, ic), x in zip(heads, xs):
         s.rect(x, PY, PW, PH, rx=14, fill=PANEL, stroke=LINE, sw=1)
@@ -316,7 +316,7 @@ def fig_overview() -> str:
     s = Svg(W, H)
 
     # =========================== panel a ===========================
-    s.text(14, 30, "a", size=17, weight=700)
+    s.text(14, 30, "A", size=17, weight=700)
     # identifiable block
     bx, by, bw, bh = 36, 12, 790, 248
     s.rect(bx, by, bw, bh, rx=14, fill=TRUE_TT, stroke="#C9D7EE", sw=1)
@@ -416,7 +416,7 @@ def fig_overview() -> str:
            fill=SPUR_D, anchor="middle", italic=True)
 
     # =========================== panel b ===========================
-    s.text(14, 300, "b", size=17, weight=700)
+    s.text(14, 300, "B", size=17, weight=700)
     pbx, pby, pbw, pbh = 36, 282, 1190, 384
     s.rect(pbx, pby, pbw, pbh, rx=14, fill=PANEL, stroke=LINE, sw=1)
     s.text(pbx + 20, pby + 28, "Patient-level audit protocol", size=14, weight=700)
