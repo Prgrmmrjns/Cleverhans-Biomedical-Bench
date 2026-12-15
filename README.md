@@ -41,7 +41,7 @@
 
 **Physiological Conformance Score (`PCS`, 0–100)** is the single non-compensatory geometric mean $100 \cdot (\overline{\mathrm{Sign}} \cdot \overline{\mathrm{Smooth}} \cdot \overline{\mathrm{Sel}})^{1/3}$ weighted equally across the **11 clean identifiable families** (28 tasks; Du Bois BSA is evaluated in the derived-BMI ablation). **Eq. Fid.** reports analytical formula fidelity on exact clinical equations separately, and **Conf. Trap** reports the unweighted two-family mean sign agreement on unmeasured-indication traps (Type 1 diabetes CGM and NHANES antihypertensive therapy).
 
-| Model | Paradigm | **PCS (±SD)** ↑ | $R^2$ (±SD) ↑ | Sign ↑ | Smooth ↑ | Unl. Sel. ↑ | Eq. Fid. ↑ | Conf. Trap |
+| Model | Type | **PCS (±SD)** ↑ | $R^2$ (±SD) ↑ | Sign ↑ | Smooth ↑ | Unl. Sel. ↑ | Eq. Fid. ↑ | Conf. Trap |
 | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | *Pretrained Tabular & Causal Foundation Models (zero-shot)* | | | | | | | | |
 | **TabDPT** | Tabular FM | 95.5 ± 0.5 | 0.536 ± 0.007 | 0.996 | 0.927 | 0.943 | 0.969 | 0.112 |

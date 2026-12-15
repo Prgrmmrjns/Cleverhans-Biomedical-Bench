@@ -3247,7 +3247,7 @@ def write_main_leaderboard_table(summary: dict[str, Any]) -> tuple[dict[str, dic
         r"\setlength{\tabcolsep}{4.6pt}",
         r"\begin{tabular}{@{}llccccccc@{}}",
         r"\toprule",
-        r"Model & Paradigm & \textbf{PCS} ($\pm$SD) & $R^2$ ($\pm$SD) & Sign & Smooth & Unl.\ Sel. & Eq.\ Fid. & Conf.\ Trap \\",
+        r"Model & Type & \textbf{PCS} ($\pm$SD) & $R^2$ ($\pm$SD) & Sign & Smooth & Unl.\ Sel. & Eq.\ Fid. & Conf.\ Trap \\",
     ]
     for gtitle, gmodels in CORE_GROUPS:
         lines.append(r"\midrule")
