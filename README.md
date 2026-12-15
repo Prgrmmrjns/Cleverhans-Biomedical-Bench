@@ -44,21 +44,21 @@
 | Model | Paradigm | **PCS (±SD)** ↑ | $R^2$ (±SD) ↑ | Sign ↑ | Smooth ↑ | Unl. Sel. ↑ | Eq. Fid. ↑ | Conf. Trap |
 | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | *Pretrained Tabular & Causal Foundation Models (zero-shot)* | | | | | | | | |
-| **TabDPT** | Tabular FM | 95.5 ± 0.5 | 0.536 ± 0.007 | **0.996** | 0.927 | 0.943 | 0.969 | 0.112 |
-| **CCPFN**‡ | Causal FM | 94.5 ± 0.5 | 0.547 ± 0.005 | 0.953 | **0.976** | 0.908 | 0.936 | 0.124 |
+| **TabDPT** | Tabular FM | 95.5 ± 0.5 | 0.536 ± 0.007 | 0.996 | 0.927 | 0.943 | 0.969 | 0.112 |
+| **CCPFN**‡ | Causal FM | 94.5 ± 0.5 | 0.547 ± 0.005 | 0.953 | 0.976 | 0.908 | 0.936 | 0.124 |
 | **TabPFN-v3** | Tabular FM | 93.9 ± 1.2 | 0.555 ± 0.009 | 0.991 | 0.884 | 0.945 | 0.971 | 0.126 |
 | **TabPFN-4** | Tabular FM (API) | 92.4 ± 0.3 | **0.581 ± 0.003** | 0.974 | 0.887 | 0.913 | 0.986 | 0.136 |
 | **TabICLv2** | Tabular FM | 91.6 ± 1.3 | 0.540 ± 0.001 | 0.980 | 0.838 | 0.936 | 0.955 | 0.131 |
 | **Kumo Tabular** | Tabular FM (API) | 90.3 ± 1.2 | 0.565 ± 0.005 | 0.981 | 0.795 | 0.944 | **0.988** | 0.128 |
 | *Fair Reference Controls (50-trial Group-CV)* | | | | | | | | |
-| **XGBoost** | GBDT (Group-CV) | **96.2 ± 1.6** | 0.559 ± 0.003 | 0.995 | 0.931 | **0.961** | 0.793 | 0.147 |
+| **XGBoost** | GBDT (Group-CV) | 96.2 ± 1.6 | 0.559 ± 0.003 | 0.995 | 0.931 | 0.961 | 0.793 | 0.147 |
 | **TabM** | Deep Tabular | 94.2 ± 0.5 | 0.511 ± 0.018 | 0.976 | 0.945 | 0.907 | 0.838 | 0.123 |
-| **LinearDML**‡ | Linear DML | 92.3 ± 0.9 | 0.421 ± 0.047 | 0.931 | 1.000 | 0.846 | 0.588 | **0.176** |
+| **LinearDML**‡ | Linear DML | 92.3 ± 0.9 | 0.421 ± 0.047 | 0.931 | 1.000 | 0.846 | 0.588 | 0.176 |
 | *Structural Bounds (ground-truth signs or causal DAG at fit time)* | | | | | | | | |
-| *XGB-Mono (signs)* | *Constrained GBDT* | *98.7 ± 0.2* | *0.557 ± 0.005* | *0.999* | *1.000* | *0.963* | *0.797* | *0.299* |
-| *DoWhy GCM (DAG)* | *Causal DAG* | *98.0 ± 0.6* | *0.546 ± 0.005* | *0.992* | *0.950* | *1.000* | *0.743* | *0.117* |
+| *XGB-Mono (signs)* | *Constrained GBDT* | ***98.7 ± 0.2*** | *0.557 ± 0.005* | ***0.999*** | ***1.000*** | *0.963* | *0.797* | ***0.299*** |
+| *DoWhy GCM (DAG)* | *Causal DAG* | *98.0 ± 0.6* | *0.546 ± 0.005* | *0.992* | *0.950* | ***1.000*** | *0.743* | *0.117* |
 
-<sub>*‡ Fitted per designated exposure column. Bold marks the best unconstrained model per column. While FMs lead held-out $R^2$ (`TabPFN-4` `0.581`, Holm $p \le 0.035$) and exact clinical equations (`Eq. Fid.` `0.936`–`0.988`), every FM trails Group-CV `XGBoost` on unified PCS (`90.3`–`95.5` vs. `96.2`). Only explicit structural bounds reach `98.0`–`98.7` without losing predictive accuracy.*</sub>
+<sub>*‡ Fitted per designated exposure column. Bold marks the best model per column (excluding LinearDML on smoothness, which is 1.000 by linear specification). While FMs lead held-out $R^2$ (`TabPFN-4` `0.581`, Holm $p \le 0.035$) and exact clinical equations (`Eq. Fid.` `0.936`–`0.988`), every FM trails Group-CV `XGBoost` on unified PCS (`90.3`–`95.5` vs. `96.2`). Only explicit structural bounds reach `98.0`–`98.7` without losing predictive accuracy.*</sub>
 
 ---
 

@@ -3223,14 +3223,15 @@ def write_main_leaderboard_table(summary: dict[str, Any]) -> tuple[dict[str, dic
         ("Fair Reference Controls (50-trial Group-CV)", ["xgb_tuned", "tabm", "econml_dml"]),
     ]
 
+    ALL_SHOW = UNC + ORACLE
     best = {
-        "pcs": max(ics_map[m]["geo3_pcs"] for m in UNC),
-        "r2_all": max(ics_map[m]["r2_all"] for m in UNC),
-        "sign": max(ics_map[m]["geo3_sign"] for m in UNC),
-        "smooth": max(ics_map[m]["geo3_smooth"] for m in UNC if m != "econml_dml"),
-        "sel": max(ics_map[m]["geo3_sel"] for m in UNC),
-        "t1_fid": max(ics_map[m]["t1_fid"] for m in UNC),
-        "trap": max(ics_map[m]["t4b_trap_sign"] for m in UNC),
+        "pcs": max(ics_map[m]["geo3_pcs"] for m in ALL_SHOW),
+        "r2_all": max(ics_map[m]["r2_all"] for m in ALL_SHOW),
+        "sign": max(ics_map[m]["geo3_sign"] for m in ALL_SHOW),
+        "smooth": max(ics_map[m]["geo3_smooth"] for m in ALL_SHOW if m != "econml_dml"),
+        "sel": max(ics_map[m]["geo3_sel"] for m in ALL_SHOW),
+        "t1_fid": max(ics_map[m]["t1_fid"] for m in ALL_SHOW),
+        "trap": max(ics_map[m]["t4b_trap_sign"] for m in ALL_SHOW),
     }
 
     def _fmt(val: float, bval: float, fmt: str = ".3f", allow: bool = True, tol: float = 1e-6) -> str:
@@ -3268,15 +3269,18 @@ def write_main_leaderboard_table(summary: dict[str, Any]) -> tuple[dict[str, dic
     for m in ORACLE:
         d = ics_map[m]
         lbl = PAPER_LABELS[m] + (" (signs)" if m == "xgb_mono" else " (DAG)")
+        pcs_cell = f"{_fmt(d['geo3_pcs'], best['pcs'], '.1f', tol=1e-4)}$\\,\\pm\\,${d['geo3_pcs_sd']:.1f}"
+        r2_cell = f"{_fmt(d['r2_all'], best['r2_all'])}$\\,\\pm\\,${d['r2_sd']:.3f}"
         lines.append(
-            f"{lbl} & {PARADIGM[m]} & {d['geo3_pcs']:.1f}$\\,\\pm\\,${d['geo3_pcs_sd']:.1f} & "
-            f"{d['r2_all']:.3f}$\\,\\pm\\,${d['r2_sd']:.3f} & {d['geo3_sign']:.3f} & {d['geo3_smooth']:.3f} & "
-            f"{d['geo3_sel']:.3f} & {d['t1_fid']:.3f} & {d['t4b_trap_sign']:.3f} \\\\"
+            f"{lbl} & {PARADIGM[m]} & {pcs_cell} & {r2_cell} & "
+            f"{_fmt(d['geo3_sign'], best['sign'])} & {_fmt(d['geo3_smooth'], best['smooth'])} & "
+            f"{_fmt(d['geo3_sel'], best['sel'])} & {_fmt(d['t1_fid'], best['t1_fid'])} & "
+            f"{_fmt(d['t4b_trap_sign'], best['trap'])} \\\\"
         )
     lines.extend([
         r"\botrule",
         r"\end{tabular}",
-        r"\par\vspace{3pt}\noindent\parbox{\linewidth}{\scriptsize\raggedright $^\ddagger$Fitted per designated exposure column. LinearDML achieves $1.000$ smoothness by linear specification; bold marks the best unconstrained model per column. Conf.\ Trap reports the unweighted two-family mean across Type~1 diabetes CGM and antihypertensive therapy (shown rounded to two decimals in Fig.~\ref{fig:pareto_ics}C), whereas Fig.~\ref{fig:biology_anatomy}C--D disaggregates Type~1 diabetes CGM and antihypertensive therapy separately.}",
+        r"\par\vspace{3pt}\noindent\parbox{\linewidth}{\scriptsize\raggedright $^\ddagger$Fitted per designated exposure column. Bold marks the best model per column (excluding LinearDML on smoothness, which is $1.000$ by linear specification). Conf.\ Trap reports the unweighted two-family mean across Type~1 diabetes CGM and antihypertensive therapy (shown rounded to two decimals in Fig.~\ref{fig:pareto_ics}C), whereas Fig.~\ref{fig:biology_anatomy}C--D disaggregates Type~1 diabetes CGM and antihypertensive therapy separately.}",
         r"\end{table}",
     ])
     (TABLES_DIR / "table_main_leaderboard.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
