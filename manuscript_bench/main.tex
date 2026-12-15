@@ -243,7 +243,7 @@ Clever Hans Biomedical Bench demonstrates across 36 biomedical tasks and 12 mode
 \backmatter
 
 \bmhead{Supplementary information}
-Supplementary Appendices~A--B provide TRIPOD+AI compliance, software details, and four compact summary and per-task tables across all 36 tasks.
+Supplementary Appendices~A--B provide software versions and tuning details alongside four compact summary and per-task tables across all 36 tasks.
 
 \bmhead{Acknowledgements}
 Computations were performed with computing resources granted by RWTH Aachen University under project rwth1951.
@@ -270,29 +270,7 @@ The complete benchmark suite, model runners, Group-CV tuning harnesses, analysis
 \clearpage
 \begin{appendices}
 
-\section{TRIPOD+AI Compliance and Software Details}\label{app:tripod}
-
-\begin{tableorg}[htbp]
-\centering
-\caption{TRIPOD+AI checklist~\cite{collins2024} mapping benchmark methodology to manuscript sections.}\label{tab:tripod_ai}
-\footnotesize
-\setlength{\tabcolsep}{5pt}
-\begin{tabularx}{\textwidth}{@{}lL>{\raggedright\arraybackslash}p{2.4cm}@{}}
-\toprule
-TRIPOD+AI Item & Implementation in Clever Hans Biomedical Bench & Location \\
-\midrule
-Title \& Abstract & Structured BMC Background/Methods/Results/Conclusions; 36 tasks, 12 models & Title, Abstract \\
-Data Sources & 13 open-access biomedical cohorts/laws across 2 buckets; no restricted data & Sec.~\ref{sec:design}; Table~\ref{tab:tasks} \\
-Data Splitting & Subject/group-disjoint splits via \texttt{GroupShuffleSplit} / \texttt{GroupKFold} across 3 seeds & Sec.~\ref{sec:design}; Fig.~\ref{fig:causal_stress} \\
-Model Specification & 6 FMs, 4 Group-CV controls (CatBoost, XGBoost, TabM, LinearDML), 2 structural bounds & Sec.~\ref{sec:models}; App.~\ref{app:software} \\
-Evaluation Metrics & $R^2$, Sign, Smoothness, Negative-Control Selectivity, PCS (0--100), TOST, Holm-Wilcoxon & Sec.~\ref{sec:metrics}; Table~\ref{tab:main_leaderboard} \\
-Causal Guardrails & Confounded traps, PDP masking, joint BMI updates, mediation, OOD transfer & Sec.~\ref{sec:failures}--\ref{sec:scm}; Table~\ref{tab:audit_protocol} \\
-Reproducibility & Fixed seeds, cached cloud APIs, unit tests, RWTH HPC \texttt{c23g} scripts & App.~\ref{app:software} \\
-\bottomrule
-\end{tabularx}
-\end{tableorg}
-
-\subsection{Software versions and tuning configuration}\label{app:software}
+\section{Software Versions and Tuning Configuration}\label{app:software}
 Experiments ran under Python with \texttt{scikit-learn} v1.9.0~\cite{pedregosa2011}, \texttt{xgboost} v3.4.1, \texttt{catboost} v1.2.10, \texttt{dowhy} v0.14, \texttt{econml} v0.17.1, \texttt{scipy} v1.15.3, \texttt{torch} v2.5.1 (and PyTorch \texttt{nvcr-26.08-py3} on RWTH HPC \texttt{c23g} GPUs), \texttt{pytabkit} v1.8.0, \texttt{tabpfn} v10.3.0, \texttt{tabpfn-client} v0.10.1 (\texttt{v4\_default}), \texttt{tabicl} v2.2.0, \texttt{tabdpt} v1.3.2, \texttt{ccpfn} v0.1.2, and \texttt{nvidia/kumo-tabular}. Reference tree controls sampled 50 inner 3-fold \texttt{GroupKFold} configurations with 10\% early stopping and 5-fold out-of-fold prediction bagging.
 
 \FloatBarrier
