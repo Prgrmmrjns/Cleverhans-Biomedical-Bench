@@ -1,6 +1,6 @@
 \begin{table}[t]
 \centering
-\caption{Unified benchmark performance across 18 biomedical task families (36 tasks, 3 subject-disjoint splits) for 11 models: six foundation models, three Group-CV-tuned reference controls, and two structural bounds (per-task results appear in Supplementary Tables~\ref{tab:tasks}--\ref{tab:supp_all_tasks_conf}). \textbf{Physiological Conformance Score (PCS, 0--100)} is the unified geometric mean $100\cdot(\overline{\mathrm{Sign}}\cdot\overline{\mathrm{Smooth}}\cdot\overline{\mathrm{Sel}})^{1/3}$ across the 11 clean identifiable families. \textbf{Eq.\ Fid.} reports analytical formula fidelity on exact clinical equations separately, and \textbf{Conf.\ Trap} reports the unweighted two-family mean sign agreement across the unmeasured-indication traps (Type~1 diabetes CGM and NHANES antihypertensive therapy).}
+\caption{Unified benchmark results across 18 biomedical task families (36 tasks, 3 patient-disjoint splits) for 11 models: six foundation models, three tuned reference models, and two structural bounds (per-task results appear in Supplementary Tables~\ref{tab:tasks}--\ref{tab:supp_all_tasks_conf}). \textbf{Physiological Conformance Score (PCS, 0--100)} is the unified geometric mean $100\cdot(\overline{\mathrm{Sign}}\cdot\overline{\mathrm{Smooth}}\cdot\overline{\mathrm{Sel}})^{1/3}$ across the 11 clean identifiable families. \textbf{Eq.\ Fid.} shows accuracy on exact clinical equations separately, and \textbf{Conf.\ Trap} shows the two-family mean sign agreement on the unmeasured-indication traps (Type~1 diabetes CGM and NHANES blood-pressure therapy).}
 \label{tab:main_leaderboard}
 \scriptsize
 \setlength{\tabcolsep}{4.6pt}
@@ -26,5 +26,5 @@ XGB-Mono (signs) & Constrained GBDT & \textbf{98.7}$\,\pm\,$0.2 & 0.557$\,\pm\,$
 DoWhy GCM (DAG) & Causal DAG & 98.0$\,\pm\,$0.6 & 0.546$\,\pm\,$0.005 & 0.992 & 0.950 & \textbf{1.000} & 0.743 & 0.117 \\
 \botrule
 \end{tabular}
-\par\vspace{3pt}\noindent\parbox{\linewidth}{\scriptsize\raggedright $^\ddagger$Fitted per designated exposure column. Bold marks the best model per column (excluding LinearDML on smoothness, which is $1.000$ by linear specification). Conf.\ Trap reports the unweighted two-family mean across Type~1 diabetes CGM and antihypertensive therapy (shown rounded to two decimals in Fig.~\ref{fig:pareto_ics}C), whereas Fig.~\ref{fig:biology_anatomy}C--D disaggregates Type~1 diabetes CGM and antihypertensive therapy separately.}
+\par\vspace{3pt}\noindent\parbox{\linewidth}{\scriptsize\raggedright $^\ddagger$Fitted per target exposure column. Bold marks the best model per column (excluding LinearDML on smoothness, which is $1.000$ by linear design). Conf.\ Trap shows the two-family mean across Type~1 diabetes CGM and blood-pressure therapy (shown rounded to two decimals in Fig.~\ref{fig:pareto_ics}C), while Fig.~\ref{fig:biology_anatomy}C--D shows Type~1 diabetes CGM and blood-pressure therapy separately.}
 \end{table}
