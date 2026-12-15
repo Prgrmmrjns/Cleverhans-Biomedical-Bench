@@ -426,7 +426,7 @@ def fig_overview() -> str:
     titles = [
         ("users", "1", "Split by patient", "no subject in both train and test"),
         ("chart-spline", "2", "Sweep each patient", "individual response curves (ICE)"),
-        ("gauge", "3", "Physiological Conformance Score", "four pillars, 0 to 100"),
+        ("gauge", "3", "Physiological Conformance Score", "geometric mean, 0 to 100"),
         ("shield-check", "4", "Causal stress audits", "beyond the score"),
     ]
     for k, ((ic, num, t1, t2), x, w) in enumerate(zip(titles, steps_x, steps_w)):
@@ -497,7 +497,7 @@ def fig_overview() -> str:
         ("Sign agreement", "correct direction per patient"),
         ("Smoothness", "no oscillation beyond 0.02 SD"),
         ("Negative-control selectivity", "|causal| / (|causal| + |null|)"),
-        ("Exact-law fidelity", "1 − RMSE / SD vs. exact law"),
+        ("Exact-law fidelity (diag.)", "reported separately on equations"),
     ]
     for k, (name, desc) in enumerate(tiles):
         tx = x + 16 + (k % 2) * (tw + 10)
@@ -533,12 +533,12 @@ def fig_overview() -> str:
     # formula strip
     fy = sy + 280
     s.rect(x + 16, fy - 12, w - 32, 46, rx=9, fill=INK)
-    sub = '<tspan baseline-shift="sub" font-size="9.5">{}</tspan>'
+    sup = '<tspan baseline-shift="super" font-size="8.5">1/3</tspan>'
     s.text(x + w / 2, fy + 6,
-           "PCS = 100/3 · (S" + sub.format("G1") + " + S" + sub.format("G2") + " + S" + sub.format("G3") + ")",
-           size=13, weight=700, fill=WHITE, anchor="middle", raw=True)
-    s.text(x + w / 2, fy + 25, "equal weight: equations · experiments & genetics · observational",
-           size=10.2, fill="#C9D1DE", anchor="middle")
+           "PCS = 100 · (Sign · Smooth · Sel)" + sup,
+           size=13.0, weight=700, fill=WHITE, anchor="middle", raw=True)
+    s.text(x + w / 2, fy + 25, "geometric mean across all 11 clean identifiable families",
+           size=10.4, fill="#C9D1DE", anchor="middle")
 
     # ---- step 4: stress audits ----
     x, w = steps_x[3], steps_w[3]

@@ -3049,6 +3049,19 @@ def compute_ics_metrics(summary: dict[str, Any]) -> tuple[dict[str, dict[str, fl
             sel_bal=(sel_t1 + sel_t2 + sel_t3) / 3.0,
         )
 
+    def _calc_geo3(
+        fam_df: pd.DataFrame,
+        sel_col: str = "sel_unl",
+        drop_fam: str | None = None,
+    ) -> dict[str, float]:
+        fset = [f for f in IDENT_CLEAN_FAMS if f != drop_fam]
+        sub = fam_df[fam_df["family"].isin(fset)]
+        s_m = float(sub["sign"].mean())
+        sm_m = float(sub["smooth_shape"].dropna().mean())
+        sel_m = float(sub[sel_col].dropna().mean())
+        score = 100.0 * ((max(s_m, 1e-9) * max(sm_m, 1e-9) * max(sel_m, 1e-9)) ** (1.0 / 3.0))
+        return dict(score=score, sign=s_m, smooth=sm_m, sel=sel_m)
+
     boot_clean_ci = summary.get("bootstrap_95ci", {}).get("clean_ics_95ci", {})
     out: dict[str, dict[str, Any]] = {}
     sens_variants = {
@@ -3062,19 +3075,22 @@ def compute_ics_metrics(summary: dict[str, Any]) -> tuple[dict[str, dict[str, fl
 
     for m in MAIN_MODELS:
         dm = df[df["model"] == m]
-        seed_prim, seed_r2 = [], []
+        seed_prim, seed_r2, seed_geo3 = [], [], []
         variant_seeds: dict[str, list[float]] = {k: [] for k in sens_variants}
         for s in SEEDS:
             dms = dm[dm["seed"] == s]
             fam_df = dms.groupby(["tier", "family"], as_index=False).mean(numeric_only=True)
             res_p = _calc_variant(fam_df, **sens_variants["primary_clean_eqtier"])
+            res_g = _calc_geo3(fam_df, sel_col="sel_unl")
             seed_prim.append(res_p["score"])
+            seed_geo3.append(res_g["score"])
             seed_r2.append(float(fam_df["r2"].mean()))
             for vk, vkw in sens_variants.items():
                 variant_seeds[vk].append(_calc_variant(fam_df, **vkw)["score"])
 
         fam_all = dm.groupby(["tier", "family"], as_index=False).mean(numeric_only=True)
         res_m = _calc_variant(fam_all, **sens_variants["primary_clean_eqtier"])
+        res_gm = _calc_geo3(fam_all, sel_col="sel_unl")
         t4 = fam_all[fam_all["tier"] == 4]
         t4a_sign = float(fam_all[fam_all["family"].isin(TITR_FAMS)]["sign"].mean())
         t4a_smooth = float(fam_all[fam_all["family"].isin(TITR_FAMS)]["smooth_shape"].mean())
@@ -3084,6 +3100,12 @@ def compute_ics_metrics(summary: dict[str, Any]) -> tuple[dict[str, dict[str, fl
         out[m] = {
             "ics": float(np.mean(seed_prim)),
             "ics_sd": float(np.std(seed_prim, ddof=1)),
+            "geo3_pcs": float(np.mean(seed_geo3)),
+            "geo3_pcs_sd": float(np.std(seed_geo3, ddof=1)),
+            "geo3_pcs_seeds": [float(x) for x in seed_geo3],
+            "geo3_sign": res_gm["sign"],
+            "geo3_smooth": res_gm["smooth"],
+            "geo3_sel": res_gm["sel"],
             "ics_seed0": float(seed_prim[0]),
             "ics_seed0_95ci": [float(ci_m["ci_low"]), float(ci_m["ci_high"])] if ci_m else [np.nan, np.nan],
             "r2_all": float(np.mean(seed_r2)),
@@ -3197,17 +3219,16 @@ def write_main_leaderboard_table(summary: dict[str, Any]) -> tuple[dict[str, dic
     PER_PROBE = {"econml_dml", "ccpfn"}
 
     CORE_GROUPS = [
-        ("Pretrained Tabular \& Causal Foundation Models (zero-shot)", sorted(list(FM_MODELS), key=lambda m: ics_map[m]["ics"], reverse=True)),
-        ("Fair Reference Controls (50-trial Group-CV)", ["catboost_tuned", "xgb_tuned", "tabm", "econml_dml"]),
+        ("Pretrained Tabular \& Causal Foundation Models (zero-shot)", sorted(list(FM_MODELS), key=lambda m: ics_map[m]["geo3_pcs"], reverse=True)),
+        ("Fair Reference Controls (50-trial Group-CV)", ["xgb_tuned", "catboost_tuned", "tabm", "econml_dml"]),
     ]
 
     best = {
-        "ics": max(ics_map[m]["ics"] for m in UNC),
-        "real": max(ics_map[m]["variants"]["t2_t3_only"] for m in UNC),
+        "pcs": max(ics_map[m]["geo3_pcs"] for m in UNC),
         "r2_all": max(ics_map[m]["r2_all"] for m in UNC),
-        "sign": max(ics_map[m]["sign_13"] for m in UNC),
-        "smooth": max(ics_map[m]["smooth_13"] for m in UNC if m != "econml_dml"),
-        "sel": max(ics_map[m]["sel_13"] for m in UNC),
+        "sign": max(ics_map[m]["geo3_sign"] for m in UNC),
+        "smooth": max(ics_map[m]["geo3_smooth"] for m in UNC if m != "econml_dml"),
+        "sel": max(ics_map[m]["geo3_sel"] for m in UNC),
         "t1_fid": max(ics_map[m]["t1_fid"] for m in UNC),
         "trap": max(ics_map[m]["t4b_trap_sign"] for m in UNC),
     }
@@ -3219,39 +3240,38 @@ def write_main_leaderboard_table(summary: dict[str, Any]) -> tuple[dict[str, dic
     lines = [
         r"\begin{table}[t]",
         r"\centering",
-        r"\caption{Unified benchmark performance across 18 biomedical task families (36 tasks, 3 subject-disjoint splits) for 12 models: six foundation models, four Group-CV-tuned reference controls, and two structural bounds (per-task results appear in Supplementary Tables~\ref{tab:tasks}--\ref{tab:supp_all_tasks_conf}). \textbf{Physiological Conformance Score (PCS, 0--100)} aggregates causal sign agreement, shape smoothness, unlinked negative-control selectivity (Unl.\ Sel.), and exact-law fidelity across the 27 Identifiable Tasks; \textbf{Real-Data} restricts PCS to the 21 non-equation tasks. \textbf{Conf.\ Trap} reports the unweighted two-family mean sign agreement across the unmeasured-indication traps (Type~1 diabetes CGM and NHANES antihypertensive therapy).}",
+        r"\caption{Unified benchmark performance across 18 biomedical task families (36 tasks, 3 subject-disjoint splits) for 12 models: six foundation models, four Group-CV-tuned reference controls, and two structural bounds (per-task results appear in Supplementary Tables~\ref{tab:tasks}--\ref{tab:supp_all_tasks_conf}). \textbf{Physiological Conformance Score (PCS, 0--100)} is the unified geometric mean $100\cdot(\overline{\mathrm{Sign}}\cdot\overline{\mathrm{Smooth}}\cdot\overline{\mathrm{Sel}})^{1/3}$ across the 11 clean identifiable families. \textbf{Eq.\ Fid.} reports analytical formula fidelity on exact clinical equations separately, and \textbf{Conf.\ Trap} reports the unweighted two-family mean sign agreement across the unmeasured-indication traps (Type~1 diabetes CGM and NHANES antihypertensive therapy).}",
         r"\label{tab:main_leaderboard}",
         r"\scriptsize",
-        r"\setlength{\tabcolsep}{4.2pt}",
-        r"\begin{tabular}{@{}llcccccccc@{}}",
+        r"\setlength{\tabcolsep}{4.6pt}",
+        r"\begin{tabular}{@{}llccccccc@{}}",
         r"\toprule",
-        r"Model & Paradigm & \textbf{PCS} ($\pm$SD) & Real-Data & $R^2$ ($\pm$SD) & Sign & Smooth & Unl.\ Sel. & Eq.\ Fid. & Conf.\ Trap \\",
+        r"Model & Paradigm & \textbf{PCS} ($\pm$SD) & $R^2$ ($\pm$SD) & Sign & Smooth & Unl.\ Sel. & Eq.\ Fid. & Conf.\ Trap \\",
     ]
     for gtitle, gmodels in CORE_GROUPS:
         lines.append(r"\midrule")
-        lines.append(f"\\multicolumn{{10}}{{@{{}}l}}{{\\textit{{{gtitle}}}}} \\\\")
+        lines.append(f"\\multicolumn{{9}}{{@{{}}l}}{{\\textit{{{gtitle}}}}} \\\\")
         for m in gmodels:
             d = ics_map[m]
             lbl = PAPER_LABELS[m] + ("$^\\ddagger$" if m in PER_PROBE else "")
             is_nl = m != "econml_dml"
-            ics_cell = f"{_fmt(d['ics'], best['ics'], '.1f', tol=1e-4)}$\\,\\pm\\,${d['ics_sd']:.1f}"
-            real_cell = _fmt(d["variants"]["t2_t3_only"], best["real"], ".1f", tol=1e-4)
+            pcs_cell = f"{_fmt(d['geo3_pcs'], best['pcs'], '.1f', tol=1e-4)}$\\,\\pm\\,${d['geo3_pcs_sd']:.1f}"
             r2_cell = f"{_fmt(d['r2_all'], best['r2_all'])}$\\,\\pm\\,${d['r2_sd']:.3f}"
             lines.append(
-                f"{lbl} & {PARADIGM[m]} & {ics_cell} & {real_cell} & {r2_cell} & "
-                f"{_fmt(d['sign_13'], best['sign'])} & {_fmt(d['smooth_13'], best['smooth'], allow=is_nl)} & "
-                f"{_fmt(d['sel_13'], best['sel'])} & {_fmt(d['t1_fid'], best['t1_fid'])} & "
+                f"{lbl} & {PARADIGM[m]} & {pcs_cell} & {r2_cell} & "
+                f"{_fmt(d['geo3_sign'], best['sign'])} & {_fmt(d['geo3_smooth'], best['smooth'], allow=is_nl)} & "
+                f"{_fmt(d['geo3_sel'], best['sel'])} & {_fmt(d['t1_fid'], best['t1_fid'])} & "
                 f"{_fmt(d['t4b_trap_sign'], best['trap'])} \\\\"
             )
     lines.append(r"\midrule")
-    lines.append(r"\multicolumn{10}{@{}l}{\textit{Structural bounds (ground-truth signs or causal DAG supplied at fit time)}} \\")
+    lines.append(r"\multicolumn{9}{@{}l}{\textit{Structural bounds (ground-truth signs or causal DAG supplied at fit time)}} \\")
     for m in ORACLE:
         d = ics_map[m]
         lbl = PAPER_LABELS[m] + (" (signs)" if m == "xgb_mono" else " (DAG)")
         lines.append(
-            f"{lbl} & {PARADIGM[m]} & {d['ics']:.1f}$\\,\\pm\\,${d['ics_sd']:.1f} & {d['variants']['t2_t3_only']:.1f} & "
-            f"{d['r2_all']:.3f}$\\,\\pm\\,${d['r2_sd']:.3f} & {d['sign_13']:.3f} & {d['smooth_13']:.3f} & "
-            f"{d['sel_13']:.3f} & {d['t1_fid']:.3f} & {d['t4b_trap_sign']:.3f} \\\\"
+            f"{lbl} & {PARADIGM[m]} & {d['geo3_pcs']:.1f}$\\,\\pm\\,${d['geo3_pcs_sd']:.1f} & "
+            f"{d['r2_all']:.3f}$\\,\\pm\\,${d['r2_sd']:.3f} & {d['geo3_sign']:.3f} & {d['geo3_smooth']:.3f} & "
+            f"{d['geo3_sel']:.3f} & {d['t1_fid']:.3f} & {d['t4b_trap_sign']:.3f} \\\\"
         )
     lines.extend([
         r"\botrule",
@@ -3542,9 +3562,9 @@ def plot_fig_main2_pareto(summary: dict[str, Any], ics_map: dict[str, Any]) -> N
         "tabdpt": (-12, 8),
         "tabicl": (-10, -4),
         "tabpfn3_local": (-10, -16),
-        "tabm": (8, -4),
-        "catboost_tuned": (12, 12),
-        "xgb_tuned": (12, -10),
+        "tabm": (-8, 0),
+        "catboost_tuned": (12, -10),
+        "xgb_tuned": (12, 10),
         "xgb_mono": (9, 4),
         "dowhy_gcm": (-10, 7),
         "econml_dml": (8, 4),
@@ -3557,35 +3577,35 @@ def plot_fig_main2_pareto(summary: dict[str, Any], ics_map: dict[str, Any]) -> N
         ms = 135 if is_fm else (112 if is_or else 95)
         ec = "#111111" if (is_fm or is_or) else "#334155"
         lw = 1.2 if is_fm else 0.9
-        ax1.scatter(d["r2_all"], d["ics"], s=ms, color=MODEL_COLORS[m], marker=MODEL_MARKERS[m],
+        ax1.scatter(d["r2_all"], d["geo3_pcs"], s=ms, color=MODEL_COLORS[m], marker=MODEL_MARKERS[m],
                     edgecolor=ec, lw=lw, zorder=6 if is_fm else 5)
         dx, dy = offsets.get(m, (6, 4))
         ha = "right" if dx < 0 else "left"
         lbl = PAPER_LABELS[m] + ("*" if is_or else "")
         use_arrow = abs(dx) >= 10 or abs(dy) >= 10
         ax1.annotate(
-            lbl, (d["r2_all"], d["ics"]), xytext=(dx, dy), textcoords="offset points",
+            lbl, (d["r2_all"], d["geo3_pcs"]), xytext=(dx, dy), textcoords="offset points",
             fontsize=7.8, fontweight="bold" if is_fm else "normal",
             color="#0F172A" if is_fm else "#334155", ha=ha, va="center", zorder=7,
             arrowprops=dict(arrowstyle="-", color="#94A3B8", lw=0.65) if use_arrow else None,
         )
 
     ax1.set_xlim(0.405, 0.615)
-    ax1.set_ylim(87.0, 98.5)
+    ax1.set_ylim(88.5, 100.0)
     ax1.set_xlabel("Held-out Predictive Accuracy (18-Family Mean $R^2$, $\\uparrow$)", fontsize=9.2)
     ax1.set_ylabel("Physiological Conformance Score (0–100, $\\uparrow$)", fontsize=9.2)
-    ax1.set_title("A. Accuracy vs. Conformance Across 12 Models", fontsize=10.1, pad=8)
+    ax1.set_title("A. Accuracy vs. Unified PCS Across 12 Models", fontsize=10.1, pad=8)
     ax1.grid(True, alpha=0.22, lw=0.6)
     ax1.text(0.02, 0.03, "*Structural bounds supplied with ground-truth causal signs or DAG",
              transform=ax1.transAxes, fontsize=7.0, color="#475569")
 
-    # --- Panels B & C: Real-Data PCS vs Confounded Trap Sign (12 Models) ---
+    # --- Panels B & C: Unified PCS Ranking vs Confounded Trap Sign (12 Models) ---
     gs_b = gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=gs[0, 1], width_ratios=[1.65, 1.0], wspace=0.08)
     ax2 = fig.add_subplot(gs_b[0, 0])
     ax3 = fig.add_subplot(gs_b[0, 1], sharey=ax2)
 
-    g_fm = sorted(list(FM_MODELS), key=lambda m: ics_map[m]["variants"]["t2_t3_only"], reverse=True)
-    g_ct = ["catboost_tuned", "xgb_tuned", "tabm", "econml_dml"]
+    g_fm = sorted(list(FM_MODELS), key=lambda m: ics_map[m]["geo3_pcs"], reverse=True)
+    g_ct = ["xgb_tuned", "catboost_tuned", "tabm", "econml_dml"]
     g_or = ["xgb_mono", "dowhy_gcm"]
     order = g_fm + g_ct + g_or
 
@@ -3600,26 +3620,26 @@ def plot_fig_main2_pareto(summary: dict[str, Any], ics_map: dict[str, Any]) -> N
             cur += 0.55
     y = np.array(y_coords)
 
-    real_vals = [ics_map[m]["variants"]["t2_t3_only"] for m in order]
-    real_sds = [ics_map[m]["variants_sd"]["t2_t3_only"] for m in order]
+    pcs_vals = [ics_map[m]["geo3_pcs"] for m in order]
+    pcs_sds = [ics_map[m]["geo3_pcs_sd"] for m in order]
     trap_vals = [ics_map[m]["t4b_trap_sign"] for m in order]
 
     bar_cols = [MODEL_COLORS[m] if m in FM_MODELS else ("#94A3B8" if m in ORACLE else "#CBD5E1") for m in order]
-    ax2.barh(y, real_vals, xerr=real_sds, height=0.68, color=bar_cols, edgecolor="#334155", lw=0.6,
+    ax2.barh(y, pcs_vals, xerr=pcs_sds, height=0.68, color=bar_cols, edgecolor="#334155", lw=0.6,
              error_kw=dict(ecolor="#1E293B", elinewidth=0.9, capsize=1.9))
     for dy in dividers:
         ax2.axhline(dy, color="#94A3B8", lw=0.85, ls="--")
         ax3.axhline(dy, color="#94A3B8", lw=0.85, ls="--")
-    for yi, m, v, sdv in zip(y, order, real_vals, real_sds):
+    for yi, m, v, sdv in zip(y, order, pcs_vals, pcs_sds):
         ax2.text(v + sdv + 0.45, yi, f"{v:.1f}", va="center", ha="left", fontsize=7.5,
                  fontweight="bold" if m in FM_MODELS else "normal", color="#0F172A")
-    ax2.set_xlim(78, 103.5)
+    ax2.set_xlim(84, 103.5)
     ax2.set_ylim(-0.7, cur - 0.3)
     ax2.set_yticks(y)
     ax2.set_yticklabels([PAPER_LABELS[m] + ("*" if m in ORACLE else "") for m in order], fontsize=8.0)
     ax2.invert_yaxis()
-    ax2.set_xlabel("Real-Data PCS (21 Non-Equation Tasks)", fontsize=8.6)
-    ax2.set_title("B. Real-Data Conformance", fontsize=10.0, pad=8)
+    ax2.set_xlabel("Unified PCS (11 Identifiable Families, 0–100)", fontsize=8.6)
+    ax2.set_title("B. Unified PCS Ranking", fontsize=10.0, pad=8)
     ax2.grid(axis="x", alpha=0.22, lw=0.6)
 
     ax3.axvspan(0.0, 0.35, color="#DC2626", alpha=0.075, zorder=0)
