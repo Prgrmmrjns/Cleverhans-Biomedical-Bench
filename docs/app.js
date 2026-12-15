@@ -1,131 +1,507 @@
-const FALLBACK_DATA = [{"id": "tabpfn3_local", "label": "TabPFN-v3", "group": "Foundation Models", "desc": "In-context Tabular FM", "ics": 94.5, "ics_sd": 0.3, "ics_ci_lo": 94.3, "ics_ci_hi": 95.2, "r2": 0.513, "r2_sd": 0.022, "s_t1": 0.992, "s_t2": 0.947, "s_t3": 0.897, "fid3": 0.971, "sign": 0.99, "smooth": 0.91, "mv": 0.262, "exc": 0.055, "sel": 0.943, "t1_rmse": 0.029, "t4a_sign": 0.919, "t4a_smooth": 0.398, "t4_sign": 0.126}, {"id": "ccpfn", "label": "CCPFN", "group": "Foundation Models", "desc": "Continuous-treatment Causal PFN", "ics": 93.8, "ics_sd": 0.9, "ics_ci_lo": 94.4, "ics_ci_hi": 95.2, "r2": 0.538, "r2_sd": 0.007, "s_t1": 0.982, "s_t2": 0.959, "s_t3": 0.873, "fid3": 0.936, "sign": 0.974, "smooth": 0.96, "mv": 0.073, "exc": 0.011, "sel": 0.895, "t1_rmse": 0.064, "t4a_sign": 0.921, "t4a_smooth": 0.916, "t4_sign": 0.124}, {"id": "catboost_tuned", "label": "CatBoost (Tuned)", "group": "Tuned GBDTs", "desc": "GBDT (50-trial 3-fold CV + 5-fold bagging)", "ics": 93.7, "ics_sd": 0.4, "ics_ci_lo": 93.3, "ics_ci_hi": 94.6, "r2": 0.547, "r2_sd": 0.009, "s_t1": 0.963, "s_t2": 0.958, "s_t3": 0.891, "fid3": 0.856, "sign": 0.994, "smooth": 0.932, "mv": 0.185, "exc": 0.024, "sel": 0.92, "t1_rmse": 0.144, "t4a_sign": 0.931, "t4a_smooth": 0.602, "t4_sign": 0.143}, {"id": "tabdpt", "label": "TabDPT", "group": "Foundation Models", "desc": "In-context Tabular FM", "ics": 93.7, "ics_sd": 0.3, "ics_ci_lo": 93.5, "ics_ci_hi": 94.3, "r2": 0.528, "r2_sd": 0.006, "s_t1": 0.992, "s_t2": 0.923, "s_t3": 0.895, "fid3": 0.969, "sign": 0.979, "smooth": 0.916, "mv": 0.218, "exc": 0.04, "sel": 0.923, "t1_rmse": 0.031, "t4a_sign": 0.955, "t4a_smooth": 0.555, "t4_sign": 0.112}, {"id": "tabpfn4_api", "label": "TabPFN-4", "group": "Foundation Models", "desc": "In-context Tabular FM (API)", "ics": 93.6, "ics_sd": 0.7, "ics_ci_lo": 92.6, "ics_ci_hi": 93.2, "r2": 0.568, "r2_sd": 0.007, "s_t1": 0.996, "s_t2": 0.976, "s_t3": 0.837, "fid3": 0.986, "sign": 0.979, "smooth": 0.948, "mv": 0.152, "exc": 0.021, "sel": 0.886, "t1_rmse": 0.014, "t4a_sign": 0.982, "t4a_smooth": 0.731, "t4_sign": 0.136}, {"id": "tabicl", "label": "TabICLv2", "group": "Foundation Models", "desc": "In-context Tabular FM", "ics": 93.2, "ics_sd": 0.4, "ics_ci_lo": 93.3, "ics_ci_hi": 94.1, "r2": 0.532, "r2_sd": 0.009, "s_t1": 0.988, "s_t2": 0.933, "s_t3": 0.874, "fid3": 0.955, "sign": 0.994, "smooth": 0.884, "mv": 0.257, "exc": 0.058, "sel": 0.929, "t1_rmse": 0.045, "t4a_sign": 0.948, "t4a_smooth": 0.435, "t4_sign": 0.131}, {"id": "lgbm_tuned", "label": "LightGBM (Tuned)", "group": "Tuned GBDTs", "desc": "GBDT (50-trial 3-fold CV + 5-fold bagging)", "ics": 93.2, "ics_sd": 1.8, "ics_ci_lo": 90.8, "ics_ci_hi": 92.0, "r2": 0.539, "r2_sd": 0.007, "s_t1": 0.943, "s_t2": 0.935, "s_t3": 0.916, "fid3": 0.781, "sign": 0.998, "smooth": 0.906, "mv": 0.28, "exc": 0.039, "sel": 0.945, "t1_rmse": 0.219, "t4a_sign": 0.926, "t4a_smooth": 0.301, "t4_sign": 0.089}, {"id": "lgbm_linear", "label": "LightGBM (Linear)", "group": "Tuned GBDTs", "desc": "GBDT linear-tree (30-trial CV + 5-fold bagging)", "ics": 93.0, "ics_sd": 1.4, "ics_ci_lo": 91.4, "ics_ci_hi": 92.5, "r2": 0.545, "r2_sd": 0.011, "s_t1": 0.965, "s_t2": 0.918, "s_t3": 0.908, "fid3": 0.867, "sign": 0.986, "smooth": 0.887, "mv": 0.28, "exc": 0.048, "sel": 0.95, "t1_rmse": 0.133, "t4a_sign": 0.924, "t4a_smooth": 0.343, "t4_sign": 0.096}, {"id": "tabm", "label": "TabM", "group": "Deep & GAM", "desc": "BatchEnsemble MLP", "ics": 93.0, "ics_sd": 0.5, "ics_ci_lo": 92.1, "ics_ci_hi": 93.2, "r2": 0.485, "r2_sd": 0.027, "s_t1": 0.957, "s_t2": 0.962, "s_t3": 0.87, "fid3": 0.838, "sign": 0.982, "smooth": 0.965, "mv": 0.131, "exc": 0.028, "sel": 0.882, "t1_rmse": 0.162, "t4a_sign": 0.887, "t4a_smooth": 0.772, "t4_sign": 0.123}, {"id": "xgb_tuned", "label": "XGBoost (Tuned)", "group": "Tuned GBDTs", "desc": "GBDT (50-trial 3-fold CV + 5-fold bagging)", "ics": 92.6, "ics_sd": 1.0, "ics_ci_lo": 90.8, "ics_ci_hi": 92.1, "r2": 0.543, "r2_sd": 0.006, "s_t1": 0.947, "s_t2": 0.925, "s_t3": 0.906, "fid3": 0.793, "sign": 0.998, "smooth": 0.883, "mv": 0.294, "exc": 0.038, "sel": 0.948, "t1_rmse": 0.207, "t4a_sign": 0.929, "t4a_smooth": 0.309, "t4_sign": 0.153}, {"id": "kumo_tabular_api", "label": "Kumo Tabular", "group": "Foundation Models", "desc": "NVIDIA Kumo Tabular FM (API)", "ics": 92.5, "ics_sd": 0.8, "ics_ci_lo": 93.0, "ics_ci_hi": 93.7, "r2": 0.552, "r2_sd": 0.011, "s_t1": 0.997, "s_t2": 0.954, "s_t3": 0.824, "fid3": 0.988, "sign": 0.988, "smooth": 0.863, "mv": 0.278, "exc": 0.042, "sel": 0.926, "t1_rmse": 0.012, "t4a_sign": 0.967, "t4a_smooth": 0.457, "t4_sign": 0.128}, {"id": "linear", "label": "Linear", "group": "Classical", "desc": "Linear OLS", "ics": 90.1, "ics_sd": 0.5, "ics_ci_lo": 90.5, "ics_ci_hi": 90.9, "r2": 0.491, "r2_sd": 0.011, "s_t1": 0.822, "s_t2": 0.983, "s_t3": 0.898, "fid3": 0.312, "sign": 0.921, "smooth": 1.0, "mv": 0.101, "exc": 5.566, "sel": 0.952, "t1_rmse": 0.688, "t4a_sign": 0.917, "t4a_smooth": 1.0, "t4_sign": 0.167}, {"id": "econml_dml", "label": "EconML LinearDML", "group": "Causal & Constrained", "desc": "Cross-fitted LinearDML", "ics": 89.9, "ics_sd": 0.2, "ics_ci_lo": 89.6, "ics_ci_hi": 90.9, "r2": 0.434, "r2_sd": 0.002, "s_t1": 0.879, "s_t2": 0.958, "s_t3": 0.859, "fid3": 0.585, "sign": 0.934, "smooth": 1.0, "mv": 0.074, "exc": 0.172, "sel": 0.86, "t1_rmse": 0.415, "t4a_sign": 0.837, "t4a_smooth": 1.0, "t4_sign": 0.194}, {"id": "ebm", "label": "EBM", "group": "Deep & GAM", "desc": "Glassbox additive GAM", "ics": 89.2, "ics_sd": 0.4, "ics_ci_lo": 88.3, "ics_ci_hi": 89.4, "r2": 0.531, "r2_sd": 0.013, "s_t1": 0.967, "s_t2": 0.881, "s_t3": 0.829, "fid3": 0.883, "sign": 0.99, "smooth": 0.798, "mv": 0.406, "exc": 0.064, "sel": 0.917, "t1_rmse": 0.117, "t4a_sign": 0.966, "t4a_smooth": 0.133, "t4_sign": 0.173}, {"id": "ridge", "label": "Ridge", "group": "Classical", "desc": "L2-regularized linear", "ics": 89.2, "ics_sd": 0.4, "ics_ci_lo": 89.5, "ics_ci_hi": 89.9, "r2": 0.495, "r2_sd": 0.007, "s_t1": 0.809, "s_t2": 0.983, "s_t3": 0.883, "fid3": 0.257, "sign": 0.958, "smooth": 1.0, "mv": 0.01, "exc": 0.005, "sel": 0.9, "t1_rmse": 0.743, "t4a_sign": 0.917, "t4a_smooth": 1.0, "t4_sign": 0.167}, {"id": "lightgbm", "label": "LightGBM", "group": "Classical", "desc": "GBDT (default)", "ics": 88.4, "ics_sd": 1.8, "ics_ci_lo": 85.9, "ics_ci_hi": 87.1, "r2": 0.479, "r2_sd": 0.017, "s_t1": 0.917, "s_t2": 0.892, "s_t3": 0.844, "fid3": 0.729, "sign": 0.985, "smooth": 0.812, "mv": 0.42, "exc": 0.12, "sel": 0.918, "t1_rmse": 0.271, "t4a_sign": 0.881, "t4a_smooth": 0.059, "t4_sign": 0.258}, {"id": "catboost", "label": "CatBoost", "group": "Classical", "desc": "GBDT (default)", "ics": 86.1, "ics_sd": 0.7, "ics_ci_lo": 84.8, "ics_ci_hi": 86.2, "r2": 0.502, "r2_sd": 0.01, "s_t1": 0.943, "s_t2": 0.886, "s_t3": 0.753, "fid3": 0.798, "sign": 0.98, "smooth": 0.805, "mv": 0.429, "exc": 0.107, "sel": 0.845, "t1_rmse": 0.202, "t4a_sign": 0.892, "t4a_smooth": 0.066, "t4_sign": 0.214}, {"id": "econml_spline", "label": "EconML Spline-DML", "group": "Causal & Constrained", "desc": "Cross-fitted Spline-Forest DML", "ics": 85.6, "ics_sd": 0.9, "ics_ci_lo": 85.7, "ics_ci_hi": 87.0, "r2": 0.461, "r2_sd": 0.012, "s_t1": 0.896, "s_t2": 0.894, "s_t3": 0.779, "fid3": 0.62, "sign": 0.954, "smooth": 0.773, "mv": 0.388, "exc": 0.611, "sel": 0.934, "t1_rmse": 0.38, "t4a_sign": 0.854, "t4a_smooth": 0.346, "t4_sign": 0.184}, {"id": "rf", "label": "Random Forest", "group": "Classical", "desc": "Bagged trees", "ics": 84.9, "ics_sd": 0.8, "ics_ci_lo": 83.5, "ics_ci_hi": 84.8, "r2": 0.49, "r2_sd": 0.016, "s_t1": 0.908, "s_t2": 0.858, "s_t3": 0.781, "fid3": 0.652, "sign": 0.984, "smooth": 0.771, "mv": 0.438, "exc": 0.088, "sel": 0.877, "t1_rmse": 0.348, "t4a_sign": 0.861, "t4a_smooth": 0.087, "t4_sign": 0.276}, {"id": "xgboost", "label": "XGBoost", "group": "Classical", "desc": "GBDT (default)", "ics": 80.2, "ics_sd": 1.5, "ics_ci_lo": 77.9, "ics_ci_hi": 79.1, "r2": 0.412, "r2_sd": 0.011, "s_t1": 0.919, "s_t2": 0.775, "s_t3": 0.713, "fid3": 0.732, "sign": 0.974, "smooth": 0.618, "mv": 0.555, "exc": 0.235, "sel": 0.877, "t1_rmse": 0.268, "t4a_sign": 0.814, "t4a_smooth": 0.031, "t4_sign": 0.303}, {"id": "xgb_mono", "label": "XGB-Mono", "group": "Causal & Constrained", "desc": "Oracle Bound: Monotonic GBDT (signs)", "ics": 94.8, "ics_sd": 0.2, "ics_ci_lo": 94.5, "ics_ci_hi": 94.8, "r2": 0.405, "r2_sd": 0.015, "s_t1": 0.932, "s_t2": 0.963, "s_t3": 0.948, "fid3": 0.742, "sign": 0.999, "smooth": 1.0, "mv": 0.0, "exc": 0.0, "sel": 0.907, "t1_rmse": 0.258, "t4a_sign": 0.999, "t4a_smooth": 1.0, "t4_sign": 0.501}, {"id": "dowhy_gcm", "label": "DoWhy GCM", "group": "Causal & Constrained", "desc": "Oracle Bound: Explicit DAG SCM", "ics": 90.9, "ics_sd": 1.0, "ics_ci_lo": 89.4, "ics_ci_hi": 90.3, "r2": 0.486, "r2_sd": 0.015, "s_t1": 0.935, "s_t2": 0.89, "s_t3": 0.902, "fid3": 0.752, "sign": 0.988, "smooth": 0.799, "mv": 0.43, "exc": 0.12, "sel": 1.0, "t1_rmse": 0.248, "t4a_sign": 0.868, "t4a_smooth": 0.049, "t4_sign": 0.238}];
-
-let allRows = FALLBACK_DATA;
-let activeGroup = "All";
-let sortKey = "ics";
-let sortAsc = false;
-
-const tagClass = (g) => {
-  if (g === "Foundation Models") return "tag-fm";
-  if (g === "Tuned GBDTs") return "tag-deep";
-  if (g === "Causal & Constrained") return "tag-causal";
-  if (g === "Deep & GAM") return "tag-deep";
-  return "tag-classic";
-};
-
-function renderTable() {
-  const tbody = document.getElementById("lb-body");
-  let rows = activeGroup === "All" ? [...allRows] : allRows.filter(r => r.group === activeGroup);
-  rows.sort((a, b) => sortAsc ? a[sortKey] - b[sortKey] : b[sortKey] - a[sortKey]);
-
-  const unc = rows.filter(r => r.id !== "xgb_mono" && r.id !== "dowhy_gcm");
-  const pool = unc.length > 0 ? unc : rows;
-  const bestIcs = Math.max(...pool.map(r => r.ics));
-  const bestR2 = Math.max(...pool.map(r => r.r2));
-  const bestSt1 = Math.max(...pool.map(r => r.s_t1));
-  const bestSt2 = Math.max(...pool.map(r => r.s_t2));
-  const bestSt3 = Math.max(...pool.map(r => r.s_t3));
-  const bestFid = Math.max(...pool.map(r => r.fid3));
-  const nlPool = pool.filter(r => r.id !== "linear" && r.id !== "ridge" && r.id !== "econml_dml");
-  const bestT4a = (nlPool.length > 0) ? Math.max(...nlPool.map(r => r.t4a_smooth)) : 1.0;
-  const bestT4b = Math.max(...pool.map(r => r.t4_sign));
-
-  tbody.innerHTML = rows.map(r => {
-    const isUnc = r.id !== "xgb_mono" && r.id !== "dowhy_gcm";
-    const isNl = r.id !== "linear" && r.id !== "ridge" && r.id !== "econml_dml";
-    return `
-    <tr>
-      <td><span class="model-name">${r.label}</span><span class="model-sub">${r.desc} · 95% CI [${r.ics_ci_lo.toFixed(1)}, ${r.ics_ci_hi.toFixed(1)}]</span></td>
-      <td><span class="tag ${tagClass(r.group)}">${r.group}</span></td>
-      <td class="${isUnc && r.ics === bestIcs ? 'best' : ''}"><strong>${r.ics.toFixed(1)}</strong> ± ${r.ics_sd.toFixed(1)}</td>
-      <td class="${isUnc && r.r2 === bestR2 ? 'best' : ''}">${r.r2.toFixed(3)}</td>
-      <td class="${isUnc && r.s_t1 === bestSt1 ? 'best' : ''}">${r.s_t1.toFixed(3)}</td>
-      <td class="${isUnc && r.s_t2 === bestSt2 ? 'best' : ''}">${r.s_t2.toFixed(3)}</td>
-      <td class="${isUnc && r.s_t3 === bestSt3 ? 'best' : ''}">${r.s_t3.toFixed(3)}</td>
-      <td class="${isUnc && r.fid3 === bestFid ? 'best' : ''}">${r.fid3.toFixed(3)}</td>
-      <td class="${isUnc && isNl && r.t4a_smooth === bestT4a ? 'best' : ''}">${r.t4a_smooth.toFixed(3)}</td>
-      <td class="${isUnc && r.t4_sign === bestT4b ? 'best' : (r.t4_sign < 0.2 ? 'bad' : '')}">${r.t4_sign.toFixed(3)}</td>
-    </tr>`;
-  }).join("");
-
-  document.querySelectorAll("th[data-key]").forEach(th => {
-    th.classList.toggle("sorted", th.dataset.key === sortKey);
-  });
-}
-
-function downloadCSV() {
-  const cols = ["id","label","group","ics","ics_sd","ics_ci_lo","ics_ci_hi","r2","s_t1","s_t2","s_t3","fid3","sign","smooth","mv","exc","sel","t1_rmse","t4a_sign","t4a_smooth","t4_sign"];
-  const lines = [cols.join(","), ...allRows.map(r => cols.map(c => JSON.stringify(r[c])).join(","))];
-  const blob = new Blob([lines.join("\n")], { type: "text/csv" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "clever_hans_biomedical_bench_leaderboard.csv";
-  a.click();
-}
+const SVG_NS = "http://www.w3.org/2000/svg";
 
 const FIGURES = {
   fig1: {
-    src: "assets/fig_main1_overview.png",
-    cap: "Figure 1 — Benchmark architecture and evaluation protocol: 27 Identifiable Tasks vs. 9 Confounded Clinical Traps (Panel a) and the patient-level ICE pipeline, four Physiological Conformance Score pillars, and causal stress audits (Panel b)."
+    src: "assets/fig_intro_spurious.png",
+    cap: "Figure 1 — Three clinical and molecular mechanisms that create spurious correlations in real patient data: confounding by indication, closed-loop feedback, and collinear or coupled covariates."
   },
   fig2: {
-    src: "assets/fig_main2_pareto_and_ics.png",
-    cap: "Figure 2 — Predictive accuracy (R²) vs. Physiological Conformance Score (0–100) across 12 models, showing real-data conformance and unmeasured-confounding traps."
+    src: "assets/fig_main1_overview.png",
+    cap: "Figure 2 — Benchmark architecture (29 Identifiable Tasks across 12 families vs. 7 Confounded Clinical Traps across 6 families) and the patient-level ICE audit pipeline."
   },
   fig3: {
-    src: "assets/fig_main3_biology_vs_failures.png",
-    cap: "Figure 3 — Biological ground truth vs. model overfitting and confounding: (A) cycling power-to-VO2 ramp overfitting, (B) 17q12 ERBB2 vs. GRB7 bystander leakage, (C) T1D closed-loop insulin inversion, and (D) VitalDB ventilation titration & NHANES BP meds indication bias."
+    src: "assets/fig_main2_pareto_and_ics.png",
+    cap: "Figure 3 — Held-out R² vs. Unified Physiological Conformance Score (PCS, 0–100) across all 11 models, alongside confounded-trap sign collapse."
   },
   fig4: {
-    src: "assets/fig_main3_three_failures.png",
-    cap: "Figure 5 — Why standard auditing misses failures: (A) mean PDPs hiding patient-level ICE reversals, and (B) derived-BMI clamping vs. ALE and joint BMI=W/H² recomputation."
+    src: "assets/fig_main3_biology_vs_failures.png",
+    cap: "Figure 4 — Biological ground truth (green) vs. patient ICE trajectories and mean PDPs across cycling ergometry, 17q12 ERBB2/GRB7 amplicon, T1D closed-loop insulin, VitalDB ventilation, and NHANES BP meds."
   },
-  figS1: {
+  fig5: {
+    src: "assets/fig_main5_pdp_masking.png",
+    cap: "Figure 5 — Patient-level ICE monotonicity violations concealed beneath smooth population-average PDPs across all 11 models."
+  },
+  fig6: {
     src: "assets/fig_main5_negative_controls.png",
-    cap: "Figure 6 — Negative-control leakage and selectivity across 12 models and 25 control-equipped tasks (10 families)."
+    cap: "Figure 6 — Negative-control leakage and selectivity index across all 11 models and 25 control-equipped tasks (10 families)."
+  },
+  figA1: {
+    src: "assets/fig_main6_causal_stress.png",
+    cap: "Appendix Figure A1 — Causal structure between input variables: Du Bois BSA coupled-covariate clamping vs. joint BMI update (Panel A) and DepMap EGFR biological mediation (Panel B)."
   }
 };
 
-document.addEventListener("DOMContentLoaded", () => {
-  fetch("data/leaderboard.json")
-    .then(r => r.ok ? r.json() : FALLBACK_DATA)
-    .then(data => { allRows = data; renderTable(); })
-    .catch(() => renderTable());
+const state = {
+  data: null,
+  activeGroup: "All",
+  sortKey: "pcs",
+  sortAsc: false,
+  scatterY: "pcs",
+  selectedModel: null,
+  weights: { sign: 1 / 3, smooth: 1 / 3, sel: 1 / 3 },
+  curveTaskId: "cycling_power_vo2",
+  activeModels: new Set(["tabpfn4_api", "tabpfn3_local", "xgb_tuned", "xgb_mono"]),
+  showIce: true,
+  showCorridor: true,
+  bucketFilter: "All",
+  taskSearch: "",
+  hmMetric: "sign",
+};
 
-  document.querySelectorAll(".pill[data-group]").forEach(btn => {
-    btn.addEventListener("click", () => {
-      activeGroup = btn.dataset.group;
-      document.querySelectorAll(".pill[data-group]").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      renderTable();
+function el(tag, attrs = {}, text = null) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text !== null) node.textContent = text;
+  return node;
+}
+
+function showTooltip(evt, html) {
+  const tt = document.getElementById("tooltip");
+  tt.innerHTML = html;
+  tt.classList.remove("hidden");
+  const pad = 14;
+  const x = Math.min(window.innerWidth - tt.offsetWidth - pad, evt.clientX + pad);
+  const y = Math.min(window.innerHeight - tt.offsetHeight - pad, evt.clientY + pad);
+  tt.style.left = `${Math.max(8, x)}px`;
+  tt.style.top = `${Math.max(8, y)}px`;
+}
+
+function hideTooltip() {
+  document.getElementById("tooltip").classList.add("hidden");
+}
+
+function weightedPCS(m) {
+  const { sign, smooth, sel } = state.weights;
+  const sum = sign + smooth + sel;
+  if (sum <= 0) return m.pcs;
+  const w1 = sign / sum, w2 = smooth / sum, w3 = sel / sum;
+  const isDefault = Math.abs(w1 - 1 / 3) < 0.015 && Math.abs(w2 - 1 / 3) < 0.015 && Math.abs(w3 - 1 / 3) < 0.015;
+  if (isDefault) return m.pcs;
+  return +(100 * Math.pow(m.sign, w1) * Math.pow(m.smooth, w2) * Math.pow(m.sel, w3)).toFixed(1);
+}
+
+function visibleModels() {
+  const rows = state.data.models.map(m => ({ ...m, dyn_pcs: weightedPCS(m) }));
+  return state.activeGroup === "All" ? rows : rows.filter(r => r.group === state.activeGroup);
+}
+
+function tagClass(g) {
+  if (g === "Foundation Models") return "tag-fm";
+  if (g === "Group-CV Controls") return "tag-ctrl";
+  return "tag-bound";
+}
+
+function renderLeaderboard() {
+  const rows = visibleModels();
+  const key = state.sortKey === "pcs" ? "dyn_pcs" : state.sortKey;
+  rows.sort((a, b) => state.sortAsc ? a[key] - b[key] : b[key] - a[key]);
+
+  const best = {
+    pcs: Math.max(...rows.map(r => r.dyn_pcs)),
+    r2: Math.max(...rows.map(r => r.r2)),
+    sign: Math.max(...rows.map(r => r.sign)),
+    smooth: Math.max(...rows.filter(r => r.id !== "econml_dml").map(r => r.smooth)),
+    sel: Math.max(...rows.map(r => r.sel)),
+    eq_fid: Math.max(...rows.map(r => r.eq_fid)),
+    conf_trap: Math.max(...rows.map(r => r.conf_trap)),
+  };
+
+  const tbody = document.getElementById("lb-body");
+  tbody.innerHTML = rows.map(r => {
+    const isNl = r.id !== "econml_dml";
+    const hl = state.selectedModel === r.id ? "highlighted" : "";
+    return `
+      <tr class="${hl}" data-model="${r.id}">
+        <td><span class="model-name">${r.label}</span></td>
+        <td><span class="tag ${tagClass(r.group)}">${r.type}</span></td>
+        <td class="${r.dyn_pcs === best.pcs ? "best" : ""}"><strong>${r.dyn_pcs.toFixed(1)}</strong> ± ${r.pcs_sd.toFixed(1)}</td>
+        <td class="${r.r2 === best.r2 ? "best" : ""}">${r.r2.toFixed(3)} ± ${r.r2_sd.toFixed(3)}</td>
+        <td class="${r.sign === best.sign ? "best" : ""}">${r.sign.toFixed(3)}</td>
+        <td class="${isNl && r.smooth === best.smooth ? "best" : ""}">${r.smooth.toFixed(3)}</td>
+        <td class="${r.sel === best.sel ? "best" : ""}">${r.sel.toFixed(3)}</td>
+        <td class="${r.eq_fid === best.eq_fid ? "best" : ""}">${r.eq_fid.toFixed(3)}</td>
+        <td class="${r.conf_trap === best.conf_trap ? "best" : ""}">${r.conf_trap.toFixed(3)}</td>
+      </tr>`;
+  }).join("");
+
+  tbody.querySelectorAll("tr").forEach(tr => {
+    tr.addEventListener("click", () => {
+      const id = tr.dataset.model;
+      state.selectedModel = state.selectedModel === id ? null : id;
+      renderLeaderboard();
+      renderScatter();
     });
   });
 
-  document.querySelectorAll("th[data-key]").forEach(th => {
+  document.querySelectorAll("#leaderboard th[data-key]").forEach(th => {
+    th.classList.toggle("sorted", th.dataset.key === state.sortKey);
+  });
+}
+
+function renderScatter() {
+  const svg = document.getElementById("scatter-svg");
+  svg.innerHTML = "";
+  const W = 600, H = 370, M = { t: 22, r: 24, b: 46, l: 58 };
+  const pw = W - M.l - M.r, ph = H - M.t - M.b;
+
+  const yKey = state.scatterY === "pcs" ? "dyn_pcs" : state.scatterY;
+  const yTitles = {
+    dyn_pcs: "Unified PCS (0–100)",
+    sign: "Sign Agreement",
+    smooth: "Smoothness",
+    sel: "Unlinked Selectivity",
+    eq_fid: "Exact-Law Fidelity",
+    conf_trap: "Conf. Trap Sign",
+  };
+  document.getElementById("scatter-title").textContent = `Held-out R² vs. ${yTitles[yKey]}`;
+  document.getElementById("pcs-sandbox").style.display = state.scatterY === "pcs" ? "block" : "none";
+
+  const rows = visibleModels();
+  const xMin = 0.40, xMax = 0.61;
+  const yVals = rows.map(r => r[yKey]);
+  const rawMin = Math.min(...yVals), rawMax = Math.max(...yVals);
+  const padY = Math.max((rawMax - rawMin) * 0.16, yKey === "dyn_pcs" ? 1.0 : 0.03);
+  const yMin = yKey === "dyn_pcs" ? Math.max(0, Math.floor(rawMin - padY)) : Math.max(0, rawMin - padY);
+  const yMax = yKey === "dyn_pcs" ? Math.min(100.5, rawMax + padY) : Math.min(1.04, rawMax + padY);
+
+  const sx = x => M.l + ((x - xMin) / (xMax - xMin)) * pw;
+  const sy = y => M.t + ph - ((y - yMin) / (yMax - yMin)) * ph;
+
+  // Grid & axes
+  for (let i = 0; i <= 4; i++) {
+    const xv = xMin + (i / 4) * (xMax - xMin);
+    const xx = sx(xv);
+    svg.appendChild(el("line", { x1: xx, y1: M.t, x2: xx, y2: M.t + ph, stroke: "#e2e8f0", "stroke-width": 1 }));
+    svg.appendChild(el("text", { x: xx, y: M.t + ph + 18, "text-anchor": "middle", fill: "#5b667a", "font-size": 11 }, xv.toFixed(2)));
+  }
+  for (let i = 0; i <= 4; i++) {
+    const yv = yMin + (i / 4) * (yMax - yMin);
+    const yy = sy(yv);
+    svg.appendChild(el("line", { x1: M.l, y1: yy, x2: M.l + pw, y2: yy, stroke: "#e2e8f0", "stroke-width": 1 }));
+    svg.appendChild(el("text", { x: M.l - 8, y: yy + 4, "text-anchor": "end", fill: "#5b667a", "font-size": 11 }, yKey === "dyn_pcs" ? yv.toFixed(0) : yv.toFixed(2)));
+  }
+  svg.appendChild(el("line", { x1: M.l, y1: M.t + ph, x2: M.l + pw, y2: M.t + ph, stroke: "#1b2433", "stroke-width": 1.3 }));
+  svg.appendChild(el("line", { x1: M.l, y1: M.t, x2: M.l, y2: M.t + ph, stroke: "#1b2433", "stroke-width": 1.3 }));
+  svg.appendChild(el("text", { x: M.l + pw / 2, y: H - 6, "text-anchor": "middle", fill: "#1b2433", "font-size": 12, "font-weight": 600 }, "Held-out Predictive Accuracy (18-Family Mean R²)"));
+  svg.appendChild(el("text", { x: 16, y: M.t + ph / 2, "text-anchor": "middle", fill: "#1b2433", "font-size": 12, "font-weight": 600, transform: `rotate(-90 16 ${M.t + ph / 2})` }, yTitles[yKey]));
+
+  rows.forEach(r => {
+    const cx = sx(r.r2), cy = sy(r[yKey]);
+    const isSel = state.selectedModel === r.id;
+    const dim = state.selectedModel && !isSel ? 0.35 : 1;
+    const g = el("g", { style: `cursor:pointer;opacity:${dim}` });
+    if (r.shape === "circle") {
+      g.appendChild(el("circle", { cx, cy, r: isSel ? 9 : 7, fill: r.color, stroke: "#1b2433", "stroke-width": isSel ? 2.2 : 1.2 }));
+    } else if (r.shape === "square") {
+      const s = isSel ? 15 : 12;
+      g.appendChild(el("rect", { x: cx - s / 2, y: cy - s / 2, width: s, height: s, rx: 2, fill: r.color, stroke: "#1b2433", "stroke-width": isSel ? 2.2 : 1.2 }));
+    } else {
+      const s = isSel ? 10 : 8;
+      g.appendChild(el("polygon", { points: `${cx},${cy - s} ${cx - s * 0.9},${cy + s * 0.75} ${cx + s * 0.9},${cy + s * 0.75}`, fill: r.color, stroke: "#1b2433", "stroke-width": isSel ? 2.2 : 1.2 }));
+    }
+    const anchor = r.r2 > 0.56 ? "end" : "start";
+    const dx = r.r2 > 0.56 ? -10 : 10;
+    g.appendChild(el("text", { x: cx + dx, y: cy + 4, "text-anchor": anchor, fill: "#1b2433", "font-size": 11, "font-weight": isSel || r.group === "Foundation Models" ? 700 : 500 }, r.label));
+
+    g.addEventListener("mousemove", evt => {
+      showTooltip(evt, `<strong>${r.label}</strong> (${r.type})<br/>PCS: <b>${r.dyn_pcs.toFixed(1)}</b> · R²: <b>${r.r2.toFixed(3)}</b><br/>Sign: ${r.sign.toFixed(3)} · Smooth: ${r.smooth.toFixed(3)} · Sel: ${r.sel.toFixed(3)}<br/>Eq. Fid: ${r.eq_fid.toFixed(3)} · Conf. Trap: ${r.conf_trap.toFixed(3)}`);
+    });
+    g.addEventListener("mouseleave", hideTooltip);
+    g.addEventListener("click", () => {
+      state.selectedModel = state.selectedModel === r.id ? null : r.id;
+      renderLeaderboard();
+      renderScatter();
+    });
+    svg.appendChild(g);
+  });
+}
+
+function renderCurveControls() {
+  const tWrap = document.getElementById("curve-task-pills");
+  tWrap.innerHTML = state.data.curves.map(c => {
+    const active = c.id === state.curveTaskId;
+    const cls = active ? (c.bucket === "Confounded Trap" ? "pill trap-active" : "pill active") : "pill";
+    return `<button class="${cls}" data-cid="${c.id}">${c.title}</button>`;
+  }).join("");
+  tWrap.querySelectorAll("button").forEach(b => {
+    b.addEventListener("click", () => { state.curveTaskId = b.dataset.cid; renderCurveControls(); renderCurvePlot(); });
+  });
+
+  const mWrap = document.getElementById("curve-model-pills");
+  mWrap.innerHTML = state.data.models.map(m => {
+    const active = state.activeModels.has(m.id);
+    const style = active ? `background:${m.color};color:#fff;border-color:${m.color}` : "";
+    return `<button class="pill model-pill" style="${style}" data-mid="${m.id}"><span class="swatch" style="background:${active ? "#fff" : m.color}"></span>${m.label}</button>`;
+  }).join("");
+  mWrap.querySelectorAll("button").forEach(b => {
+    b.addEventListener("click", () => {
+      const id = b.dataset.mid;
+      if (state.activeModels.has(id) && state.activeModels.size > 1) state.activeModels.delete(id);
+      else state.activeModels.add(id);
+      renderCurveControls();
+      renderCurvePlot();
+    });
+  });
+}
+
+function renderCurvePlot() {
+  const c = state.data.curves.find(x => x.id === state.curveTaskId);
+  const svg = document.getElementById("curve-svg");
+  svg.innerHTML = "";
+  const W = 880, H = 410, M = { t: 28, r: 28, b: 48, l: 64 };
+  const pw = W - M.l - M.r, ph = H - M.t - M.b;
+
+  const xMin = c.grid[0], xMax = c.grid[c.grid.length - 1];
+  const [yMin, yMax] = c.yRange;
+  const sx = x => M.l + ((x - xMin) / (xMax - xMin || 1)) * pw;
+  const sy = y => M.t + ph - ((y - yMin) / (yMax - yMin || 1)) * ph;
+
+  // Biological ground-truth corridor
+  if (state.showCorridor) {
+    if (c.corridor.type === "linear_band") {
+      const ptsTop = c.grid.map(x => `${sx(x)},${sy(c.corridor.hi_slope * x)}`);
+      const ptsBot = [...c.grid].reverse().map(x => `${sx(x)},${sy(c.corridor.lo_slope * x)}`);
+      svg.appendChild(el("polygon", { points: ptsTop.concat(ptsBot).join(" "), fill: "#059669", opacity: 0.14 }));
+    } else {
+      const y1 = sy(Math.min(yMax, c.corridor.max)), y2 = sy(Math.max(yMin, c.corridor.min));
+      svg.appendChild(el("rect", { x: M.l, y: y1, width: pw, height: Math.max(0, y2 - y1), fill: "#059669", opacity: 0.13 }));
+    }
+  }
+
+  // Grid lines
+  for (let i = 0; i <= 5; i++) {
+    const yv = yMin + (i / 5) * (yMax - yMin);
+    const yy = sy(yv);
+    svg.appendChild(el("line", { x1: M.l, y1: yy, x2: M.l + pw, y2: yy, stroke: "#e2e8f0", "stroke-width": 1 }));
+    svg.appendChild(el("text", { x: M.l - 8, y: yy + 4, "text-anchor": "end", fill: "#5b667a", "font-size": 11 }, yv.toFixed(1)));
+  }
+  c.grid.forEach((xv, idx) => {
+    if (c.grid.length <= 4 || idx % 2 === 0 || idx === c.grid.length - 1) {
+      const xx = sx(xv);
+      svg.appendChild(el("line", { x1: xx, y1: M.t, x2: xx, y2: M.t + ph, stroke: "#f1f5f9", "stroke-width": 1 }));
+      svg.appendChild(el("text", { x: xx, y: M.t + ph + 18, "text-anchor": "middle", fill: "#5b667a", "font-size": 11 }, c.grid.length === 2 ? (xv === 0 ? "Off (0)" : "On (1)") : xv.toFixed(1)));
+    }
+  });
+  if (yMin < 0 && yMax > 0) {
+    svg.appendChild(el("line", { x1: M.l, y1: sy(0), x2: M.l + pw, y2: sy(0), stroke: "#64748b", "stroke-dasharray": "4 4", "stroke-width": 1.1 }));
+  }
+
+  // Curves
+  const activeList = state.data.models.filter(m => state.activeModels.has(m.id));
+  if (state.showIce) {
+    activeList.forEach(m => {
+      const mc = c.models[m.id];
+      mc.ice.forEach(row => {
+        const d = row.map((y, i) => `${i === 0 ? "M" : "L"}${sx(c.grid[i]).toFixed(1)},${sy(Math.max(yMin, Math.min(yMax, y))).toFixed(1)}`).join(" ");
+        svg.appendChild(el("path", { d, fill: "none", stroke: m.color, "stroke-width": 0.9, opacity: 0.16 }));
+      });
+    });
+  }
+  activeList.forEach(m => {
+    const mc = c.models[m.id];
+    const d = mc.pdp.map((y, i) => `${i === 0 ? "M" : "L"}${sx(c.grid[i]).toFixed(1)},${sy(Math.max(yMin, Math.min(yMax, y))).toFixed(1)}`).join(" ");
+    svg.appendChild(el("path", { d, fill: "none", stroke: m.color, "stroke-width": 3, "stroke-dasharray": m.id === "xgb_mono" ? "7 4" : "" }));
+    if (c.grid.length === 2) {
+      c.grid.forEach((gx, i) => svg.appendChild(el("circle", { cx: sx(gx), cy: sy(mc.pdp[i]), r: 4.5, fill: m.color, stroke: "#fff", "stroke-width": 1.2 })));
+    }
+  });
+
+  // Axes
+  svg.appendChild(el("line", { x1: M.l, y1: M.t + ph, x2: M.l + pw, y2: M.t + ph, stroke: "#1b2433", "stroke-width": 1.3 }));
+  svg.appendChild(el("line", { x1: M.l, y1: M.t, x2: M.l, y2: M.t + ph, stroke: "#1b2433", "stroke-width": 1.3 }));
+  svg.appendChild(el("text", { x: M.l + pw / 2, y: H - 8, "text-anchor": "middle", fill: "#1b2433", "font-size": 12.5, "font-weight": 600 }, c.xLabel));
+  svg.appendChild(el("text", { x: 18, y: M.t + ph / 2, "text-anchor": "middle", fill: "#1b2433", "font-size": 12.5, "font-weight": 600, transform: `rotate(-90 18 ${M.t + ph / 2})` }, c.yLabel));
+
+  // Crosshair hover
+  const vline = el("line", { x1: 0, y1: M.t, x2: 0, y2: M.t + ph, stroke: "#94a3b8", "stroke-dasharray": "3 3", "stroke-width": 1.2, visibility: "hidden" });
+  svg.appendChild(vline);
+  const overlay = el("rect", { x: M.l, y: M.t, width: pw, height: ph, fill: "transparent", style: "cursor:crosshair" });
+  overlay.addEventListener("mousemove", evt => {
+    const rect = svg.getBoundingClientRect();
+    const px = ((evt.clientX - rect.left) / rect.width) * W;
+    let bestIdx = 0, bestDist = Infinity;
+    c.grid.forEach((gx, i) => { const d = Math.abs(sx(gx) - px); if (d < bestDist) { bestDist = d; bestIdx = i; } });
+    const xPos = sx(c.grid[bestIdx]);
+    vline.setAttribute("x1", xPos); vline.setAttribute("x2", xPos); vline.setAttribute("visibility", "visible");
+    const lines = activeList.map(m => `<span style="color:${m.color}">●</span> <b>${m.label}</b>: ${c.models[m.id].pdp[bestIdx].toFixed(2)}`).join("<br/>");
+    showTooltip(evt, `<strong>${c.xLabel}: ${c.grid[bestIdx]}</strong><br/>${lines}`);
+  });
+  overlay.addEventListener("mouseleave", () => { vline.setAttribute("visibility", "hidden"); hideTooltip(); });
+  svg.appendChild(overlay);
+
+  // Verdict card
+  const chips = activeList.map(m => {
+    const mc = c.models[m.id];
+    return `<span class="chip"><span class="swatch" style="background:${m.color}"></span><strong>${m.label}</strong> R² ${mc.r2.toFixed(2)} · Sign ${mc.sign.toFixed(2)} · MV ${(100 * mc.mv).toFixed(0)}%</span>`;
+  }).join("");
+  document.getElementById("curve-verdict").innerHTML = `<p><strong>${c.corridor.label}:</strong> ${c.biology}</p><div class="stat-chips">${chips}</div>`;
+}
+
+function hmColor(val, metric) {
+  if (val === null || val === undefined) return "background:#f1f5f9;color:#94a3b8;";
+  if (metric === "r2") {
+    const t = Math.max(0, Math.min(1, val));
+    return `background:rgba(43,92,168,${0.12 + 0.45 * t});color:${t > 0.65 ? "#0f172a" : "#1b2433"};`;
+  }
+  const t = Math.max(0, Math.min(1, val));
+  if (t >= 0.9) return `background:rgba(5,150,105,${0.18 + 0.3 * (t - 0.9) * 10});color:#065f46;`;
+  if (t >= 0.5) return `background:rgba(217,151,28,${0.14 + 0.25 * (1 - t)});color:#92400e;`;
+  return `background:rgba(212,72,59,${0.22 + 0.35 * (0.5 - t)});color:#991b1b;`;
+}
+
+function renderHeatmap() {
+  const models = state.data.models;
+  const thead = document.getElementById("hm-head");
+  thead.innerHTML = `<tr><th>Task</th><th>Bucket</th>${models.map(m => `<th style="text-align:center">${m.label}</th>`).join("")}</tr>`;
+
+  const q = state.taskSearch.trim().toLowerCase();
+  const tasks = state.data.tasks.filter(t => {
+    if (state.bucketFilter !== "All" && t.bucket !== state.bucketFilter) return false;
+    if (q && !`${t.id} ${t.domain} ${t.family}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const tbody = document.getElementById("hm-body");
+  tbody.innerHTML = tasks.map(t => {
+    const bCls = t.bucket === "Identifiable" ? "b-ident" : "b-trap";
+    const cells = models.map(m => {
+      const v = t.models[m.id][state.hmMetric];
+      return `<td class="hm-cell" style="${hmColor(v, state.hmMetric)}" title="${t.id} · ${m.label}: ${v === null ? "N/A" : v.toFixed(3)}">${v === null ? "—" : v.toFixed(2)}</td>`;
+    }).join("");
+    return `<tr data-tid="${t.id}"><td><strong>${t.id}</strong><span class="model-sub" style="display:block;font-size:0.72rem;color:#5b667a">${t.domain} · ${t.n_rows} rows</span></td><td><span class="badge-bucket ${bCls}">${t.bucket === "Identifiable" ? "Identifiable" : "Confounded"}</span></td>${cells}</tr>`;
+  }).join("");
+
+  tbody.querySelectorAll("tr").forEach(tr => {
+    tr.addEventListener("click", () => {
+      const t = state.data.tasks.find(x => x.id === tr.dataset.tid);
+      document.getElementById("task-inspector").innerHTML = `<strong>${t.id}</strong> (${t.domain}, family: <code>${t.family}</code>) · <strong>${t.n_rows}</strong> rows / <strong>${t.n_groups}</strong> groups · Bucket: <strong>${t.bucket}</strong> · Causal probes: <code>${t.probes.join(", ")}</code>`;
+    });
+  });
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  const resp = await fetch("data/explorer_data.json");
+  state.data = await resp.json();
+
+  renderLeaderboard();
+  renderScatter();
+  renderCurveControls();
+  renderCurvePlot();
+  renderHeatmap();
+
+  // Figure 1 initial caption
+  document.getElementById("fig-cap").textContent = FIGURES.fig1.cap;
+
+  // Group filter pills
+  document.querySelectorAll("#group-pills .pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.activeGroup = btn.dataset.group;
+      document.querySelectorAll("#group-pills .pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderLeaderboard();
+      renderScatter();
+    });
+  });
+
+  // Table sort
+  document.querySelectorAll("#leaderboard th[data-key]").forEach(th => {
     th.addEventListener("click", () => {
       const k = th.dataset.key;
-      if (sortKey === k) { sortAsc = !sortAsc; }
-      else { sortKey = k; sortAsc = (k === "mv" || k === "exc" || k === "t1_rmse"); }
-      renderTable();
+      if (state.sortKey === k) state.sortAsc = !state.sortAsc;
+      else { state.sortKey = k; state.sortAsc = false; }
+      renderLeaderboard();
     });
   });
 
-  document.querySelectorAll(".pill[data-fig]").forEach(btn => {
+  // Scatter Y selector
+  document.getElementById("scatter-y").addEventListener("change", e => {
+    state.scatterY = e.target.value;
+    renderScatter();
+  });
+
+  // PCS weight sliders
+  const syncSliders = () => {
+    const s1 = +document.getElementById("w-sign").value;
+    const s2 = +document.getElementById("w-smooth").value;
+    const s3 = +document.getElementById("w-sel").value;
+    const tot = s1 + s2 + s3 || 1;
+    state.weights = { sign: s1, smooth: s2, sel: s3 };
+    document.getElementById("w-sign-val").textContent = `${Math.round((100 * s1) / tot)}%`;
+    document.getElementById("w-smooth-val").textContent = `${Math.round((100 * s2) / tot)}%`;
+    document.getElementById("w-sel-val").textContent = `${Math.round((100 * s3) / tot)}%`;
+    renderLeaderboard();
+    renderScatter();
+  };
+  ["w-sign", "w-smooth", "w-sel"].forEach(id => document.getElementById(id).addEventListener("input", syncSliders));
+  document.getElementById("reset-weights").addEventListener("click", () => {
+    ["w-sign", "w-smooth", "w-sel"].forEach(id => document.getElementById(id).value = 33);
+    syncSliders();
+  });
+
+  // Curve presets & toggles
+  document.querySelectorAll(".preset-btns button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      if (btn.dataset.preset === "paper") state.activeModels = new Set(["tabpfn4_api", "tabpfn3_local", "xgb_tuned", "xgb_mono"]);
+      else if (btn.dataset.preset === "fms") state.activeModels = new Set(state.data.models.filter(m => m.group === "Foundation Models").map(m => m.id));
+      else state.activeModels = new Set(state.data.models.map(m => m.id));
+      renderCurveControls();
+      renderCurvePlot();
+    });
+  });
+  document.getElementById("toggle-ice").addEventListener("change", e => { state.showIce = e.target.checked; renderCurvePlot(); });
+  document.getElementById("toggle-corridor").addEventListener("change", e => { state.showCorridor = e.target.checked; renderCurvePlot(); });
+
+  // Heatmap controls
+  document.querySelectorAll("#bucket-pills .pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.bucketFilter = btn.dataset.bucket;
+      document.querySelectorAll("#bucket-pills .pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderHeatmap();
+    });
+  });
+  document.querySelectorAll("#heatmap-metric-pills .pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.hmMetric = btn.dataset.hm;
+      document.querySelectorAll("#heatmap-metric-pills .pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderHeatmap();
+    });
+  });
+  document.getElementById("task-search").addEventListener("input", e => { state.taskSearch = e.target.value; renderHeatmap(); });
+
+  // Figure gallery & lightbox
+  document.querySelectorAll("#fig-tabs .pill").forEach(btn => {
     btn.addEventListener("click", () => {
       const f = FIGURES[btn.dataset.fig];
       document.getElementById("fig-img").src = f.src;
       document.getElementById("fig-cap").textContent = f.cap;
-      document.querySelectorAll(".pill[data-fig]").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("#fig-tabs .pill").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
     });
   });
+  const lb = document.getElementById("lightbox");
+  document.getElementById("fig-img").addEventListener("click", () => {
+    document.getElementById("lb-img").src = document.getElementById("fig-img").src;
+    document.getElementById("lb-cap").textContent = document.getElementById("fig-cap").textContent;
+    lb.classList.remove("hidden");
+  });
+  document.getElementById("lb-close").addEventListener("click", () => lb.classList.add("hidden"));
+  lb.addEventListener("click", e => { if (e.target === lb) lb.classList.add("hidden"); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") lb.classList.add("hidden"); });
 
-  document.getElementById("dl-csv")?.addEventListener("click", downloadCSV);
-
+  // CSV download & Copy buttons
+  document.getElementById("dl-csv").addEventListener("click", () => {
+    const cols = ["id", "label", "group", "type", "pcs", "pcs_sd", "r2", "r2_sd", "sign", "smooth", "sel", "eq_fid", "conf_trap"];
+    const lines = [cols.join(","), ...state.data.models.map(r => cols.map(c => JSON.stringify(r[c])).join(","))];
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
+    a.download = "clever_hans_biomedical_bench_leaderboard.csv";
+    a.click();
+  });
   document.querySelectorAll(".copy-btn").forEach(btn => {
     btn.addEventListener("click", () => {
-      const code = btn.closest(".code-card").querySelector("pre").innerText;
-      navigator.clipboard.writeText(code);
+      navigator.clipboard.writeText(btn.closest(".code-card").querySelector("pre").innerText);
       const orig = btn.textContent;
       btn.textContent = "Copied!";
       setTimeout(() => btn.textContent = orig, 1400);

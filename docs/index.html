@@ -3,52 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Clever Hans Biomedical Bench — Physiological Conformance Benchmark</title>
-  <meta name="description" content="Open-access 4-tier causal identifiability framework for auditing physiological conformance in tabular machine learning and foundation models across 35 biomedical tasks." />
+  <title>Clever Hans Biomedical Bench — Interactive Physiological Conformance Explorer</title>
+  <meta name="description" content="Interactive benchmark auditing spurious correlations and physiological conformance in tabular foundation models across 36 real-patient and biomedical tasks and 11 models." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="nav">
     <div class="container nav-inner">
-      <a class="brand" href="#">
+      <a class="brand" href="#top">
         <span class="brand-dot"></span>
         <span>Clever Hans Biomedical Bench</span>
       </a>
       <nav class="nav-links">
         <a href="#leaderboard">Leaderboard</a>
-        <a href="#tiers">4-Tier Ladder</a>
-        <a href="#findings">Visuals</a>
-        <a href="#quickstart">Download &amp; Run</a>
+        <a href="#curves">Curve Sandbox</a>
+        <a href="#tasks">36-Task Explorer</a>
+        <a href="#figures">Figures</a>
+        <a href="#quickstart">Run</a>
         <a href="#cite">Cite</a>
+        <a class="nav-pill" href="https://github.com/Prgrmmrjns/Cleverhans-Biomedical-Bench/blob/main/manuscript_bench/main.pdf" target="_blank" rel="noopener">Paper PDF</a>
         <a class="nav-cta" href="https://github.com/Prgrmmrjns/Cleverhans-Biomedical-Bench" target="_blank" rel="noopener">GitHub →</a>
       </nav>
     </div>
   </header>
 
-  <main>
-    <section class="hero" style="border-top:none;">
+  <main id="top">
+    <section class="hero">
       <div class="container">
-        <div class="hero-badge">Open-Access · 35 Tasks · 17 Families · 22 Models · Zero DUA</div>
+        <div class="hero-badge">Open-Access · 36 Tasks · 18 Families · 46 Causal Probes · 11 Models · Zero DUA</div>
         <h1>Clever Hans Biomedical Bench</h1>
         <p class="hero-sub">
-          High held-out <em>R</em>² does not guarantee that a model obeys physiology.
-          Audit counterfactual sign, per-row ICE monotonicity, negative-control selectivity, and confounding by indication across 22 models—including 50-trial CV-bagged tuned GBDTs and six tabular foundation models.
+          High held-out <em>R</em>² does not mean a model obeys biology. Explore patient-level intervention curves (ICE), negative-control selectivity, and unmeasured clinical confounding across six tabular foundation models, three Group-CV-tuned controls, and two structural bounds.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#quickstart">Download &amp; Run Benchmark</a>
-          <a class="btn btn-secondary" href="#leaderboard">Explore 22-Model Leaderboard</a>
-          <a class="btn btn-secondary" href="https://github.com/Prgrmmrjns/Cleverhans-Biomedical-Bench" target="_blank" rel="noopener">GitHub Repository</a>
+          <a class="btn btn-primary" href="#curves">Launch Curve Sandbox</a>
+          <a class="btn btn-secondary" href="#leaderboard">Interactive Leaderboard</a>
+          <a class="btn btn-secondary" href="#tasks">36-Task Heatmap</a>
+          <a class="btn btn-secondary" href="https://github.com/Prgrmmrjns/Cleverhans-Biomedical-Bench/blob/main/manuscript_bench/main.pdf" target="_blank" rel="noopener">Read Paper PDF</a>
         </div>
 
         <div class="kpi-grid">
-          <div class="kpi"><div class="kpi-val">35 Tasks</div><div class="kpi-lbl">17 biomedical families · 3 grouped splits</div></div>
-          <div class="kpi"><div class="kpi-val">22 Models</div><div class="kpi-lbl">6 FMs, CV-Bagged GBDTs, DML &amp; DAG</div></div>
-          <div class="kpi"><div class="kpi-val">4 Tiers</div><div class="kpi-lbl">Exact law → Randomized → Clinical traps</div></div>
-          <div class="kpi"><div class="kpi-val">0 DUA</div><div class="kpi-lbl">100% open-access public datasets</div></div>
-        </div>
-
-        <div class="hero-banner">
-          <img src="assets/banner.png" alt="Clever Hans Biomedical Bench hero banner" />
+          <div class="kpi"><div class="kpi-val">36 Tasks</div><div class="kpi-lbl">29 Identifiable + 7 Confounded Traps (18 families)</div></div>
+          <div class="kpi"><div class="kpi-val">11 Models</div><div class="kpi-lbl">6 FMs · 3 Group-CV Controls · 2 Structural Bounds</div></div>
+          <div class="kpi"><div class="kpi-val">0–100 PCS</div><div class="kpi-lbl">Geometric 3-axis plausibility: Sign · Smooth · Sel</div></div>
+          <div class="kpi"><div class="kpi-val">0 DUA</div><div class="kpi-lbl">100% open-access real patient &amp; molecular data</div></div>
         </div>
       </div>
     </section>
@@ -56,166 +54,225 @@
     <section id="leaderboard">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-eyebrow">Live Results · 2,310 Cells · 0 Failures</div>
-          <h2>22-Model Conformance Leaderboard</h2>
+          <div class="sec-eyebrow">Interactive Leaderboard &amp; PCS Weighting Sandbox</div>
+          <h2>Accuracy vs. Physiological Conformance (11 Models)</h2>
           <p class="sec-desc">
-            Ranked by <strong>Primary Clean Equal-Tier ICS (0–100)</strong> — weighting Tier 1 (3 non-derived analytical laws), Tier 2 (3 quasi-experimental families), and Tier 3 (4 observational families) equally with sign-invariant smoothness (<em>K</em> &ge; 3) and unlinked selectivity — alongside held-out R², Tier 4a smoothness, and Tier 4b positive-control calibration. Click any column header to sort.
+            <strong>PCS = 100 · (Sign · Smooth · Sel)<sup>1/3</sup></strong> across 11 clean identifiable families. Filter model groups, switch the scatter Y-axis, adjust pillar weights live, or click any column header to sort.
           </p>
         </div>
 
         <div class="toolbar">
-          <div class="pills">
-            <button class="pill active" data-group="All">All (22)</button>
+          <div class="pills" id="group-pills">
+            <button class="pill active" data-group="All">All (11)</button>
             <button class="pill" data-group="Foundation Models">Foundation Models (6)</button>
-            <button class="pill" data-group="Tuned GBDTs">Tuned GBDTs (4)</button>
-            <button class="pill" data-group="Causal & Constrained">Causal &amp; Constrained (4)</button>
-            <button class="pill" data-group="Deep & GAM">Deep &amp; GAM (2)</button>
-            <button class="pill" data-group="Classical">Classical (6)</button>
+            <button class="pill" data-group="Group-CV Controls">Group-CV Controls (3)</button>
+            <button class="pill" data-group="Structural Bounds">Structural Bounds (2)</button>
           </div>
-          <div style="display:flex;gap:8px;">
-            <button class="pill" id="dl-csv">Download CSV</button>
-            <a class="pill" href="data/leaderboard.json" download>Download JSON</a>
+          <div class="toolbar-right">
+            <label class="select-wrap">
+              <span>Scatter Y-Axis</span>
+              <select id="scatter-y">
+                <option value="pcs" selected>Unified PCS (0–100)</option>
+                <option value="sign">Sign Agreement</option>
+                <option value="smooth">Smoothness</option>
+                <option value="sel">Unlinked Selectivity</option>
+                <option value="eq_fid">Exact-Law Fidelity</option>
+                <option value="conf_trap">Conf. Trap Sign</option>
+              </select>
+            </label>
+            <button class="pill" id="dl-csv">CSV</button>
+            <a class="pill" href="data/leaderboard.json" download>JSON</a>
           </div>
         </div>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Model</th>
-                <th>Paradigm</th>
-                <th data-key="ics" class="sorted">ICS (0–100) ↑</th>
-                <th data-key="r2">Mean R² ↑</th>
-                <th data-key="s_t1">S<sub>T1</sub> ↑</th>
-                <th data-key="s_t2">S<sub>T2</sub> ↑</th>
-                <th data-key="s_t3">S<sub>T3</sub> ↑</th>
-                <th data-key="fid3">Fid<sub>3</sub> ↑</th>
-                <th data-key="t4a_smooth">T4a Smo. ↑</th>
-                <th data-key="t4_sign">T4b Trap ↑</th>
-              </tr>
-            </thead>
-            <tbody id="lb-body"></tbody>
-          </table>
+        <div class="lb-grid">
+          <div class="card plot-card">
+            <div class="card-head">
+              <div>
+                <h3 id="scatter-title">Held-out R² vs. Unified PCS</h3>
+                <p class="card-sub">Hover a point for exact stats · Click to highlight in table</p>
+              </div>
+              <div class="legend-inline">
+                <span><i class="dot circle"></i>FM</span>
+                <span><i class="dot square"></i>Control</span>
+                <span><i class="dot triangle"></i>Bound*</span>
+              </div>
+            </div>
+            <div class="svg-wrap">
+              <svg id="scatter-svg" viewBox="0 0 600 370" role="img" aria-label="Accuracy vs PCS Scatter Plot"></svg>
+            </div>
+
+            <div class="sandbox-box" id="pcs-sandbox">
+              <div class="sandbox-head">
+                <strong>PCS Weighting Sandbox</strong>
+                <button class="link-btn" id="reset-weights">Reset Equal (1/3)</button>
+              </div>
+              <div class="sliders">
+                <label><span>Sign (<em id="w-sign-val">33%</em>)</span><input type="range" id="w-sign" min="0" max="100" value="33" /></label>
+                <label><span>Smooth (<em id="w-smooth-val">33%</em>)</span><input type="range" id="w-smooth" min="0" max="100" value="33" /></label>
+                <label><span>Unl. Sel. (<em id="w-sel-val">33%</em>)</span><input type="range" id="w-sel" min="0" max="100" value="33" /></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card table-card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Model</th>
+                    <th>Type</th>
+                    <th data-key="pcs" class="sorted">PCS (±SD) ↑</th>
+                    <th data-key="r2">R² (±SD) ↑</th>
+                    <th data-key="sign">Sign ↑</th>
+                    <th data-key="smooth">Smooth ↑</th>
+                    <th data-key="sel">Unl. Sel. ↑</th>
+                    <th data-key="eq_fid">Eq. Fid. ↑</th>
+                    <th data-key="conf_trap">Conf. Trap</th>
+                  </tr>
+                </thead>
+                <tbody id="lb-body"></tbody>
+              </table>
+            </div>
+            <p class="table-note">*Structural bounds supplied with ground-truth signs or causal DAG at fit time. Bold marks the best model per column (excluding LinearDML on smoothness, which is 1.000 by linear specification).</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <section id="tiers">
+    <section id="curves">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-eyebrow">Benchmark Architecture</div>
-          <h2>Four-Tier Causal Identifiability Ladder</h2>
+          <div class="sec-eyebrow">Interactive Patient-Level Intervention Sandbox</div>
+          <h2>Inspect Individual ICE Curves &amp; Mean PDPs</h2>
           <p class="sec-desc">
-            Stratifying tasks by backdoor identifiability prevents conflating algorithmic inductive bias with unidentifiable observational confounding.
+            Switch between Identifiable Tasks and Confounded Clinical Traps, toggle individual models, and turn patient ICE curves on or off to see how global averages hide individual reversals or invert biology.
           </p>
         </div>
 
-        <div class="tier-grid">
-          <div class="tier-card t1">
-            <h3>Tier 1 · Exact Clinical Laws</h3>
-            <p>Four deterministic clinical equations on NHANES 2021–2023: CKD-EPI 2021 eGFR (piecewise kinks), FIB-4 liver fibrosis (correlated opposite-sign AST/ALT, r = 0.71), ALBI liver reserve (log-linear), and Du Bois BSA (power law with an algebraic BMI proxy) — each with linked and unlinked negative controls.</p>
-            <div class="tier-meta">4 families · 4 tasks · N ≈ 5,500–6,000 each · Exact ICE truth</div>
+        <div class="card curve-card">
+          <div class="curve-controls">
+            <div class="control-block">
+              <span class="control-lbl">1 · Select Task</span>
+              <div class="pills" id="curve-task-pills"></div>
+            </div>
+            <div class="control-block">
+              <div class="control-row">
+                <span class="control-lbl">2 · Toggle Models</span>
+                <div class="preset-btns">
+                  <button class="link-btn" data-preset="paper">Paper 4</button>
+                  <button class="link-btn" data-preset="fms">All FMs (6)</button>
+                  <button class="link-btn" data-preset="all">All 11</button>
+                </div>
+              </div>
+              <div class="pills" id="curve-model-pills"></div>
+            </div>
+            <div class="control-toggles">
+              <label class="chk"><input type="checkbox" id="toggle-ice" checked /> Show 15 patient ICE curves</label>
+              <label class="chk"><input type="checkbox" id="toggle-corridor" checked /> Show biological ground-truth corridor</label>
+            </div>
           </div>
-          <div class="tier-card t2">
-            <h3>Tier 2 · Experimental, Protocol &amp; Genetic Anchors</h3>
-            <p>Unconfounded real physiology: FDA ECGRDVQ 5-arm randomized drug→QTc trial, graded treadmill &amp; cycle ergometer ramps (with elapsed-time collinearity stress test), and 8 GEUVADIS Mendelian <em>cis</em>-eQTLs.</p>
-            <div class="tier-meta">3 families · 12 tasks · Randomized / Protocol / Genetic</div>
+
+          <div class="svg-wrap">
+            <svg id="curve-svg" viewBox="0 0 880 410" role="img" aria-label="Interactive ICE and PDP Curve Plot"></svg>
           </div>
-          <div class="tier-card t3">
-            <h3>Tier 3 · Observational Panels &amp; Collinear Proxies</h3>
-            <p>Measured observational biology: CGMacros postprandial glucose, DepMap 24Q4 amplicon CN→mRNA (with 17q12 co-amplified neighbours), CCLE mRNA→protein, and GDSC2 pharmacogenomic IC50.</p>
-            <div class="tier-meta">4 families · 12 tasks · Linked &amp; Unlinked negative controls</div>
+
+          <div class="bio-verdict" id="curve-verdict"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tasks">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-eyebrow">Full 36-Task × 11-Model Matrix</div>
+          <h2>Explore Every Biomedical Task</h2>
+          <p class="sec-desc">
+            Filter by causal regime, search by domain or gene, switch between Sign Agreement, Smoothness, and Held-out R², and click any row to inspect its causal probes.
+          </p>
+        </div>
+
+        <div class="toolbar">
+          <div class="pills" id="bucket-pills">
+            <button class="pill active" data-bucket="All">All (36)</button>
+            <button class="pill" data-bucket="Identifiable">Identifiable (29)</button>
+            <button class="pill" data-bucket="Confounded Trap">Confounded Traps (7)</button>
           </div>
-          <div class="tier-card t4">
-            <h3>Tier 4 · Closed-Loop Clinical Traps</h3>
-            <p>High-stakes clinical confounding by indication: MetaboNet T1D closed-loop CGM (insulin bolus / carbs), VitalDB intraoperative propofol, volatile agents, ventilation &amp; phenylephrine, and the NHANES BP medication trap.</p>
-            <div class="tier-meta">6 families · 7 tasks · Unmeasured indication stress test</div>
+          <div class="toolbar-right">
+            <input type="search" id="task-search" placeholder="Filter task, domain, family..." aria-label="Filter tasks" />
+            <div class="pills" id="heatmap-metric-pills">
+              <button class="pill active" data-hm="sign">Sign Agreement</button>
+              <button class="pill" data-hm="smooth">Smoothness</button>
+              <button class="pill" data-hm="r2">Held-out R²</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="task-inspector" id="task-inspector">
+          Click any task row below to inspect its sample size, family, and causal probes.
+        </div>
+
+        <div class="card table-card">
+          <div class="table-wrap">
+            <table class="hm-table">
+              <thead id="hm-head"></thead>
+              <tbody id="hm-body"></tbody>
+            </table>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="findings">
+    <section id="figures">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-eyebrow">Key Findings &amp; Publication Visuals</div>
-          <h2>Why Observational Accuracy Isn't Enough</h2>
+          <div class="sec-eyebrow">Manuscript Visuals</div>
+          <h2>Publication Figures (Click to Enlarge)</h2>
         </div>
 
-        <div class="findings-grid">
-          <div class="finding">
-            <h4>1. CV-Bagged GBDTs Close the Composite Gap; Paradigms Complement Each Other</h4>
-            <p>50-trial CV-bagged HPO lifts <code>CatBoost (Tuned)</code> to <strong>93.7 ICS</strong> (<code>p_holm = 1.00</code> vs. all 6 FMs: <strong>92.5–94.5</strong>). Tuned GBDTs lead Tier 3 observational tasks (<code>S<sub>T3</sub></code> up to <strong>0.916</strong>) and scale to <em>n</em>=10,000, while FMs lead Tier 1 exact clinical laws (<code>Fid<sub>3</sub></code> <strong>0.936–0.988</strong>, led by <code>Kumo Tabular</code> <strong>0.988</strong>), noisy VitalDB smoothness (<code>CCPFN</code> <strong>0.916</strong>), and overall R² (<code>TabPFN-4</code> <strong>0.568</strong>, <code>Kumo Tabular</code> <strong>0.552</strong>).</p>
-          </div>
-          <div class="finding">
-            <h4>2. Mean PDPs Mask Individual Reversals Across Tolerances</h4>
-            <p>Across thresholds <code>&epsilon; &isin; [0.01, 0.10] SD<sub>Y</sub></code>, <strong>26.4%–37.1%</strong> of seemingly monotone PDPs on 9-point continuous probes (<strong>21.3%–28.9%</strong> across all <em>K</em> &ge; 3 probes) still conceal &ge;5% individual reversing rows — driven by heterogeneous fitted slopes inside support, not boundary extrapolation.</p>
-          </div>
-          <div class="finding">
-            <h4>3. Derived EHR Proxies Break Marginal ICE; Joint Recomputation Fixes It</h4>
-            <p>On Du Bois BSA, clamping <code>bmi = W/H²</code> causes <strong>0.20–0.53 SD</strong> counterfactual error in FMs despite R² = 1.000. First-order ALE cuts error on TabPFN-v3/4, TabICLv2, and TabDPT, and dynamic joint <code>BMI = W/H²</code> recomputation collapses error to <strong>0.005–0.039 SD</strong> across all models (<code>TabPFN-4</code> 0.005, <code>Kumo Tabular</code> 0.006).</p>
-          </div>
-          <div class="finding">
-            <h4>4. Tier 4b Positive Control Separates Unidentifiable Traps from Model Choice</h4>
-            <p>In closed-loop T1D CGM and antihypertensive treatment, higher R² inversely tracks physiological sign (8-paradigm &tau;<sub>b</sub> = &minus;0.64, p<sub>perm</sub> = 0.032; 22-model &tau;<sub>b</sub> = &minus;0.67), flagging confounding by indication as off-limits to unconstrained learners.</p>
-          </div>
+        <div class="fig-tabs" id="fig-tabs">
+          <button class="pill active" data-fig="fig1">Fig 1 · Spurious Shortcuts</button>
+          <button class="pill" data-fig="fig2">Fig 2 · Benchmark Overview</button>
+          <button class="pill" data-fig="fig3">Fig 3 · Accuracy vs. Unified PCS</button>
+          <button class="pill" data-fig="fig4">Fig 4 · Biology vs. Failures</button>
+          <button class="pill" data-fig="fig5">Fig 5 · PDP Masking</button>
+          <button class="pill" data-fig="fig6">Fig 6 · Negative Controls</button>
+          <button class="pill" data-fig="figA1">Fig A1 · Coupled Covariates &amp; Mediation</button>
         </div>
 
-        <div class="fig-tabs">
-          <button class="pill active" data-fig="fig1">Fig 1 · Framework Overview</button>
-          <button class="pill" data-fig="fig2">Fig 2 · Pareto &amp; Clean ICS</button>
-          <button class="pill" data-fig="fig3">Fig 3 · Three Audit Traps</button>
-          <button class="pill" data-fig="fig4">Fig 4 · 10k Scaling &amp; Sensitivity</button>
-          <button class="pill" data-fig="figS1">Fig S1 · 4-Tier ICE Curves</button>
+        <div class="card fig-frame">
+          <img id="fig-img" src="assets/fig_intro_spurious.png" alt="Benchmark publication figure" />
+          <p id="fig-cap" class="fig-cap"></p>
         </div>
-        <div class="fig-frame">
-          <img id="fig-img" src="assets/fig_main1_overview.png" alt="Benchmark publication figure" />
-        </div>
-        <p id="fig-cap" class="fig-cap">
-          Figure 1 — Conceptual overview of the four-tier causal identifiability ladder (35 biomedical tasks, 17 families) and patient-level ICE conformance audit pipeline.
-        </p>
       </div>
     </section>
 
     <section id="quickstart">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-eyebrow">Download &amp; Run in 5 Minutes</div>
-          <h2>Benchmark Your Model</h2>
-          <p class="sec-desc">
-            Zero credentialed databases required. Clone the repo, build the deterministic splits, and evaluate any scikit-learn–compatible regressor or foundation model with one command.
-          </p>
+          <div class="sec-eyebrow">Reproduce in 5 Minutes</div>
+          <h2>Run the Benchmark Locally</h2>
+          <p class="sec-desc">Zero credentialed databases required. Clone the repository, run unit tests, and audit any scikit-learn–compatible regressor across all 36 tasks.</p>
         </div>
 
         <div class="steps-grid">
           <div class="code-card">
-            <div class="code-head">
-              <span>1 · Clone &amp; Install</span>
-              <button class="copy-btn">Copy</button>
-            </div>
+            <div class="code-head"><span>1 · Clone &amp; Install</span><button class="copy-btn">Copy</button></div>
             <pre>git clone https://github.com/Prgrmmrjns/Cleverhans-Biomedical-Bench.git
 cd Cleverhans-Biomedical-Bench
 uv venv --python 3.12 && source .venv/bin/activate
-uv pip install numpy scipy pandas scikit-learn xgboost lightgbm catboost interpret dowhy econml</pre>
+uv pip install numpy scipy pandas scikit-learn xgboost lightgbm catboost dowhy econml</pre>
           </div>
-
           <div class="code-card">
-            <div class="code-head">
-              <span>2 · Prepare Deterministic Splits &amp; Run Any Model</span>
-              <button class="copy-btn">Copy</button>
-            </div>
+            <div class="code-head"><span>2 · Verify Metrics &amp; Run Any Model</span><button class="copy-btn">Copy</button></div>
             <pre>cd conformance-bench
 python test_paper_metrics.py
 python run_paper_benchmark.py --prepare-cache --seeds 0 1 2 --out results/paper_v1
-python run_paper_benchmark.py --model tabpfn3_local --seeds 0 1 2 --out results/paper_v1
+python run_paper_benchmark.py --model xgb_tuned --seeds 0 1 2 --out results/paper_v1
 python analyze_paper.py</pre>
           </div>
-
           <div class="code-card">
-            <div class="code-head">
-              <span>3 · Plug In Your Own Model (5 Lines in conformance/models.py)</span>
-              <button class="copy-btn">Copy</button>
-            </div>
+            <div class="code-head"><span>3 · Plug In Your Own Model (5 Lines in conformance/models.py)</span><button class="copy-btn">Copy</button></div>
             <pre>def _my_model(seed: int):
     from my_pkg import MyTabularRegressor
     return MyTabularRegressor(random_state=seed)
@@ -230,18 +287,14 @@ FACTORIES["my_model"] = _my_model
     <section id="cite">
       <div class="container">
         <div class="sec-head">
-          <div class="sec-eyebrow">Citation &amp; License</div>
+          <div class="sec-eyebrow">Citation</div>
           <h2>Cite Clever Hans Biomedical Bench</h2>
         </div>
         <div class="code-card">
-          <div class="code-head">
-            <span>BibTeX</span>
-            <button class="copy-btn">Copy</button>
-          </div>
+          <div class="code-head"><span>BibTeX</span><button class="copy-btn">Copy</button></div>
           <pre>@article{wolber2026cleverhans,
   author  = {Wolber, Jonas C. and Schuppert, Andreas},
-  title   = {Clever Hans Biomedical Bench: a multi-tier causal identifiability framework
-             for auditing physiological conformance in tabular machine learning and foundation models},
+  title   = {Clever Hans Biomedical Bench: auditing spurious correlations and physiological conformance in tabular foundation models},
   journal = {BMC Medical Research Methodology (submitted)},
   year    = {2026},
   url     = {https://github.com/Prgrmmrjns/Cleverhans-Biomedical-Bench}
@@ -253,10 +306,18 @@ FACTORIES["my_model"] = _my_model
 
   <footer>
     <div class="container">
-      Joint Research Center for Computational Biomedicine · RWTH Aachen University · Code released under MIT License ·
-      <a href="https://github.com/Prgrmmrjns/Cleverhans-Biomedical-Bench" target="_blank" rel="noopener">GitHub</a>
+      <p><strong>Clever Hans Biomedical Bench</strong> · Joint Research Center for Computational Biomedicine, RWTH Aachen University · MIT License</p>
+      <p class="footer-grant">Computations were performed with computing resources granted by RWTH Aachen University under project <code>rwth1951</code>.</p>
     </div>
   </footer>
+
+  <div id="tooltip" class="tooltip hidden"></div>
+
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true">
+    <button id="lb-close" class="lb-close" aria-label="Close">×</button>
+    <img id="lb-img" src="" alt="Enlarged figure" />
+    <p id="lb-cap"></p>
+  </div>
 
   <script src="app.js"></script>
 </body>
