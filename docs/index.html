@@ -15,6 +15,7 @@
         <span>Clever Hans Biomedical Bench</span>
       </a>
       <nav class="nav-links">
+        <a href="#simulator">What-If Sim</a>
         <a href="#leaderboard">Leaderboard</a>
         <a href="#curves">Curve Sandbox</a>
         <a href="#tasks">36-Task Explorer</a>
@@ -36,9 +37,9 @@
           High held-out <em>R</em>² does not mean a model obeys biology. Explore patient-level intervention curves (ICE), negative-control selectivity, and unmeasured clinical confounding across six tabular foundation models, three Group-CV-tuned controls, and two structural bounds.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#curves">Launch Curve Sandbox</a>
+          <a class="btn btn-primary" href="#simulator">Try Live Dose Simulators</a>
           <a class="btn btn-secondary" href="#leaderboard">Interactive Leaderboard</a>
-          <a class="btn btn-secondary" href="#tasks">36-Task Heatmap</a>
+          <a class="btn btn-secondary" href="#curves">Curve Sandbox</a>
           <a class="btn btn-secondary" href="https://github.com/Prgrmmrjns/Cleverhans-Biomedical-Bench/blob/main/manuscript_bench/main.pdf" target="_blank" rel="noopener">Read Paper PDF</a>
         </div>
 
@@ -48,6 +49,19 @@
           <div class="kpi"><div class="kpi-val">0–100 PCS</div><div class="kpi-lbl">Geometric 3-axis plausibility: Sign · Smooth · Sel</div></div>
           <div class="kpi"><div class="kpi-val">0 DUA</div><div class="kpi-lbl">100% open-access real patient &amp; molecular data</div></div>
         </div>
+      </div>
+    </section>
+
+    <section id="simulator">
+      <div class="container">
+        <div class="sec-head">
+          <div class="sec-eyebrow">Try It Yourself · Real Model Predictions vs. Biological Ground Truth</div>
+          <h2>Live "What-If" Dose Simulators</h2>
+          <p class="sec-desc">
+            Drag any exposure slider (or click Play) to see how real models trained on patient data diverge from physiological truth at that exact dose.
+          </p>
+        </div>
+        <div class="sim-grid" id="sim-grid"></div>
       </div>
     </section>
 

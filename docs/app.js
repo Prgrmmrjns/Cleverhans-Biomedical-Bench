@@ -46,6 +46,8 @@ const state = {
   bucketFilter: "All",
   taskSearch: "",
   hmMetric: "sign",
+  simValues: { diabetes_glucose_h60: 3.0, cycling_power_vo2: 69, grb7_bystander: 9.0 },
+  simTimers: {},
 };
 
 function el(tag, attrs = {}, text = null) {
@@ -379,10 +381,206 @@ function renderHeatmap() {
   });
 }
 
+const SIM_SPECS = [
+  {
+    id: "diabetes_glucose_h60",
+    title: "T1D Insulin Bolus -> CGM",
+    sub: "Baseline 160 mg/dL · 60-min horizon",
+    badge: "Confounded Trap",
+    badgeCls: "b-trap",
+    label: "Insulin Bolus",
+    unit: "U",
+    min: 0.0, max: 4.0, step: 0.1, dec: 1,
+    models: ["tabpfn4_api", "tabpfn3_local", "xgb_tuned", "xgb_mono"],
+    physFn: x => 160 - 9 * x,
+    physRange: x => [160 - 12 * x, 160 - 6 * x],
+    baseline: 160,
+    yLabel: "Predicted CGM (mg/dL)",
+    fmtVal: v => `${v.toFixed(1)} mg/dL`,
+    verdict: (delta) => {
+      if (delta > 0.2) return { txt: "Inverted ↑", cls: "fail" };
+      if (delta < -0.2) return { txt: "Drops ↓", cls: "ok" };
+      return { txt: "Flat", cls: "flat" };
+    },
+  },
+  {
+    id: "cycling_power_vo2",
+    title: "Cycling Power -> VO2",
+    sub: "Resting baseline 0.35 L/min",
+    badge: "Identifiable · Overfitting",
+    badgeCls: "b-ident",
+    label: "Cycling Power",
+    unit: "W",
+    min: 0, max: 275, step: 1, dec: 0,
+    models: ["tabpfn4_api", "tabpfn3_local", "xgb_tuned", "xgb_mono"],
+    physFn: x => 0.35 + 0.0075 * x,
+    physRange: x => [0.35 + 0.0055 * x, 0.35 + 0.0095 * x],
+    baseline: 0.35,
+    yLabel: "Predicted VO2 (L/min)",
+    fmtVal: v => `${v.toFixed(2)} L/min`,
+    verdict: (_delta, slope) => {
+      if (slope < -0.0005) return { txt: "Dips backwards!", cls: "fail" };
+      return { txt: "Monotonic ↑", cls: "ok" };
+    },
+  },
+  {
+    id: "grb7_bystander",
+    title: "Passenger GRB7 CN -> ERBB2",
+    sub: "Co-amplified null control (true = 0)",
+    badge: "Identifiable · Null Control",
+    badgeCls: "b-ident",
+    label: "GRB7 Copy Number",
+    unit: "x",
+    min: 0.7, max: 11.5, step: 0.1, dec: 1,
+    models: ["xgb_mono", "xgb_tuned", "tabpfn3_local", "dowhy_gcm"],
+    physFn: () => 0.0,
+    physRange: () => [-0.18, 0.18],
+    baseline: 0.0,
+    yLabel: "Delta ERBB2 mRNA",
+    fmtVal: v => `${v >= 0 ? "+" : ""}${v.toFixed(2)}`,
+    verdict: (delta) => {
+      if (Math.abs(delta) > 0.18) return { txt: "Leaks slope!", cls: "fail" };
+      return { txt: "Clean ~0 ✓", cls: "ok" };
+    },
+  },
+];
+
+function interpCurve(grid, pdp, x) {
+  if (x <= grid[0]) return { y: pdp[0], slope: (pdp[1] - pdp[0]) / (grid[1] - grid[0] || 1) };
+  if (x >= grid[grid.length - 1]) {
+    const n = grid.length;
+    return { y: pdp[n - 1], slope: (pdp[n - 1] - pdp[n - 2]) / (grid[n - 1] - grid[n - 2] || 1) };
+  }
+  for (let i = 0; i < grid.length - 1; i++) {
+    if (x >= grid[i] && x <= grid[i + 1]) {
+      const span = grid[i + 1] - grid[i] || 1;
+      const t = (x - grid[i]) / span;
+      return { y: pdp[i] + t * (pdp[i + 1] - pdp[i]), slope: (pdp[i + 1] - pdp[i]) / span };
+    }
+  }
+  return { y: pdp[0], slope: 0 };
+}
+
+function renderSimulators() {
+  const wrap = document.getElementById("sim-grid");
+  wrap.innerHTML = SIM_SPECS.map(s => `
+    <div class="sim-card" id="sim-card-${s.id}">
+      <div class="sim-head">
+        <div><h3>${s.title}</h3><p class="sim-sub">${s.sub}</p></div>
+        <span class="badge-bucket ${s.badgeCls}">${s.badge}</span>
+      </div>
+      <div class="sim-slider-bar">
+        <div class="sim-slider-top">
+          <span>${s.label}: <strong class="sim-dose-val" id="sim-val-${s.id}"></strong></span>
+          <button class="sim-play" id="sim-play-${s.id}">Play ▶</button>
+        </div>
+        <input type="range" id="sim-in-${s.id}" min="${s.min}" max="${s.max}" step="${s.step}" value="${state.simValues[s.id]}" />
+      </div>
+      <div class="svg-wrap"><svg id="sim-svg-${s.id}" viewBox="0 0 320 155" role="img" aria-label="${s.title}"></svg></div>
+      <div class="sim-rows" id="sim-rows-${s.id}"></div>
+    </div>
+  `).join("");
+
+  SIM_SPECS.forEach(s => {
+    const inp = document.getElementById(`sim-in-${s.id}`);
+    const playBtn = document.getElementById(`sim-play-${s.id}`);
+    inp.addEventListener("input", () => {
+      state.simValues[s.id] = +inp.value;
+      updateSimulatorCard(s);
+    });
+    playBtn.addEventListener("click", () => {
+      if (state.simTimers[s.id]) {
+        clearInterval(state.simTimers[s.id]);
+        delete state.simTimers[s.id];
+        playBtn.textContent = "Play ▶";
+        return;
+      }
+      if (state.simValues[s.id] >= s.max - s.step) state.simValues[s.id] = s.min;
+      playBtn.textContent = "Pause ❚❚";
+      state.simTimers[s.id] = setInterval(() => {
+        let next = +(state.simValues[s.id] + (s.max - s.min) / 40).toFixed(s.dec + 1);
+        if (next >= s.max) {
+          next = s.max;
+          clearInterval(state.simTimers[s.id]);
+          delete state.simTimers[s.id];
+          playBtn.textContent = "Play ▶";
+        }
+        state.simValues[s.id] = next;
+        inp.value = next;
+        updateSimulatorCard(s);
+      }, 60);
+    });
+    updateSimulatorCard(s);
+  });
+}
+
+function updateSimulatorCard(s) {
+  const c = state.data.curves.find(x => x.id === s.id);
+  const x = state.simValues[s.id];
+  document.getElementById(`sim-val-${s.id}`).textContent = `${x.toFixed(s.dec)} ${s.unit}`;
+
+  const svg = document.getElementById(`sim-svg-${s.id}`);
+  svg.innerHTML = "";
+  const W = 320, H = 155, M = { t: 10, r: 14, b: 24, l: 42 };
+  const pw = W - M.l - M.r, ph = H - M.t - M.b;
+  const xMin = c.grid[0], xMax = c.grid[c.grid.length - 1];
+
+  const allY = [];
+  c.grid.forEach(gx => { const [lo, hi] = s.physRange(gx); allY.push(lo, hi); });
+  s.models.forEach(mid => c.models[mid].pdp.forEach(dy => allY.push(s.baseline + dy)));
+  const yMin = Math.min(...allY), yMax = Math.max(...allY);
+  const padY = (yMax - yMin) * 0.1 || 0.2;
+  const yLo = yMin - padY, yHi = yMax + padY;
+  const sx = xv => M.l + ((xv - xMin) / (xMax - xMin || 1)) * pw;
+  const sy = yv => M.t + ph - ((yv - yLo) / (yHi - yLo || 1)) * ph;
+
+  // Plausible corridor
+  const topPts = c.grid.map(gx => `${sx(gx).toFixed(1)},${sy(s.physRange(gx)[1]).toFixed(1)}`);
+  const botPts = [...c.grid].reverse().map(gx => `${sx(gx).toFixed(1)},${sy(s.physRange(gx)[0]).toFixed(1)}`);
+  svg.appendChild(el("polygon", { points: topPts.concat(botPts).join(" "), fill: "#059669", opacity: 0.18 }));
+  const physD = c.grid.map((gx, i) => `${i === 0 ? "M" : "L"}${sx(gx).toFixed(1)},${sy(s.physFn(gx)).toFixed(1)}`).join(" ");
+  svg.appendChild(el("path", { d: physD, fill: "none", stroke: "#059669", "stroke-width": 2, "stroke-dasharray": "4 3" }));
+
+  // Baseline line & axis labels
+  svg.appendChild(el("line", { x1: M.l, y1: sy(s.baseline), x2: M.l + pw, y2: sy(s.baseline), stroke: "#cbd5e1", "stroke-dasharray": "3 3", "stroke-width": 1 }));
+  svg.appendChild(el("text", { x: M.l - 5, y: M.t + 8, "text-anchor": "end", fill: "#5b667a", "font-size": 9.5 }, yHi.toFixed(s.dec === 0 ? 1 : 0)));
+  svg.appendChild(el("text", { x: M.l - 5, y: M.t + ph, "text-anchor": "end", fill: "#5b667a", "font-size": 9.5 }, yLo.toFixed(s.dec === 0 ? 1 : 0)));
+  svg.appendChild(el("text", { x: M.l, y: H - 6, "text-anchor": "start", fill: "#5b667a", "font-size": 9.5 }, `${xMin.toFixed(s.dec)}${s.unit}`));
+  svg.appendChild(el("text", { x: M.l + pw, y: H - 6, "text-anchor": "end", fill: "#5b667a", "font-size": 9.5 }, `${xMax.toFixed(s.dec)}${s.unit}`));
+
+  // Model lines
+  s.models.forEach(mid => {
+    const m = state.data.models.find(mm => mm.id === mid);
+    const d = c.models[mid].pdp.map((dy, i) => `${i === 0 ? "M" : "L"}${sx(c.grid[i]).toFixed(1)},${sy(s.baseline + dy).toFixed(1)}`).join(" ");
+    svg.appendChild(el("path", { d, fill: "none", stroke: m.color, "stroke-width": 2.2, "stroke-dasharray": mid === "xgb_mono" ? "5 3" : "" }));
+  });
+
+  // Live vertical cursor & dots
+  const xCur = sx(Math.max(xMin, Math.min(xMax, x)));
+  svg.appendChild(el("line", { x1: xCur, y1: M.t, x2: xCur, y2: M.t + ph, stroke: "#1b2433", "stroke-width": 1.3, "stroke-dasharray": "3 2" }));
+  svg.appendChild(el("circle", { cx: xCur, cy: sy(s.physFn(x)), r: 4, fill: "#059669", stroke: "#fff", "stroke-width": 1.2 }));
+
+  const rowHtml = [
+    `<div class="sim-row phys"><span class="sim-row-left"><span class="swatch" style="background:#059669"></span>Plausible Physiology</span><span class="sim-row-right">${s.fmtVal(s.physFn(x))}<span class="sim-badge ok">Ground Truth</span></span></div>`
+  ];
+  s.models.forEach(mid => {
+    const m = state.data.models.find(mm => mm.id === mid);
+    const { y: dy, slope } = interpCurve(c.grid, c.models[mid].pdp, x);
+    const pred = s.baseline + dy;
+    svg.appendChild(el("circle", { cx: xCur, cy: sy(pred), r: 4, fill: m.color, stroke: "#fff", "stroke-width": 1.2 }));
+    const v = s.verdict(dy, slope);
+    rowHtml.push(`<div class="sim-row"><span class="sim-row-left"><span class="swatch" style="background:${m.color}"></span>${m.label}</span><span class="sim-row-right">${s.fmtVal(pred)}<span class="sim-badge ${v.cls}">${v.txt}</span></span></div>`);
+  });
+  svg.appendChild(el("line", { x1: M.l, y1: M.t + ph, x2: M.l + pw, y2: M.t + ph, stroke: "#1b2433", "stroke-width": 1.1 }));
+  svg.appendChild(el("line", { x1: M.l, y1: M.t, x2: M.l, y2: M.t + ph, stroke: "#1b2433", "stroke-width": 1.1 }));
+  document.getElementById(`sim-rows-${s.id}`).innerHTML = rowHtml.join("");
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   const resp = await fetch("data/explorer_data.json");
   state.data = await resp.json();
 
+  renderSimulators();
   renderLeaderboard();
   renderScatter();
   renderCurveControls();

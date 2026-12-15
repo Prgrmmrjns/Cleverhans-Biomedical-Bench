@@ -73,6 +73,42 @@ a:hover { text-decoration: underline; }
 .kpi-val { font-size: 1.55rem; font-weight: 800; color: var(--ink); line-height: 1.2; }
 .kpi-lbl { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
 
+/* Live Dose Simulators */
+.sim-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.sim-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+.sim-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.sim-head h3 { margin: 0; font-size: 1rem; line-height: 1.25; }
+.sim-sub { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
+.sim-slider-bar {
+  background: var(--soft); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
+}
+.sim-slider-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.82rem; }
+.sim-dose-val { font-family: var(--mono); font-weight: 800; font-size: 0.96rem; color: var(--navy); }
+.sim-play {
+  padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border);
+  background: var(--card); color: var(--ink); font-size: 0.75rem; font-weight: 600; cursor: pointer;
+}
+.sim-play:hover { border-color: var(--navy); color: var(--navy); }
+.sim-slider-bar input[type="range"] { width: 100%; accent-color: var(--navy); cursor: pointer; margin: 0; }
+.sim-rows { display: flex; flex-direction: column; gap: 6px; }
+.sim-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+  background: var(--card); font-size: 0.8rem;
+}
+.sim-row.phys { background: var(--emerald-soft); border-color: #a7f3d0; }
+.sim-row-left { display: flex; align-items: center; gap: 6px; font-weight: 600; min-width: 0; }
+.sim-row-right { display: flex; align-items: center; gap: 7px; font-family: var(--mono); font-weight: 700; white-space: nowrap; }
+.sim-badge { padding: 2px 7px; border-radius: 999px; font-family: var(--sans); font-size: 0.7rem; font-weight: 700; }
+.sim-badge.ok { background: var(--emerald-soft); color: #065f46; }
+.sim-badge.fail { background: var(--vermilion-soft); color: var(--vermilion); }
+.sim-badge.flat { background: var(--soft); color: var(--muted); }
+
 /* Sections */
 section { padding: 46px 0; border-top: 1px solid var(--border); }
 .sec-head { margin-bottom: 22px; }
@@ -237,6 +273,7 @@ footer { padding: 34px 0 44px; border-top: 1px solid var(--border); color: var(-
 }
 
 @media (max-width: 960px) {
+  .sim-grid { grid-template-columns: 1fr; }
   .lb-grid { grid-template-columns: 1fr; }
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
   .sliders { grid-template-columns: 1fr; }
