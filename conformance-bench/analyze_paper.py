@@ -3819,15 +3819,14 @@ def plot_fig_main3_biology_vs_failures(summary: dict[str, Any]) -> None:
 
 
 def plot_fig_main3_failures(summary: dict[str, Any]) -> None:
-    fig = plt.figure(figsize=(12.8, 5.3), facecolor="white")
-    gs = gridspec.GridSpec(1, 2, figure=fig, width_ratios=[1.0, 1.08], wspace=0.34)
+    """Clean single-panel figure: Patient-level ICE reversals masked beneath clean PDPs (all 11 models)."""
+    fig = plt.figure(figsize=(8.6, 4.9), facecolor="white")
+    ax1 = fig.add_subplot(1, 1, 1)
 
-    # --- Panel A: PDP Masking Gap (11 models excluding DoWhy) ---
-    ax1 = fig.add_subplot(gs[0, 0])
     mask = summary["pdp_masking"]["by_model"]
     show_m = [
         "xgb_mono", "ccpfn", "tabm", "tabpfn4_api", "kumo_tabular_api", "tabdpt",
-        "tabicl", "tabpfn3_local", "xgb_tuned", "econml_dml",
+        "tabicl", "tabpfn3_local", "xgb_tuned", "dowhy_gcm", "econml_dml",
     ]
     y = np.arange(len(show_m))
     pdp_v = [mask[m]["fam_macro_pdp_mono_viol"] for m in show_m]
@@ -3835,77 +3834,25 @@ def plot_fig_main3_failures(summary: dict[str, Any]) -> None:
     pct_v = [100.0 * mask[m]["frac_cells_pdp_zero_but_ice_gt0"] for m in show_m]
 
     for i in range(len(show_m)):
-        ax1.plot([pdp_v[i], ice_v[i]], [y[i], y[i]], color="#64748B", lw=2.0, zorder=2)
+        ax1.plot([pdp_v[i], ice_v[i]], [y[i], y[i]], color="#64748B", lw=2.1, zorder=2)
         gap = ice_v[i] - pdp_v[i]
-        if gap > 0.025:
+        if gap > 0.02:
             ax1.text(ice_v[i] + 0.015, y[i], f"+{gap:.2f} ({pct_v[i]:.0f}%)",
-                     ha="left", va="center", fontsize=7.4, color="#1E293B")
-    ax1.scatter(pdp_v, y, s=78, color="#56B4E9", edgecolor="#111111", lw=0.8, label="Mean PDP", zorder=4)
-    ax1.scatter(ice_v, y, s=54, color="#D55E00", edgecolor="#111111", lw=0.8, label="Per-Row ICE", zorder=5)
+                     ha="left", va="center", fontsize=8.0, color="#1E293B")
+    ax1.scatter(pdp_v, y, s=85, color="#2563EB", edgecolor="#0F172A", lw=0.85, label="Mean PDP violation rate", zorder=4)
+    ax1.scatter(ice_v, y, s=62, color="#DC2626", edgecolor="#0F172A", lw=0.85, label="Per-patient ICE violation rate", zorder=5)
     ax1.set_yticks(y)
-    ax1.set_yticklabels([PAPER_SHORT[m] for m in show_m], fontsize=8.4)
+    ax1.set_yticklabels([PAPER_LABELS[m] + ("*" if m in ("xgb_mono", "dowhy_gcm") else "") for m in show_m], fontsize=8.8)
     ax1.invert_yaxis()
-    ax1.set_xlim(-0.03, 0.72)
-    ax1.set_xlabel("Monotonicity Violation Rate ($\\downarrow$)", fontsize=9.0)
-    ax1.set_title("A. Patient Reversals Hidden Under Clean PDPs", fontsize=10.0, pad=8)
-    ax1.legend(loc="upper right", fontsize=7.8, framealpha=0.94)
-    ge9_pct = 100.0 * summary["pdp_masking_sensitivity"]["9pt"]["0.02"]["frac_ge5pct_rev"]
-    ax1.text(0.97, 0.05, f"{ge9_pct:.0f}% of clean K=9 PDPs hide\n$\\geq$5% reversing patients",
-             transform=ax1.transAxes, ha="right", va="bottom", fontsize=7.3, color="#9A3412",
-             bbox=dict(boxstyle="round,pad=0.25", fc="#FFF7ED", ec="#FDBA74", alpha=0.95))
+    ax1.set_xlim(-0.025, 0.56)
+    ax1.set_xlabel("Monotonicity Violation Rate ($\\downarrow$)", fontsize=9.4)
+    ax1.set_title("Patient-Level ICE Reversals Hidden Beneath Population-Average PDPs", fontsize=10.4, fontweight="bold", pad=10)
+    ax1.legend(loc="upper right", fontsize=8.2, framealpha=0.95)
     ax1.grid(axis="x", alpha=0.22, lw=0.6)
+    ax1.text(0.98, 0.04, "*Structural bounds; labels = ICE$-$PDP gap\n(% of tasks with clean PDP yet reversing ICE)",
+             transform=ax1.transAxes, ha="right", va="bottom", fontsize=7.3, color="#475569")
 
-    # --- Panel B: Derived Proxy Clamping vs ALE vs Joint BMI ---
-    ax2 = fig.add_subplot(gs[0, 1])
-    t1sd = compute_tier1_exact_sd()
-    bsa_ab_path = TABLES_DIR / "dubois_bsa_ablation.json"
-    bsa_ab = json.loads(bsa_ab_path.read_text()) if bsa_ab_path.exists() else {}
-    models_b = [
-        "xgb_tuned", "tabm", "dowhy_gcm",
-        "tabpfn3_local", "tabpfn4_api", "kumo_tabular_api", "tabicl", "tabdpt", "ccpfn",
-    ]
-    yb = np.arange(len(models_b))
-    t1_meta = [
-        ("creatinine_egfr", "CKD-EPI", "#0072B2", "o"),
-        ("fib4_liver", "FIB-4", "#009E73", "s"),
-        ("albi_liver", "ALBI", "#8B5CF6", "^"),
-        ("dubois_bsa", "BSA (BMI clamped)", "#D55E00", "D"),
-    ]
-    for tname, tlbl, tcol, tmk in t1_meta:
-        vals = [t1sd[m]["per_task"][tname] for m in models_b]
-        ax2.scatter(vals, yb, s=48 if tname == "dubois_bsa" else 26, color=tcol, marker=tmk,
-                    edgecolor="#111111" if tname == "dubois_bsa" else "white", lw=0.6,
-                    label=tlbl, zorder=5 if tname == "dubois_bsa" else 4)
-    ale_x, ale_y, joint_x, joint_y = [], [], [], []
-    for i, m in enumerate(models_b):
-        rv = [t1sd[m]["per_task"][t] for t, _, _, _ in t1_meta]
-        ax2.plot([min(rv), max(rv)], [i, i], color="#CBD5E1", lw=1.1, zorder=2)
-        if m in bsa_ab:
-            ale_x.append(bsa_ab[m]["ale_vs_ale_rmse_sd"])
-            ale_y.append(i)
-            joint_x.append(bsa_ab[m]["joint_recomputed_rmse_sd"])
-            joint_y.append(i)
-    if ale_x:
-        ax2.scatter(ale_x, ale_y, s=38, facecolor="#0EA5E9", edgecolor="#0C4A6E", marker="v", lw=0.65,
-                    label="BSA (1st-order ALE)", zorder=5)
-    if joint_x:
-        ax2.scatter(joint_x, joint_y, s=60, facecolor="#10B981", edgecolor="#064E3B", marker="*", lw=0.75,
-                    label="BSA (joint BMI=$W/H^2$)", zorder=6)
-    ax2.axhline(2.5, color="#64748B", lw=0.85, ls="--")
-    ax2.set_xscale("log")
-    ax2.set_xlim(0.0005, 1.8)
-    ax2.set_yticks(yb)
-    ax2.set_yticklabels([PAPER_SHORT[m] for m in models_b], fontsize=8.4)
-    ax2.invert_yaxis()
-    ax2.set_xlabel("Exact Curve RMSE vs. Formula (Outcome SDs, log)", fontsize=9.0)
-    ax2.set_title("B. Derived-Feature Clamping & Joint Fix", fontsize=10.0, pad=8)
-    ax2.legend(loc="upper left", fontsize=6.8, framealpha=0.94, handletextpad=0.25)
-    ax2.text(0.03, 0.03, "Joint BMI=$W/H^2$ cuts FM\nerror 10–73$\\times$ ($\\leq$0.03 SD)",
-             transform=ax2.transAxes, ha="left", va="bottom", fontsize=7.1, color="#065F46",
-             bbox=dict(boxstyle="round,pad=0.25", fc="#ECFDF5", ec="#6EE7B7", alpha=0.95))
-    ax2.grid(axis="x", alpha=0.22, lw=0.6)
-
-    save_fig(fig, "fig_main3_three_failures")
+    save_fig(fig, "fig_main5_pdp_masking")
 
 
 def plot_fig_main5_negative_controls(summary: dict[str, Any]) -> None:
@@ -3985,71 +3932,91 @@ def plot_fig_main5_negative_controls(summary: dict[str, Any]) -> None:
 
 
 def plot_fig_main6_causal_stress() -> None:
-    """2-panel causal stress test figure across 8 local models: (A) EGFR Mediation, (B) OOD Shift."""
+    """2-panel figure on causal structure between inputs: (A) Coupled BMI Clamping vs Joint Fix, (B) EGFR Mediation."""
     scm_path = TABLES_DIR / "scm_stress_tests.json"
     if not scm_path.exists():
         return
     scm = json.loads(scm_path.read_text(encoding="utf-8"))
     med = scm.get("mediation_depmap", {})
-    ood = scm.get("ood_shift", {})
 
+    fig = plt.figure(figsize=(13.6, 5.4), facecolor="white")
+    gs = gridspec.GridSpec(1, 2, figure=fig, width_ratios=[1.12, 1.0], wspace=0.28)
+
+    # --- Panel A: Derived-Feature Clamping (Weight -> BMI -> BSA) vs ALE vs Joint Update ---
+    ax1 = fig.add_subplot(gs[0, 0])
+    t1sd = compute_tier1_exact_sd()
+    bsa_ab_path = TABLES_DIR / "dubois_bsa_ablation.json"
+    bsa_ab = json.loads(bsa_ab_path.read_text()) if bsa_ab_path.exists() else {}
+    models_a = [
+        "xgb_tuned", "tabm", "dowhy_gcm",
+        "tabpfn3_local", "tabpfn4_api", "kumo_tabular_api", "tabicl", "tabdpt", "ccpfn",
+    ]
+    ya = np.arange(len(models_a))
+    t1_meta = [
+        ("creatinine_egfr", "CKD-EPI", "#0072B2", "o"),
+        ("fib4_liver", "FIB-4", "#009E73", "s"),
+        ("albi_liver", "ALBI", "#8B5CF6", "^"),
+        ("dubois_bsa", "BSA (BMI clamped)", "#D55E00", "D"),
+    ]
+    for tname, tlbl, tcol, tmk in t1_meta:
+        vals = [t1sd[m]["per_task"][tname] for m in models_a]
+        ax1.scatter(vals, ya, s=48 if tname == "dubois_bsa" else 26, color=tcol, marker=tmk,
+                    edgecolor="#111111" if tname == "dubois_bsa" else "white", lw=0.6,
+                    label=tlbl, zorder=5 if tname == "dubois_bsa" else 4)
+    ale_x, ale_y, joint_x, joint_y = [], [], [], []
+    for i, m in enumerate(models_a):
+        rv = [t1sd[m]["per_task"][t] for t, _, _, _ in t1_meta]
+        ax1.plot([min(rv), max(rv)], [i, i], color="#CBD5E1", lw=1.1, zorder=2)
+        if m in bsa_ab:
+            ale_x.append(bsa_ab[m]["ale_vs_ale_rmse_sd"])
+            ale_y.append(i)
+            joint_x.append(bsa_ab[m]["joint_recomputed_rmse_sd"])
+            joint_y.append(i)
+    if ale_x:
+        ax1.scatter(ale_x, ale_y, s=38, facecolor="#0EA5E9", edgecolor="#0C4A6E", marker="v", lw=0.65,
+                    label="BSA (1st-order ALE)", zorder=5)
+    if joint_x:
+        ax1.scatter(joint_x, joint_y, s=60, facecolor="#10B981", edgecolor="#064E3B", marker="*", lw=0.75,
+                    label="BSA (joint BMI=$W/H^2$)", zorder=6)
+    ax1.axhline(2.5, color="#64748B", lw=0.85, ls="--")
+    ax1.set_xscale("log")
+    ax1.set_xlim(0.0005, 1.8)
+    ax1.set_yticks(ya)
+    ax1.set_yticklabels([PAPER_LABELS[m] + ("*" if m == "dowhy_gcm" else "") for m in models_a], fontsize=8.4)
+    ax1.invert_yaxis()
+    ax1.set_xlabel("Exact Curve RMSE vs. Formula (Outcome SDs, log)", fontsize=8.8)
+    ax1.set_title("A. Coupled Covariates: Weight $\\rightarrow$ BMI $\\rightarrow$ BSA", fontsize=9.8, fontweight="bold", pad=10)
+    ax1.legend(loc="upper left", fontsize=6.9, framealpha=0.94, handletextpad=0.25)
+    ax1.grid(axis="x", alpha=0.22, lw=0.6)
+
+    # --- Panel B: Biological Mediation (EGFR DNA -> mRNA -> Dependency) ---
+    ax2 = fig.add_subplot(gs[0, 1])
     show_models = [
         "tabdpt", "ccpfn", "tabpfn3_local", "tabicl",
         "xgb_tuned", "tabm", "econml_dml",
     ]
-    present = [m for m in show_models if m in med.get("EGFR", {}) and m in ood.get("geuvadis_eur_to_yri", {})]
-
-    fig = plt.figure(figsize=(13.2, 5.4), facecolor="white")
-    gs = gridspec.GridSpec(1, 2, figure=fig, width_ratios=[1.0, 1.05], wspace=0.18)
-
-    # Panel A: EGFR Mediation / d-Separation
-    ax1 = fig.add_subplot(gs[0, 0])
+    present = [m for m in show_models if m in med.get("EGFR", {})]
     y = np.arange(len(present))
     tot_v = [float(np.mean([r["cn_total_sd"] for r in med["EGFR"][m]])) for m in present]
     dir_v = [float(np.mean([r["cn_direct_given_mrna_sd"] for r in med["EGFR"][m]])) for m in present]
     att_v = [float(np.nanmean([r["mediation_attenuation"] for r in med["EGFR"][m]])) for m in present]
 
     h = 0.34
-    xmin_a, xmax_a = -0.35, 1.50
-    ax1.barh(y - h / 2, np.clip(tot_v, xmin_a, xmax_a), height=h, color="#0284C7", alpha=0.85, label="Total CN Effect")
-    ax1.barh(y + h / 2, np.clip(dir_v, xmin_a, xmax_a), height=h, color="#D97706", alpha=0.88, label="Direct CN ($\\mid$ mRNA)")
-    ax1.axvline(0.0, color="#0F172A", lw=0.9)
-    ax1.axhline(3.5, color="#94A3B8", lw=0.85, ls="--")
-    for yi, tv, dv, av in zip(y, tot_v, dir_v, att_v):
-        xpos = max(tv, dv, 0.0) + 0.05
-        ax1.text(xpos, yi, f"{100*av:.0f}%", va="center", ha="left", fontsize=7.5, color="#334155")
-    ax1.set_yticks(y)
-    ax1.set_yticklabels([PAPER_LABELS[m] for m in present], fontsize=8.4)
-    ax1.invert_yaxis()
-    ax1.set_xlim(xmin_a, xmax_a)
-    ax1.set_xlabel("Standardized ICE Effect (SDs)", fontsize=8.8)
-    ax1.set_title("A. DepMap EGFR Mediation Attenuation", fontsize=9.8, pad=36)
-    ax1.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=7.4, framealpha=0.95)
-    ax1.grid(axis="x", alpha=0.22, lw=0.6)
-
-    # Panel B: OOD Spurious-Shift R2
-    ax2 = fig.add_subplot(gs[0, 1])
-    geuv_r2 = [float(np.mean([x["r2_ood"] for x in ood["geuvadis_eur_to_yri"][m]])) for m in present]
-    gdsc_r2 = [float(np.mean([x["r2_ood"] for x in ood["gdsc2_leave_lineage_out"][m]])) for m in present]
-    met_r2 = [float(ood["metabonet_non_aid_to_aid"][m]["r2_ood"]) for m in present]
-
-    w = 0.25
-    xmin_b, xmax_b = -0.45, 0.42
-    ax2.barh(y - w, np.clip(geuv_r2, xmin_b, xmax_b), height=w, color="#059669", alpha=0.88, label="GEUVADIS (EUR$\\to$YRI)")
-    ax2.barh(y, np.clip(gdsc_r2, xmin_b, xmax_b), height=w, color="#7C3AED", alpha=0.85, label="GDSC2 (Lineage)")
-    ax2.barh(y + w, np.clip(met_r2, xmin_b, xmax_b), height=w, color="#EA580C", alpha=0.85, label="MetaboNet (AID)")
+    xmin_b, xmax_b = -0.35, 1.50
+    ax2.barh(y - h / 2, np.clip(tot_v, xmin_b, xmax_b), height=h, color="#0284C7", alpha=0.85, label="Total CN Effect")
+    ax2.barh(y + h / 2, np.clip(dir_v, xmin_b, xmax_b), height=h, color="#D97706", alpha=0.88, label="Direct CN ($\\mid$ mRNA)")
     ax2.axvline(0.0, color="#0F172A", lw=0.9)
     ax2.axhline(3.5, color="#94A3B8", lw=0.85, ls="--")
-    for yi, g_v in zip(y, geuv_r2):
-        if g_v < xmin_b:
-            ax2.text(xmin_b + 0.015, yi - w, f"{g_v:.2f}*", va="center", ha="left", fontsize=7.0, fontweight="bold", color="white")
+    for yi, tv, dv, av in zip(y, tot_v, dir_v, att_v):
+        xpos = max(tv, dv, 0.0) + 0.05
+        ax2.text(xpos, yi, f"{100*av:.0f}%", va="center", ha="left", fontsize=7.8, color="#334155")
     ax2.set_yticks(y)
-    ax2.set_yticklabels([])
+    ax2.set_yticklabels([PAPER_LABELS[m] for m in present], fontsize=8.4)
     ax2.invert_yaxis()
     ax2.set_xlim(xmin_b, xmax_b)
-    ax2.set_xlabel("OOD Held-out $R^2$ ($\\uparrow$; *DML clipped)", fontsize=8.8)
-    ax2.set_title("B. Out-of-Distribution Population Shift", fontsize=9.8, pad=36)
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, fontsize=7.1, framealpha=0.95)
+    ax2.set_xlabel("Standardized ICE Effect (SDs)", fontsize=8.8)
+    ax2.set_title("B. Biological Mediation: EGFR DNA $\\rightarrow$ mRNA", fontsize=9.8, fontweight="bold", pad=10)
+    ax2.legend(loc="lower right", fontsize=7.6, framealpha=0.95)
     ax2.grid(axis="x", alpha=0.22, lw=0.6)
 
     save_fig(fig, "fig_main6_causal_stress")

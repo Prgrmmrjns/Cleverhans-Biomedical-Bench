@@ -66,7 +66,7 @@
 
 | Bucket | Scope | Families / Tasks | What It Audits |
 | :--- | :--- | :--- | :--- |
-| **Identifiable Tasks** | Exact clinical equations, randomized/protocolized trials, genetic anchors, and controlled observational panels | 12 families / 29 tasks (`NHANES` CKD-EPI, FIB-4, ALBI, Du Bois BSA; `FDA ECG-RDVQ` ITT & PK/PD; PhysioNet exercise ramps; `GEUVADIS` *cis*-eQTL; `CGMacros`; `DepMap`/`CCLE`; `GDSC2`) | Patient-level sign agreement, shape smoothness, paired negative-control selectivity (collinear & orthogonal), exact-law fidelity, PDP masking, joint-BMI counterfactuals, mediation, and OOD transfer |
+| **Identifiable Tasks** | Exact clinical equations, randomized/protocolized trials, genetic anchors, and controlled observational panels | 12 families / 29 tasks (`NHANES` CKD-EPI, FIB-4, ALBI, Du Bois BSA; `FDA ECG-RDVQ` ITT & PK/PD; PhysioNet exercise ramps; `GEUVADIS` *cis*-eQTL; `CGMacros`; `DepMap`/`CCLE`; `GDSC2`) | Patient-level sign agreement, shape smoothness, paired negative-control selectivity (collinear & orthogonal), exact-law fidelity, PDP masking, joint-BMI counterfactuals, and biological mediation |
 | **Confounded Clinical Traps** | Closed-loop clinical titration and unmeasured confounding by indication | 6 families / 7 tasks (`VitalDB` propofol/sevoflurane/desflurane/ventilation/phenylephrine; `MetaboNet` T1D CGM across 13 open cohorts; `NHANES` antihypertensive therapy) | Exposes slope compression, curve oscillation, and sign inversion when reactive treatment decisions depend on unmeasured disease severity |
 
 ---
@@ -109,7 +109,7 @@ python run_paper_benchmark.py --model my_model --seeds 0 1 2 --out results/paper
 ## Repository Layout
 
 - `manuscript_bench/` — *BMC Medical Research Methodology* manuscript (`main.tex`, `main.pdf`, `cover_letter.md`, `references.bib`, `tables/`, `figs/`).
-- `conformance-bench/` — Task loaders (`tasks/`), ICE conformance metrics (`conformance/metrics.py`), model wrappers (`conformance/models.py`), deterministic benchmark runner (`run_paper_benchmark.py`), causal mediation & OOD stress tests (`run_scm_stress_tests.py`), vector schematic generators (`schematics.py`, `lucide_icons.py`), statistical/figure pipeline (`analyze_paper.py`), unit tests (`test_paper_metrics.py`), and per-seed JSON results (`results/paper_v1/`).
+- `conformance-bench/` — Task loaders (`tasks/`), ICE conformance metrics (`conformance/metrics.py`), model wrappers (`conformance/models.py`), deterministic benchmark runner (`run_paper_benchmark.py`), mediation stress tests (`run_scm_stress_tests.py`), vector schematic generators (`schematics.py`, `lucide_icons.py`), statistical/figure pipeline (`analyze_paper.py`), unit tests (`test_paper_metrics.py`), and per-seed JSON results (`results/paper_v1/`).
 - `docs/` — Static GitHub Pages site & interactive leaderboard (`index.html`, `app.js`, `styles.css`, `data/leaderboard.json`, `assets/`).
 - `BENCHMARK_DATASETS.md` — Dataset catalogue, checksums, and upstream open-access download instructions (no raw third-party datasets are redistributed in git).
 

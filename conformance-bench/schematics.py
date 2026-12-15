@@ -544,8 +544,8 @@ def fig_overview() -> str:
     x, w = steps_x[3], steps_w[3]
     audits = [
         ("filter", "Negative controls", "slopes on null features", TRUE),
+        ("combine", "Coupled covariates", "joint BMI = weight / height²", TRUE),
         ("git-fork", "Mediation", "CN → mRNA → dependency", TRUE),
-        ("shuffle", "Population shift", "ancestry · lineage · device", TRUE),
         ("triangle-alert", "Confounded-trap guardrail", "sign agreement on traps", SPUR),
     ]
     for k, (ic, name, desc, col) in enumerate(audits):
