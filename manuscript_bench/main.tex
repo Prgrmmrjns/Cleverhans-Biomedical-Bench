@@ -266,9 +266,16 @@ First, on the Du~Bois body surface area law ($\mathrm{BSA} = 0.007184 \cdot \mat
 Second, across the seven local models in Broad DepMap cancer cells (Fig.~\ref{fig:causal_stress}B), extra EGFR DNA copies raise EGFR mRNA, driving cell dependency ($\mathrm{DNA} \to \mathrm{mRNA} \to \text{dependency}$). Holding EGFR mRNA fixed blocked 87\% of the direct copy-number effect in tuned XGBoost, versus only 36\% in TabPFN-v3 and 42\% in CCPFN---showing that both transformers kept raw DNA shortcuts rather than relying on the mediator.
 
 \FloatBarrier
-\section{Supplementary Tables}\label{app:all_tasks}
+\section{Exact Clinical Formulas and Supplementary Tables}\label{app:all_tasks}
 
-Tables~\ref{tab:tasks}--\ref{tab:supp_all_tasks_conf} list all 18 task families and per-task 3-seed $R^2$ and Sign/MV across all 36 tasks for the 11 evaluated models.
+For the four analytical calibration tasks computed on NHANES 2021--2023 covariates, exact ground-truth curves are defined by:
+\begin{align*}
+\mathrm{eGFR} &= 142 \cdot \min(\mathrm{SCr}/\kappa,\, 1)^{\alpha} \cdot \max(\mathrm{SCr}/\kappa,\, 1)^{-1.200} \cdot 0.9938^{\mathrm{Age}} \cdot 1.012^{\mathbb{I}_{\mathrm{female}}}, \\
+\mathrm{FIB\text{-}4} &= \frac{\mathrm{Age} \cdot \mathrm{AST}}{\mathrm{Platelets} \cdot \sqrt{\mathrm{ALT}}}, \qquad
+\mathrm{ALBI} = 0.66\,\log_{10}(\mathrm{Bilirubin}) - 0.085\,\mathrm{Albumin}, \\
+\mathrm{BSA} &= 0.007184 \cdot \mathrm{Weight}^{0.425} \cdot \mathrm{Height}^{0.725},
+\end{align*}
+where $\mathrm{SCr}$ is serum creatinine (mg/dL) with $(\kappa, \alpha) = (0.7, -0.241)$ for females and $(0.9, -0.302)$ for males; $\mathrm{AST}$ and $\mathrm{ALT}$ are in U/L, $\mathrm{Platelets}$ in $10^9$/L, $\mathrm{Bilirubin}$ in $\mu\text{mol/L}$, $\mathrm{Albumin}$ in g/L, $\mathrm{Weight}$ in kg, and $\mathrm{Height}$ in cm. On all non-equation tasks, ground truth specifies causal direction and monotonicity over the 5th--95th percentile sweep grid rather than a closed-form equation. Tables~\ref{tab:tasks}--\ref{tab:supp_all_tasks_conf} list all 18 task families and per-task 3-seed $R^2$ and Sign/MV across all 36 tasks for the 11 evaluated models.
 
 \inputfittable{tables/table1_tasks.tex}
 \inputfittable{tables/supp_all_tasks.tex}
