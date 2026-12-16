@@ -28,7 +28,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/fig_main1_overview.png" alt="Clever Hans Biomedical Bench: 36 Tasks, 2 Buckets, and PCS Evaluation Protocol" width="100%" />
+  <img src="docs/assets/fig_main1_overview.png" alt="Clever Hans Biomedical Bench: causal relations and expected physiological conformance" width="100%" />
 </p>
 
 <p align="center">

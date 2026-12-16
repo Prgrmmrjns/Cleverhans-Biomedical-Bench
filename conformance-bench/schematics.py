@@ -2,7 +2,7 @@
 
 Writes two hand-laid-out SVG figures (rendered to PDF/PNG by analyze_paper.py via rsvg-convert):
   manuscript_bench/figs/fig_intro_spurious.svg  (Fig. 1: how spurious correlations arise)
-  manuscript_bench/figs/fig_main1_overview.svg  (Fig. 2: benchmark and audit protocol)
+  manuscript_bench/figs/fig_main1_overview.svg  (Fig. 2: causal relations and expected conformance)
 
 Icons: Lucide (ISC License), embedded from lucide_icons.py.
 Run:  PYTHONDONTWRITEBYTECODE=1 python3 conformance-bench/schematics.py
@@ -304,266 +304,294 @@ def fig_intro() -> str:
 
 
 # ===========================================================================
-# Figure 2: benchmark architecture and patient-level audit protocol
+# Figure 2: causal relations and expected physiological conformance
 # ===========================================================================
 def mini_axes(s: Svg, x, y, w, h):
     s.line(x, y + h, x + w, y + h, stroke=INK, sw=0.9)
     s.line(x, y + h, x, y, stroke=INK, sw=0.9)
 
 
-def fig_overview() -> str:
-    W, H = 1240, 676
+def tw(text: str, size: float, weight: int = 400) -> float:
+    """Rough text-width estimate (px) for Helvetica-like fonts."""
+    w = 0.0
+    for ch in text:
+        if ch in "il.,:;|!' ()[]·":
+            w += 0.30
+        elif ch in "mwMW":
+            w += 0.86
+        elif ch.isupper():
+            w += 0.68
+        else:
+            w += 0.56
+    return w * size * (1.06 if weight >= 600 else 1.0)
+
+
+def pill(s: Svg, x, cy, text, kind="true", size=11.0, h=22) -> float:
+    styles = {"true": (TRUE_T, TRUE, TRUE_D), "out": (NODE, "#7A8496", INK), "hid": (HID_T, HID, HID_D)}
+    f, st, c = styles[kind]
+    w = tw(text, size, 600) + 18
+    s.rect(x, cy - h / 2, w, h, rx=h / 2, fill=f, stroke=st, sw=1.3, dash="4 3" if kind == "hid" else None)
+    s.text(x + w / 2, cy + size * 0.36, text, size=size, weight=600, fill=c, anchor="middle")
+    return w
+
+
+def sign_badge(s: Svg, cx, cy, sign, color=TRUE, dark=TRUE_D):
+    s.circle(cx, cy, 9.5, fill=WHITE, stroke=color, sw=1.5)
+    s.text(cx, cy + 4.4, sign, size=12.5, weight=700, fill=dark, anchor="middle")
+
+
+def _curve_pts(kind: str) -> list[tuple[float, float]]:
+    us = [i / 24 for i in range(25)]
+    if kind == "down_convex":
+        return [(u, 0.08 + 0.84 * math.exp(-2.8 * u)) for u in us]
+    if kind == "up_lin":
+        return [(u, 0.12 + 0.76 * u) for u in us]
+    if kind == "down_lin":
+        return [(u, 0.88 - 0.76 * u) for u in us]
+    if kind == "log_up":
+        return [(u, 0.10 + 0.80 * math.log10(1 + 9 * u)) for u in us]
+    if kind == "power_up":
+        return [(u, 0.10 + 0.80 * u ** 0.55) for u in us]
+    if kind == "sat_up":
+        return [(u, 0.10 + 0.80 * (1 - math.exp(-3 * u)) / (1 - math.exp(-3))) for u in us]
+    if kind == "raw_up":
+        return [(u, 0.30 + 0.45 * u) for u in us]
+    if kind == "raw_down":
+        return [(u, 0.62 - 0.40 * u) for u in us]
+    if kind == "raw_flat":
+        return [(u, 0.55 + 0.05 * math.sin(7 * u) - 0.04 * u) for u in us]
+    raise KeyError(kind)
+
+
+def sketch(s: Svg, px, py, pw, ph, kind, color, sw=2.3, dash=None, dot_fill=None):
+    def X(u):
+        return px + 8 + u * (pw - 16)
+
+    def Y(v):
+        return py + ph - 7 - v * (ph - 14)
+
+    if kind in ("step_up", "step_down", "rawstep_up"):
+        a, b = {"step_up": (0.22, 0.80), "step_down": (0.80, 0.22), "rawstep_up": (0.45, 0.78)}[kind]
+        s.line(X(0.18), Y(a), X(0.82), Y(b), stroke=color, sw=sw, dash=dash)
+        for u, v in ((0.18, a), (0.82, b)):
+            s.circle(X(u), Y(v), 4.2, fill=dot_fill or color, stroke=color, sw=1.2)
+        return
+    if kind == "steps3":
+        for u, v in ((0.15, 0.22), (0.5, 0.5), (0.85, 0.78)):
+            s.line(X(u) - 11, Y(v), X(u) + 11, Y(v), stroke=color, sw=2.6)
+            for du, dv in ((-6, 5), (-2, -4), (3, 3), (7, -6)):
+                s.circle(X(u) + du, Y(v) + dv, 1.7, fill="#8FA7D2")
+        s.line(X(0.15), Y(0.22), X(0.85), Y(0.78), stroke=color, sw=1.0, dash="3 3")
+        return
+    pts = _curve_pts(kind)
+    d = "M" + " L".join(f"{X(u):.1f} {Y(v):.1f}" for u, v in pts)
+    s.path(d, stroke=color, sw=sw, dash=dash)
+
+
+def rel_card(s: Svg, x, y, w, h, d: dict, trap=False):
+    edge = "#F0D3CE" if trap else "#D3DDEE"
+    s.rect(x, y, w, h, rx=11, fill=WHITE, stroke=edge, sw=1)
+    s.text(x + 14, y + 22, d["title"], size=12.6, weight=700)
+    s.text(x + w - 14, y + 22, d["n"], size=10.5, fill=MUTE, anchor="end")
+    cf, cc = (SPUR_T, SPUR_D) if trap else (TRUE_T, TRUE_D)
+    cwid = tw(d["anchor"], 9.8, 600) + 16
+    s.rect(x + 14, y + 30, cwid, 17, rx=8.5, fill=cf)
+    s.text(x + 14 + cwid / 2, y + 42.2, d["anchor"], size=9.8, weight=600, fill=cc, anchor="middle")
+
+    # expected-curve sketch (right)
+    px, py, pw_, ph = x + w - 116, y + 34, 100, 62
+    s.rect(px - 4, py - 4, pw_ + 8, ph + 8, rx=6, fill=TRUE_TT if not trap else "#FFF8F6")
+    mini_axes(s, px, py, pw_, ph)
+    if trap:
+        sketch(s, px, py, pw_, ph, d["raw"], SPUR, sw=2.0, dash="4 3", dot_fill=WHITE)
+    sketch(s, px, py, pw_, ph, d["curve"], TRUE)
+    s.text(px + pw_ / 2, py + ph + 14, d["xlab"], size=9.6, fill=MUTE, anchor="middle")
+
+    # causal diagram (left)
+    if not trap:
+        cy = y + 70
+        x0 = x + 14
+        ew = pill(s, x0, cy, d["exp"], "true")
+        ax0, ax1 = x0 + ew + 3, x0 + ew + 47
+        s.line(ax0, cy, ax1, cy, stroke=TRUE, sw=2.2, marker="aTrue")
+        sign_badge(s, (ax0 + ax1) / 2 - 1, cy, d["sign"])
+        pill(s, ax1 + 3, cy, d["out"], "out")
+        s.text(x + 14, y + 99, d["extra"], size=10.2, fill=MUTE)
+        if d.get("nulls"):
+            s.circle(x + 20.5, y + 111.5, 6.2, fill=WHITE, stroke=FAINT, sw=1.1, dash="2.2 1.8")
+            s.text(x + 20.5, y + 114.6, "0", size=8.4, weight=700, fill=MUTE, anchor="middle")
+            s.text(x + 31, y + 115, d["nulls"], size=10.2, fill=MUTE)
+        else:
+            s.text(x + 14, y + 115, d["note"], size=10.2, fill=MUTE, italic=True)
+    else:
+        cy = y + 92
+        x0 = x + 14
+        ew = pill(s, x0, cy, d["exp"], "true")
+        ax0, ax1 = x0 + ew + 3, x0 + ew + 47
+        s.line(ax0, cy, ax1, cy, stroke=TRUE, sw=2.2, marker="aTrue")
+        sign_badge(s, (ax0 + ax1) / 2 - 1, cy, d["sign"])
+        ow = pill(s, ax1 + 3, cy, d["out"], "out")
+        mid = (x0 + ax1 + 3 + ow) / 2
+        hwid = tw(d["conf"], 10.4, 600) + 16
+        hx = mid - hwid / 2
+        hcy = y + 62
+        pill(s, hx, hcy, d["conf"], "hid", size=10.4, h=19)
+        s.line(hx + 10, hcy + 9.5, x0 + ew * 0.55, cy - 12, stroke=HID, sw=1.4, dash="4 3", marker="aHid")
+        s.line(hx + hwid - 10, hcy + 9.5, ax1 + 3 + ow * 0.45, cy - 12, stroke=HID, sw=1.4, dash="4 3", marker="aHid")
+        s.text(x + 14, y + 118, d["note"], size=10.0, weight=500, fill=SPUR_D)
+
+
+IDENT_CARDS = [
+    dict(title="CKD-EPI 2021 eGFR", n="1 task", anchor="exact formula · NHANES", exp="creatinine", sign="−",
+         out="eGFR", extra="exact law in creatinine, age, and sex", nulls="urea, uric acid · albumin, glucose",
+         curve="down_convex", xlab="creatinine"),
+    dict(title="FIB-4 fibrosis index", n="1 task", anchor="exact formula · NHANES", exp="AST", sign="+",
+         out="FIB-4", extra="also ALT (−) and platelets (−)", nulls="GGT, ALP, bilirubin · creatinine",
+         curve="up_lin", xlab="AST"),
+    dict(title="ALBI liver reserve", n="1 task", anchor="exact formula · NHANES", exp="bilirubin", sign="+",
+         out="ALBI", extra="log law; also albumin (−)", nulls="AST, ALT, GGT, ALP · creatinine, K⁺",
+         curve="log_up", xlab="bilirubin"),
+    dict(title="Du Bois body surface area", n="1 task", anchor="exact formula · NHANES", exp="weight", sign="+",
+         out="BSA", extra="power law; also height (+)", nulls="BMI, waist, arm · age, sex",
+         curve="power_up", xlab="weight"),
+    dict(title="Drug QTc (drug level)", n="1 task", anchor="randomized crossover", exp="drug level", sign="+",
+         out="QTc", extra="dofetilide, quinidine, ranolazine", nulls="verapamil level",
+         curve="up_lin", xlab="plasma level"),
+    dict(title="Drug QTc (assigned arm)", n="1 task", anchor="randomized crossover", exp="drug arm", sign="+",
+         out="QTc", extra="assigned arm vs. placebo at peak", nulls="verapamil arm",
+         curve="step_up", xlab="placebo · drug"),
+    dict(title="Graded exercise", n="3 tasks", anchor="protocol ramp", exp="speed / power", sign="+",
+         out="HR · VO₂", extra="workload is set by the protocol", note="no negative controls in this family",
+         curve="up_lin", xlab="workload"),
+    dict(title="cis-eQTL genetics", n="8 genes", anchor="germline genotype", exp="SNP dosage", sign="±",
+         out="gene mRNA", extra="sign fixed per gene: 7 up, 1 down", nulls="4 unlinked SNPs per gene",
+         curve="steps3", xlab="0 · 1 · 2 alleles"),
+    dict(title="Postprandial glucose", n="1 task", anchor="measured panel · CGMacros", exp="net carbs", sign="+",
+         out="glucose peak", extra="also fibre (−)", note="adjusted: other macros, baseline, A1c",
+         curve="up_lin", xlab="net carbs"),
+    dict(title="Copy number → mRNA", n="6 genes", anchor="measured panel · DepMap", exp="copy number", sign="+",
+         out="mRNA", extra="CCND1, CDK4, EGFR, ERBB2, MDM2, MYC", nulls="4 co-amplified neighbours · 2 distant",
+         curve="sat_up", xlab="copy number"),
+    dict(title="mRNA → protein", n="2 genes", anchor="measured panel · CCLE", exp="mRNA", sign="+",
+         out="protein", extra="ERBB2 and EGFR", nulls="4 co-amplified neighbour mRNAs",
+         curve="up_lin", xlab="mRNA"),
+    dict(title="Drug sensitivity", n="3 drugs", anchor="measured panel · GDSC2", exp="TP53 / BRAF / ERBB2",
+         sign="±", out="IC₅₀", extra="TP53 mut (+), BRAF mut (−), ERBB2 CN (−)",
+         nulls="passenger mutations · 17q12 neighbours", curve="step_down", xlab="wild-type · altered"),
+]
+
+TRAP_CARDS = [
+    dict(title="Type 1 diabetes CGM", n="1 task", anchor="meal-compensated dosing", conf="meal carbs",
+         exp="insulin on board", sign="−", out="glucose", note="boluses follow meals → slope flips upward",
+         curve="down_lin", raw="raw_up", xlab="insulin on board"),
+    dict(title="Propofol → BIS", n="1 task", anchor="intraoperative titration", conf="surgical stimulus",
+         exp="propofol", sign="−", out="BIS", note="dosed up when stimulation lightens sleep",
+         curve="down_lin", raw="raw_flat", xlab="effect-site level"),
+    dict(title="Volatile agents → BIS", n="2 tasks", anchor="intraoperative titration", conf="surgical stimulus",
+         exp="sevo / des", sign="−", out="BIS", note="gas titrated to BIS → slope compressed",
+         curve="down_lin", raw="raw_flat", xlab="end-tidal agent"),
+    dict(title="Ventilation → EtCO₂", n="1 task", anchor="closed-loop feedback", conf="CO₂ load",
+         exp="minute ventilation", sign="−", out="EtCO₂", note="raised whenever EtCO₂ climbs → flattened",
+         curve="down_lin", raw="raw_flat", xlab="minute ventilation"),
+    dict(title="Phenylephrine → MAP", n="1 task", anchor="confounding by indication", conf="hypotension",
+         exp="phenylephrine", sign="+", out="MAP", note="started for low pressure → slope flips down",
+         curve="up_lin", raw="raw_down", xlab="infusion rate"),
+    dict(title="Antihypertensives → SBP", n="1 task", anchor="confounding by indication", conf="untreated BP",
+         exp="BP drug", sign="−", out="SBP", note="trials −8 to −12 mmHg; records point up",
+         curve="step_down", raw="rawstep_up", xlab="off · on drug"),
+]
+
+
+def fig_relations() -> str:
+    W, H = 1240, 1086
     s = Svg(W, H)
 
-    # =========================== panel a ===========================
-    s.text(14, 30, "A", size=17, weight=700)
-    # identifiable block
-    bx, by, bw, bh = 36, 12, 790, 248
+    # legend row
+    y = 20
+    lx = 150
+    s.line(lx, y, lx + 30, y, stroke=TRUE, sw=2.4, marker="aTrue")
+    sign_badge(s, lx + 14, y, "+")
+    s.text(lx + 42, y + 4.5, "known causal effect and its sign", size=12, weight=500, fill=TRUE_D)
+    lx2 = lx + 258
+    s.circle(lx2 + 8, y, 7.5, fill=WHITE, stroke=FAINT, sw=1.2, dash="2.4 2")
+    s.text(lx2 + 8, y + 3.4, "0", size=9, weight=700, fill=MUTE, anchor="middle")
+    s.text(lx2 + 22, y + 4.5, "negative control (linked · unlinked): no effect", size=12, weight=500, fill=MUTE)
+    lx3 = lx2 + 330
+    s.rect(lx3, y - 8, 22, 16, rx=8, fill=HID_T, stroke=HID, sw=1.2, dash="3 2.4")
+    s.text(lx3 + 30, y + 4.5, "unmeasured driver", size=12, weight=500, fill=HID_D)
+    lx4 = lx3 + 158
+    s.line(lx4, y, lx4 + 28, y, stroke=TRUE, sw=2.4)
+    s.line(lx4 + 108, y, lx4 + 136, y, stroke=SPUR, sw=2.0, dash="4 3")
+    s.text(lx4 + 34, y + 4.5, "expected", size=12, weight=500, fill=TRUE_D)
+    s.text(lx4 + 142, y + 4.5, "raw association", size=12, weight=500, fill=SPUR_D)
+
+    cw, ch, gx, gy = 380, 124, 11, 10
+
+    # ---------------- panel A: identifiable relations ----------------
+    bx, by, bw = 36, 40, 1190
+    bh = 42 + 4 * (ch + gy) - gy + 14
+    s.text(14, by + 24, "A", size=17, weight=700)
     s.rect(bx, by, bw, bh, rx=14, fill=TRUE_TT, stroke="#C9D7EE", sw=1)
-    s.badge("check", bx + 24, by + 24, 11, fill=TRUE, size=13, sw=2.6)
-    s.text(bx + 42, by + 29, "Identifiable tasks", size=14, weight=700, fill=TRUE_D)
-    s.text(bx + 172, by + 29, "29 tasks · 12 families · causal direction anchored by design", size=12, fill=MUTE)
+    s.badge("check", bx + 24, by + 22, 11, fill=TRUE, size=13, sw=2.6)
+    s.text(bx + 42, by + 27, "Identifiable tasks", size=14, weight=700, fill=TRUE_D)
+    s.text(bx + 176, by + 27, "29 tasks · 12 families · direction fixed by a formula, randomization, a protocol, "
+           "genotype, or a measured panel with negative controls", size=11.6, fill=MUTE)
+    for k, d in enumerate(IDENT_CARDS):
+        r, c = divmod(k, 3)
+        rel_card(s, bx + 14 + c * (cw + gx), by + 42 + r * (ch + gy), cw, ch, d)
 
-    cards = [
-        ("calculator", "Clinical equations", "4 tasks", "CKD-EPI · FIB-4 · ALBI · BSA", "exact analytical law"),
-        ("heart-pulse", "Trials & protocols", "5 tasks", "FDA ECG trial · exercise ramps", "randomized or graded dose"),
-        ("split", "Mendelian genetics", "8 tasks", "GEUVADIS cis-eQTL", "random allele inheritance"),
-        ("microscope", "Omics & metabolic", "12 tasks", "DepMap · GDSC2 · CGMacros", "paired negative controls"),
+    # ---------------- panel B: confounded clinical traps ----------------
+    by2 = by + bh + 14
+    bh2 = 42 + 2 * (ch + gy) - gy + 14
+    s.text(14, by2 + 24, "B", size=17, weight=700)
+    s.rect(bx, by2, bw, bh2, rx=14, fill=SPUR_TT, stroke="#F0C9C3", sw=1)
+    s.badge("triangle-alert", bx + 24, by2 + 22, 11, fill=SPUR, size=13, sw=2.4)
+    s.text(bx + 42, by2 + 27, "Confounded clinical traps", size=14, weight=700, fill=SPUR_D)
+    s.text(bx + 232, by2 + 27, "7 tasks · 6 families · true direction known from trials and pharmacology, "
+           "but care decisions bias the records", size=11.6, fill=MUTE)
+    for k, d in enumerate(TRAP_CARDS):
+        r, c = divmod(k, 3)
+        rel_card(s, bx + 14 + c * (cw + gx), by2 + 42 + r * (ch + gy), cw, ch, d, trap=True)
+
+    # ---------------- panel C: expectations -> audit metrics ----------------
+    by3 = by2 + bh2 + 14
+    bh3 = 110
+    s.text(14, by3 + 24, "C", size=17, weight=700)
+    s.rect(bx, by3, bw, bh3, rx=14, fill=PANEL, stroke=LINE, sw=1)
+    s.text(bx + 20, by3 + 26, "From expected physiology to audit metrics", size=14, weight=700)
+    s.text(bx + 330, by3 + 26, "each causal probe is swept for every held-out patient (ICE curves)",
+           size=11.6, fill=MUTE)
+    boxes = [
+        ("trending-up", "Correct direction", "Sign agreement", "share of patients moving the right way"),
+        ("chart-spline", "Monotone shape", "Smoothness", "no zig-zag above 0.02 SD"),
+        ("filter", "Null controls stay flat", "Selectivity", "|causal| / (|causal| + |unlinked null|)"),
+        ("calculator", "Exact formula known", "Fidelity", "error vs. formula (separate)"),
     ]
-    cw, ch, cg = 182, 196, 10
-    for k, (ic, title, n, src, why) in enumerate(cards):
-        cx = bx + 14 + k * (cw + cg)
-        cy = by + 46
-        s.rect(cx, cy, cw, ch, rx=11, fill=WHITE, stroke="#D3DDEE", sw=1)
-        s.badge(ic, cx + 26, cy + 26, 16, fill=TRUE, size=17, sw=2.0)
-        s.text(cx + 50, cy + 23, title, size=12, weight=700)
-        s.text(cx + 50, cy + 38, n, size=11.2, fill=MUTE)
-        gx, gy, gw, gh = cx + 22, cy + 56, cw - 40, 74
-        s.rect(cx + 10, cy + 50, cw - 20, 88, rx=7, fill=TRUE_TT)
-        if k == 0:
-            mini_axes(s, gx, gy + 4, gw, gh - 8)
-            s.path(f"M{gx + 4} {gy + 10} C{gx + 40} {gy + 52} {gx + 80} {gy + 60} {gx + gw - 4} {gy + 62}",
-                   stroke=INK, sw=1.6, dash="4 3")
-            s.path(f"M{gx + 4} {gy + 12} C{gx + 40} {gy + 54} {gx + 80} {gy + 62} {gx + gw - 4} {gy + 64}",
-                   stroke=TRUE, sw=2.2)
-            s.text(gx + gw - 4, gy + 18, "known f*(x)", size=11.2, weight=700, fill=TRUE_D, anchor="end")
-            s.text(gx + gw / 2, gy + gh + 10, "creatinine", size=11.4, fill=MUTE, anchor="middle")
-        elif k == 1:
-            mini_axes(s, gx, gy + 4, gw, gh - 8)
-            pts = [(10, 56), (32, 50), (56, 41), (80, 33), (104, 25), (128, 16)]
-            for dx, dy in pts:
-                s.circle(gx + dx, gy + dy, 2.8, fill=TRUE)
-            s.line(gx + 6, gy + 59, gx + 134, gy + 13, stroke=TRUE, sw=1.8)
-            s.text(gx + gw - 2, gy + 60, "monotone", size=11.2, weight=700, fill=TRUE_D, anchor="end")
-            s.text(gx + gw / 2, gy + gh + 10, "workload or dose", size=11.4, fill=MUTE, anchor="middle")
-        elif k == 2:
-            mini_axes(s, gx, gy + 4, gw, gh - 8)
-            for j, (mx, my) in enumerate([(26, 52), (70, 38), (114, 22)]):
-                for dx, dy in [(-7, 5), (-2, -4), (4, 3), (8, -6), (0, 8)]:
-                    s.circle(gx + mx + dx, gy + my + dy, 2.2, fill="#8FA7D2")
-                s.line(gx + mx - 12, gy + my, gx + mx + 12, gy + my, stroke=TRUE_D, sw=2.2)
-                s.text(gx + mx, gy + gh + 10, ["0", "1", "2"][j], size=11.4, fill=MUTE, anchor="middle")
-            s.text(gx + gw + 10, gy + gh + 10, "alleles", size=9.8, fill=MUTE, anchor="end")
-        else:
-            A = (gx + 18, gy + 26)
-            Bm = (gx + 72, gy + 26)
-            C = (gx + 128, gy + 26)
-            N = (gx + 72, gy + 60)
-            for p, lab, kind in [(A, "CN", "true"), (Bm, "mRNA", "true"), (C, "Y", "neutral")]:
-                s.circle(*p, 13 if lab != "mRNA" else 16, fill=TRUE_T if kind == "true" else NODE,
-                         stroke=TRUE if kind == "true" else "#7A8496", sw=1.3)
-                s.text(p[0], p[1] + 3.5, lab, size=9.2 if lab == "mRNA" else 10, weight=700,
-                       fill=TRUE_D if kind == "true" else INK, anchor="middle")
-            arrow_between(s, *A, 13, *Bm, 16, TRUE, "aTrue", sw=1.6, gap=2)
-            arrow_between(s, *Bm, 16, *C, 13, TRUE, "aTrue", sw=1.6, gap=2)
-            s.circle(*N, 10, fill=WHITE, stroke=FAINT, sw=1.3, dash="3 2")
-            s.text(N[0], N[1] + 3.5, "0", size=11.4, weight=700, fill=MUTE, anchor="middle")
-            s.text(N[0] + 15, N[1] + 3.5, "null control", size=11.4, fill=MUTE)
-        s.text(cx + 12, cy + 159, src, size=11.4, weight=600, fill=TRUE_D)
-        s.text(cx + 12, cy + 176, why, size=11.2, fill=MUTE)
-
-    # confounded block
-    rx_, ry_, rw_, rh_ = 838, 12, 388, 248
-    s.rect(rx_, ry_, rw_, rh_, rx=14, fill=SPUR_TT, stroke="#F0C9C3", sw=1)
-    s.badge("triangle-alert", rx_ + 24, ry_ + 24, 11, fill=SPUR, size=13, sw=2.4)
-    s.text(rx_ + 42, ry_ + 29, "Confounded clinical traps", size=14, weight=700, fill=SPUR_D)
-    s.text(rx_ + 42, ry_ + 45, "7 tasks · 6 families · direction not identifiable", size=12, fill=MUTE)
-    rows = [
-        ("pill", "Indication bias", "NHANES antihypertensives", ("severity", "BP drug", "SBP")),
-        ("syringe", "Compensatory dosing", "MetaboNet T1D (13 cohorts)", ("meals", "insulin", "glucose")),
-        ("wind", "Intraoperative titration", "VitalDB anaesthesia", ("stimulus", "drug dose", "BIS · MAP")),
-    ]
-    for k, (ic, title, src, (u, t, y)) in enumerate(rows):
-        yy = ry_ + 56 + k * 59
-        s.rect(rx_ + 12, yy, rw_ - 24, 52, rx=10, fill=WHITE, stroke="#F0D3CE", sw=1)
-        s.badge(ic, rx_ + 36, yy + 26, 15, fill=SPUR, size=16, sw=2.0)
-        s.text(rx_ + 58, yy + 22, title, size=12, weight=700)
-        s.text(rx_ + 58, yy + 38, src, size=10.4, fill=MUTE)
-        # mini DAG
-        ux, uy = rx_ + 294, yy + 13
-        tx, ty = rx_ + 242, yy + 39
-        vx, vy = rx_ + 346, yy + 39
-        s.circle(ux, uy, 6.5, fill=HID_T, stroke=HID, sw=1.3, dash="2.5 2")
-        s.text(ux + 10, uy + 3.8, u, size=11.2, weight=700, fill=HID_D)
-        s.line(ux - 5, uy + 5, tx + 10, ty - 7, stroke=HID, sw=1.3, dash="3 2.4", marker="aHid")
-        s.line(ux + 5, uy + 5, vx - 10, vy - 7, stroke=HID, sw=1.3, dash="3 2.4", marker="aHid")
-        s.rect(tx - 28, ty - 8.5, 56, 17, rx=8.5, fill=TRUE_T, stroke=TRUE, sw=1.1)
-        s.text(tx, ty + 3.5, t, size=10.4, weight=700, fill=TRUE_D, anchor="middle")
-        s.rect(vx - 28, vy - 8.5, 56, 17, rx=8.5, fill=NODE, stroke="#7A8496", sw=1.1)
-        s.text(vx, vy + 3.5, y, size=10.4, weight=700, anchor="middle")
-        s.line(tx + 29, ty, vx - 30, vy, stroke=TRUE, sw=1.4, marker="aTrue")
-    s.text(rx_ + rw_ / 2, ry_ + rh_ - 6, "observed slope inverts; reported separately as a guardrail", size=10.6, weight=500,
-           fill=SPUR_D, anchor="middle", italic=True)
-
-    # =========================== panel b ===========================
-    s.text(14, 300, "B", size=17, weight=700)
-    pbx, pby, pbw, pbh = 36, 282, 1190, 384
-    s.rect(pbx, pby, pbw, pbh, rx=14, fill=PANEL, stroke=LINE, sw=1)
-    s.text(pbx + 20, pby + 28, "Patient-level audit protocol", size=14, weight=700)
-    s.text(pbx + 222, pby + 28, "every model, every task, three subject-disjoint seeds", size=12, fill=MUTE)
-
-    steps_x = [pbx + 14, pbx + 270, pbx + 538, pbx + 934]
-    steps_w = [236, 248, 376, 242]
-    sy, shh = pby + 44, 326
-    titles = [
-        ("users", "1", "Split by patient", "no subject in both train and test"),
-        ("chart-spline", "2", "Sweep each patient", "individual response curves (ICE)"),
-        ("gauge", "3", "Physiological Conformance Score", "geometric mean, 0 to 100"),
-        ("shield-check", "4", "Causal stress audits", "beyond the score"),
-    ]
-    for k, ((ic, num, t1, t2), x, w) in enumerate(zip(titles, steps_x, steps_w)):
-        s.rect(x, sy, w, shh, rx=12, fill=WHITE, stroke=LINE, sw=1)
-        s.badge(ic, x + 28, sy + 28, 17, fill=INK, size=18, sw=2.0)
-        s.circle(x + 41, sy + 15, 8, fill=TRUE, stroke=WHITE, sw=1.6)
-        s.text(x + 41, sy + 18.6, num, size=11.4, weight=700, fill=WHITE, anchor="middle")
-        s.text(x + 54, sy + 25, t1, size=12.5, weight=700)
-        s.text(x + 54, sy + 41, t2, size=11.2, fill=MUTE)
-        if k < 3:
-            ax = x + w + (steps_x[k + 1] - (x + w)) / 2
-            s.circle(ax, sy + shh / 2, 11, fill=WHITE, stroke=LINE, sw=1)
-            s.path(f"M{ax - 3} {sy + shh / 2 - 5} L{ax + 3} {sy + shh / 2} L{ax - 3} {sy + shh / 2 + 5}",
-                   stroke=INK, sw=2)
-
-    # ---- step 1: patient split + quantile grid ----
-    x, w = steps_x[0], steps_w[0]
-    ix = x + 16
-    s.rect(ix, sy + 62, w - 32, 96, rx=9, fill=TRUE_TT)
-    s.text(ix + 10, sy + 80, "train · 300 rows", size=11.4, weight=700, fill=TRUE_D)
-    s.text(ix + w - 42, sy + 80, "test · 300", size=11.4, weight=700, fill=INK, anchor="end")
-    for j in range(8):
-        px = ix + 18 + (j % 4) * 26
-        py = sy + 104 + (j // 4) * 28
-        s.icon("user", px, py, 18, TRUE, 2.0)
-    s.line(ix + 128, sy + 88, ix + 128, sy + 150, stroke=FAINT, sw=1.2, dash="3 3")
-    for j in range(4):
-        px = ix + 150 + (j % 2) * 26
-        py = sy + 104 + (j // 2) * 28
-        s.icon("user", px, py, 18, INK, 2.0)
-    s.text(x + w / 2, sy + 176, "group-disjoint · 3 random seeds", size=11.4, fill=MUTE, anchor="middle")
-    # quantile grid
-    gy = sy + 222
-    s.text(ix, sy + 204, "11-point exposure grid", size=11.2, weight=700)
-    s.line(ix + 4, gy, ix + w - 36, gy, stroke=INK, sw=1.2)
-    for j in range(11):
-        tx = ix + 4 + j * (w - 40) / 10
-        s.circle(tx, gy, 3.2, fill=TRUE if j in (0, 10) else WHITE, stroke=TRUE, sw=1.4)
-    s.text(ix + 4, gy + 17, "5th pct", size=11.2, fill=MUTE)
-    s.text(ix + w - 36, gy + 17, "95th pct", size=11.2, fill=MUTE, anchor="end")
-    s.rect(ix, sy + 256, w - 32, 54, rx=9, fill=HID_T)
-    s.text(ix + 10, sy + 276, "derived covariates move jointly", size=11.4, weight=700, fill=HID_D)
-    s.text(ix + 10, sy + 293, "e.g. BMI = weight / height²", size=11.4, fill=HID_D)
-
-    # ---- step 2: ICE curves ----
-    x, w = steps_x[1], steps_w[1]
-    ox, oy, aw, ah = x + 34, sy + 238, w - 56, 160
-    mini_axes(s, ox, oy - ah, aw, ah)
-    s.text(ox - 12, oy - ah / 2, "predicted outcome", size=11.2, fill=MUTE, anchor="middle", rotate=-90)
-    s.text(ox + aw / 2, oy + 15, "exposure grid", size=11.2, fill=MUTE, anchor="middle")
-    for k, off in enumerate([0, 14, 26, 40, 54, 66]):
-        s.path(f"M{ox + 6} {oy - 14 - off * 0.3} C{ox + 60} {oy - 40 - off * 0.6} {ox + 120} {oy - 80 - off * 0.8} "
-               f"{ox + aw - 6} {oy - 118 - off * 0.55}", stroke="#B9C6DD", sw=1.2)
-    s.path(f"M{ox + 6} {oy - 22} L{ox + 46} {oy - 64} L{ox + 82} {oy - 34} L{ox + 122} {oy - 72} "
-           f"L{ox + 160} {oy - 46} L{ox + aw - 6} {oy - 58}", stroke=SPUR, sw=2.0)
-    s.path(f"M{ox + 6} {oy - 20} C{ox + 60} {oy - 48} {ox + 120} {oy - 86} {ox + aw - 6} {oy - 132}",
-           stroke=TRUE, sw=3.0)
-    s.text(ox + aw - 6, oy - ah + 2, "mean PDP", size=11.4, weight=700, fill=TRUE_D, anchor="end")
-    s.text(ox + 148, oy - 28, "reversing patient", size=11.4, weight=700, fill=SPUR_D, anchor="middle")
-    s.rect(x + 16, sy + 266, w - 32, 44, rx=9, fill=SPUR_TT)
-    s.text(x + w / 2, sy + 284, "a clean mean curve can hide", size=11.4, weight=600, fill=SPUR_D, anchor="middle")
-    s.text(x + w / 2, sy + 299, "patients who respond the wrong way", size=11.4, weight=600, fill=SPUR_D, anchor="middle")
-
-    # ---- step 3: PCS pillars ----
-    x, w = steps_x[2], steps_w[2]
-    tw, th = (w - 42) / 2, 98
-    tiles = [
-        ("Sign agreement", "correct direction per patient"),
-        ("Smoothness", "no oscillation beyond 0.02 SD"),
-        ("Negative-control selectivity", "|causal| / (|causal| + |null|)"),
-        ("Exact-law fidelity (diag.)", "reported separately on equations"),
-    ]
-    for k, (name, desc) in enumerate(tiles):
-        tx = x + 16 + (k % 2) * (tw + 10)
-        ty = sy + 60 + (k // 2) * (th + 10)
-        s.rect(tx, ty, tw, th, rx=9, fill=TRUE_TT, stroke="#D3DDEE", sw=1)
-        s.text(tx + 10, ty + 18, name, size=11.2, weight=700)
-        s.text(tx + 10, ty + th - 8, desc, size=10.2, fill=MUTE)
-        gx, gy = tx + 14, ty + 28
-        if k == 0:
-            s.line(gx + 4, gy + 40, gx + 48, gy + 8, stroke=TRUE, sw=2.4, marker="aTrue")
-            s.icon("check", gx + 60, gy + 8, 13, TRUE, 2.8)
-            s.line(gx + 82, gy + 8, gx + 126, gy + 40, stroke=SPUR, sw=2.4, marker="aSpur")
-            s.icon("x", gx + 138, gy + 40, 13, SPUR, 2.8)
-        elif k == 1:
-            s.path(f"M{gx} {gy + 40} C{gx + 40} {gy + 32} {gx + 80} {gy + 16} {gx + 140} {gy + 6}",
-                   stroke=TRUE, sw=2.4)
-            s.path(f"M{gx} {gy + 34} L{gx + 23} {gy + 14} L{gx + 47} {gy + 36} L{gx + 70} {gy + 12} "
-                   f"L{gx + 93} {gy + 32} L{gx + 117} {gy + 10} L{gx + 140} {gy + 24}", stroke=SPUR, sw=1.6, dash="4 3")
-        elif k == 2:
-            base = gy + 44
-            s.rect(gx + 4, base - 42, 20, 42, rx=3, fill=TRUE)
-            s.rect(gx + 30, base - 8, 20, 8, rx=2, fill=SPUR)
-            s.rect(gx + 56, base - 4, 20, 4, rx=2, fill=FAINT)
-            s.text(gx + 82, base - 30, "causal", size=11.2, weight=700, fill=TRUE_D)
-            s.text(gx + 80, base - 16, "linked null", size=9.8, weight=700, fill=SPUR_D)
-            s.text(gx + 80, base - 2, "unlinked null", size=9.8, weight=700, fill=MUTE)
-        else:
-            s.path(f"M{gx} {gy + 40} C{gx + 50} {gy + 40} {gx + 66} {gy + 8} {gx + 140} {gy + 6}",
-                   stroke=INK, sw=1.6, dash="4 3")
-            s.path(f"M{gx} {gy + 38} C{gx + 52} {gy + 40} {gx + 62} {gy + 12} {gx + 140} {gy + 10}",
-                   stroke=TRUE, sw=2.4)
-            s.text(gx + 140, gy + 38, "truth vs. model", size=11.2, weight=700, fill=MUTE, anchor="end")
-    # formula strip
-    fy = sy + 280
-    s.rect(x + 16, fy - 12, w - 32, 46, rx=9, fill=INK)
+    bxw, bgap = 214, 10
+    for k, (ic, title, metric, desc) in enumerate(boxes):
+        x = bx + 14 + k * (bxw + bgap)
+        yy = by3 + 38
+        s.rect(x, yy, bxw, 60, rx=9, fill=WHITE, stroke="#D3DDEE", sw=1)
+        s.badge(ic, x + 24, yy + 30, 13, fill=TRUE, size=14, sw=2.0)
+        s.text(x + 44, yy + 19, title, size=11.4, weight=700)
+        s.text(x + 44, yy + 35, "→ " + metric, size=11, weight=700, fill=TRUE_D)
+        s.text(x + 44, yy + 50, desc, size=9.4, fill=MUTE)
+    dx = bx + 14 + 4 * (bxw + bgap)
+    dw = bx + bw - 14 - dx
+    s.rect(dx, by3 + 38, dw, 60, rx=9, fill=INK)
     sup = '<tspan baseline-shift="super" font-size="8.5">1/3</tspan>'
-    s.text(x + w / 2, fy + 6,
-           "PCS = 100 · (Sign · Smooth · Sel)" + sup,
-           size=13.0, weight=700, fill=WHITE, anchor="middle", raw=True)
-    s.text(x + w / 2, fy + 25, "geometric mean across all 11 clean identifiable families",
-           size=10.4, fill="#C9D1DE", anchor="middle")
-
-    # ---- step 4: stress audits ----
-    x, w = steps_x[3], steps_w[3]
-    audits = [
-        ("filter", "Negative controls", "slopes on null features", TRUE),
-        ("combine", "Coupled covariates", "joint BMI = weight / height²", TRUE),
-        ("git-fork", "Mediation", "CN → mRNA → dependency", TRUE),
-        ("triangle-alert", "Confounded-trap guardrail", "sign agreement on traps", SPUR),
-    ]
-    for k, (ic, name, desc, col) in enumerate(audits):
-        ty = sy + 60 + k * 64
-        fill = SPUR_TT if col == SPUR else TRUE_TT
-        s.rect(x + 14, ty, w - 28, 56, rx=9, fill=fill, stroke="#F0D3CE" if col == SPUR else "#D3DDEE", sw=1)
-        s.badge(ic, x + 38, ty + 28, 14, fill=col, size=15, sw=2.0)
-        s.text(x + 60, ty + 24, name, size=11.4, weight=700, fill=SPUR_D if col == SPUR else INK)
-        s.text(x + 60, ty + 41, desc, size=10.2, fill=MUTE)
+    s.text(dx + dw / 2, by3 + 61, "PCS = 100 · (Sign · Smooth · Sel)" + sup, size=12.6, weight=700,
+           fill=WHITE, anchor="middle", raw=True)
+    s.text(dx + dw / 2, by3 + 78, "mean over 11 identifiable families (A)", size=10, fill="#C9D1DE", anchor="middle")
+    s.text(dx + dw / 2, by3 + 92, "traps (B): sign agreement reported separately", size=10, fill="#F3B7AE",
+           anchor="middle")
     return s.render()
 
 
 def write_all() -> None:
     FIGS_DIR.mkdir(parents=True, exist_ok=True)
     (FIGS_DIR / "fig_intro_spurious.svg").write_text(fig_intro(), encoding="utf-8")
-    (FIGS_DIR / "fig_main1_overview.svg").write_text(fig_overview(), encoding="utf-8")
+    (FIGS_DIR / "fig_main1_overview.svg").write_text(fig_relations(), encoding="utf-8")
 
 
 if __name__ == "__main__":
