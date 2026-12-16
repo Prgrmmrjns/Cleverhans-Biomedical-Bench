@@ -108,11 +108,7 @@ python run_paper_benchmark.py --model my_model --seeds 0 1 2 --out results/paper
 
 ## Repository Layout
 
-- `manuscript_bench/` — *BMC Medical Research Methodology* manuscript (`main.tex`, `main.pdf`, `cover_letter.md`, `references.bib`, `tables/`, `figs/`).
+- `manuscript_bench/` — *BMC Medical Research Methodology* manuscript (`main.tex`, `main.pdf`, `references.bib`, `tables/`, `figs/`).
 - `conformance-bench/` — Task loaders (`tasks/`), ICE conformance metrics (`conformance/metrics.py`), model wrappers (`conformance/models.py`), deterministic benchmark runner (`run_paper_benchmark.py`), mediation stress tests (`run_scm_stress_tests.py`), vector schematic generators (`schematics.py`, `lucide_icons.py`), statistical/figure pipeline (`analyze_paper.py`), unit tests (`test_paper_metrics.py`), and per-seed JSON results (`results/paper_v1/`).
-- `docs/` — Static GitHub Pages site & interactive leaderboard (`index.html`, `app.js`, `styles.css`, `data/leaderboard.json`, `assets/`).
+- `docs/` — Static GitHub Pages site & interactive explorer (`index.html`, `app.js`, `styles.css`, `data/`, `assets/`).
 - `BENCHMARK_DATASETS.md` — Dataset catalogue, checksums, and upstream open-access download instructions (no raw third-party datasets are redistributed in git).
-
-## Acknowledgements
-
-Computations were performed with computing resources granted by RWTH Aachen University under project `rwth1951`.
