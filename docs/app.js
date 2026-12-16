@@ -354,7 +354,7 @@ function hmColor(val, metric) {
 function renderHeatmap() {
   const models = state.data.models;
   const thead = document.getElementById("hm-head");
-  thead.innerHTML = `<tr><th>Task</th><th>Bucket</th>${models.map(m => `<th style="text-align:center">${m.label}</th>`).join("")}</tr>`;
+  thead.innerHTML = `<tr><th>Task</th><th>Group</th>${models.map(m => `<th style="text-align:center">${m.label}</th>`).join("")}</tr>`;
 
   const q = state.taskSearch.trim().toLowerCase();
   const tasks = state.data.tasks.filter(t => {
@@ -376,7 +376,7 @@ function renderHeatmap() {
   tbody.querySelectorAll("tr").forEach(tr => {
     tr.addEventListener("click", () => {
       const t = state.data.tasks.find(x => x.id === tr.dataset.tid);
-      document.getElementById("task-inspector").innerHTML = `<strong>${t.id}</strong> (${t.domain}, family: <code>${t.family}</code>) · <strong>${t.n_rows}</strong> rows / <strong>${t.n_groups}</strong> groups · Bucket: <strong>${t.bucket}</strong> · Causal probes: <code>${t.probes.join(", ")}</code>`;
+      document.getElementById("task-inspector").innerHTML = `<strong>${t.id}</strong> (${t.domain}, family: <code>${t.family}</code>) · <strong>${t.n_rows}</strong> rows / <strong>${t.n_groups}</strong> groups · Group: <strong>${t.bucket}</strong> · Causal probes: <code>${t.probes.join(", ")}</code>`;
     });
   });
 }
