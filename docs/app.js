@@ -7,7 +7,7 @@ const FIGURES = {
   },
   fig2: {
     src: "assets/fig_main1_overview.png",
-    cap: "Figure 2 — Causal relations and expected physiological conformance: 12 identifiable families with known sign, negative controls, and expected curve shape; 6 confounded clinical trap families; and how these expectations map onto Sign, Smoothness, Selectivity, and PCS."
+    cap: "Figure 2 — Causal relations and expected physiological conformance: four identifiable evidence anchors (29 tasks, 12 families), three confounded clinical trap mechanisms (7 tasks, 6 families), and how they map onto Sign, Smoothness, Selectivity, and PCS."
   },
   fig3: {
     src: "assets/fig_main2_pareto_and_ics.png",
