@@ -1,9 +1,10 @@
 \begin{table}[t]
 \centering
-\caption{Per-task 3-seed mean held-out $R^2$ across all 36 tasks for the 12 evaluated models. Binary probes ($n_{\text{grid}}=2$) are marked with $^\dagger$.}
+\caption{Per-task 3-seed mean held-out $R^2$ across all 36 tasks for the 11 evaluated models. Binary probes ($n_{\text{grid}}=2$) are marked with $^\dagger$.}
 \label{tab:supp_all_tasks}
 \scriptsize
-\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{0.82}
+\setlength{\tabcolsep}{2.4pt}
 \begin{tabular}{@{}lccccccccccc@{}}
 \toprule
 Task & TabDPT & CCPFN & PFN-v3 & PFN-4 & TabICL & Kumo & XGB & TabM & DML & XGB-M & DoWhy \\
@@ -51,10 +52,11 @@ Trap: \texttt{bp\_meds\_sbp}$^\dagger$ & 0.21 & 0.20 & 0.21 & 0.22 & 0.21 & 0.21
 
 \begin{table}[t]
 \centering
-\caption{Per-task 3-seed mean causal sign agreement / ICE monotonicity violation rate (Sign/MV) across all 36 tasks for the 12 evaluated models. Binary probes ($n_{\text{grid}}=2$) are marked with $^\dagger$.}
+\caption{Per-task 3-seed mean causal sign agreement / ICE monotonicity violation rate (Sign/MV) across all 36 tasks for the 11 evaluated models. Binary probes ($n_{\text{grid}}=2$) are marked with $^\dagger$.}
 \label{tab:supp_all_tasks_conf}
 \scriptsize
-\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{0.82}
+\setlength{\tabcolsep}{2.4pt}
 \begin{tabular}{@{}lccccccccccc@{}}
 \toprule
 Task & TabDPT & CCPFN & PFN-v3 & PFN-4 & TabICL & Kumo & XGB & TabM & DML & XGB-M & DoWhy \\
