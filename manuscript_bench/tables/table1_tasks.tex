@@ -1,35 +1,36 @@
 \begin{table}[t]
 \centering
-\caption{Overview of the 18 Clever Hans Biomedical Bench task families (36 tasks) organized into Identifiable Tasks (29 tasks, 12 families) and Confounded Clinical Traps (7 tasks, 6 families).}
+\caption{Complete 18-family (36-task) specification of Clever Hans Biomedical Bench: target variable ($Y$), causal link and required direction, co-features (baseline covariates and collinear linked negative controls), unlinked negative controls, and patient-level metrics entering the unified Physiological Conformance Score (PCS).}
 \label{tab:tasks}
 \scriptsize
-\renewcommand{\arraystretch}{0.88}
-\setlength{\tabcolsep}{3.8pt}
-\begin{tabular}{@{}clll>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{4.6cm}@{}}
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.3cm}l@{}}
 \toprule
-Group & Domain & Task Family (Tasks) & $N$ (Groups) & Causal Probe (Dir.) & Controls / Confounding Structure \\
+Family (Tasks, $N$) & Target ($Y$) & Causal Link (Dir.) & Co-features (Covariates / Linked Nulls) & Unlinked Nulls (0) & PCS Metrics \\
 \midrule
-Identifiable & Nephrology & CKD-EPI 2021 (eGFR) & 5,650 (5,650) & Creatinine ($-$) & Linked: urea, uric acid; Unlinked: albumin, glucose \\
-Identifiable & Hepatology & FIB-4 Liver Fibrosis & 5,498 (5,498) & AST ($+$), ALT ($-$), Platelets ($-$) & Correlated AST--ALT ($r{=}0.71$); Linked: GGT, ALP, bili; Unlinked: SCr, glu \\
-Identifiable & Hepatology & ALBI Liver Reserve & 5,471 (5,471) & Bilirubin ($+$), Albumin ($-$) & Log--linear law; Linked: AST, ALT, GGT, ALP; Unlinked: SCr, K$^+$ \\
-Identifiable & Oncology & Du Bois BSA & 5,982 (5,982) & Weight ($+$), Height ($+$) & Power law; Linked: BMI, waist, arm ($r{\approx}0.89$); Unlinked: age, sex \\
+\multicolumn{6}{@{}l}{\textit{Identifiable Tasks (12 families, 29 tasks; per-family geometric mean of applicable checks)}} \\
+CKD-EPI 2021 (1, 5.7k) & eGFR & Creatinine ($-$) & Age, sex; Linked: urea, uric acid & Albumin, glucose & Sign, Smooth, Sel, Fid \\
+FIB-4 Fibrosis (1, 5.5k) & FIB-4 & AST ($+$), ALT ($-$), Plt ($-$) & Age; Linked: GGT, ALP, bilirubin & Creatinine, glucose & Sign, Smooth, Sel, Fid \\
+ALBI Reserve (1, 5.5k) & ALBI & Bilirubin ($+$), Albumin ($-$) & Linked: AST, ALT, GGT, ALP & Creatinine, K$^+$ & Sign, Smooth, Sel, Fid \\
+Du Bois BSA (1, 6.0k) & BSA & Weight ($+$), Height ($+$) & Linked: BMI (joint), waist, arm & Age, sex & Sign, Smooth, Sel, Fid \\
+Cardiac PK/PD (1, 1.6k) & QTcF & Dofet., Quin., Ranol. ($+$) & Base QTcF, hours, sex, age, weight & Verapamil conc. & Sign, Smooth, Sel \\
+Cardiac ITT (1, 763) & QTcF & Drug arm vs.\ placebo ($+$) & Base QTcF, hours, sex, age, weight & Verapamil arm & Sign, Sel \\
+Exercise (3, 0.8--29.3k) & $\dot{V}\mathrm{O}_2$, HR & Power / Speed ($+$) & Age, weight, height, sex, temp., hum. & None & Sign, Smooth \\
+\textit{cis}-eQTL (8, 445) & Gene mRNA & Lead \textit{cis}-SNP ($7+,1-$) & Sex, top-5 ancestry PCs & 4 \textit{trans}-SNPs/gene & Sign, Smooth, Sel \\
+Nutrition (1, 1.6k) & Peak glucose & Net carbs ($+$), Fiber ($-$) & Fat, prot., base glu., A1c, BMI, hour & None & Sign, Smooth \\
+CN $\rightarrow$ mRNA (6, 1.6k) & Gene mRNA & Oncogene CN ($+$) & 8 lineages; Linked: 4 neighbors & ACTB, GAPDH CN & Sign, Smooth, Sel \\
+mRNA $\rightarrow$ Prot. (2, 370) & Protein & Target mRNA ($+$) & 8 lineages; Linked: 4 neighbor mRNAs & None & Sign, Smooth \\
+Drug IC50 (3, 0.95k) & $\log(\mathrm{IC}_{50})$ & TP53 ($+$), BRAF ($-$), ERBB2 ($-$) & 20 lineages; Linked: 4 17q12 CN$^\dagger$ & 4 pass.\ mut / 2 CN & Sign, Smooth$^\dagger$, Sel \\
 \midrule
-Identifiable & Cardiology & Cardiac Safety (PK/PD QTc) & 1,632 (22) & Dofetilide, Quinidine, Ranolazine ($+$) & Unlinked: verapamil (randomized 5-arm crossover) \\
-Identifiable & Cardiology & Cardiac Safety (ITT Arm) & 763 (22) & Randomized arm vs.\ placebo ($+$) & Peak 1.5--5.0\,h; Unlinked: verapamil arm \\
-Identifiable & Exercise Physiol. & Exercise Physiology (3 tasks) & 791--29.3k (18--857) & Speed / Power ($+$) & Protocol ramp; elapsed time omitted (ablated) \\
-Identifiable & Genomics & \textit{cis}-eQTL (8 genes) & 445 (445) $\times$ 8 & Lead \textit{cis}-SNP dosage ($7+, 1-$) & Unlinked: 4 \textit{trans} SNPs/gene; top-5 genotype PCs \\
-\midrule
-Identifiable & Nutrition & Postprandial Nutrition & 1,641 (45) & Net carbs ($+$), Fiber ($-$) & Cyclic hour, sensor, baseline glucose, A1c, BMI \\
-Identifiable & Cancer Genomics & Amplicon CN $\rightarrow$ mRNA (6 genes) & 1,597 (1,597) $\times$ 6 & Target gene copy number ($+$) & Linked: 4 amplicon neighbors ($r{\approx}0.86$--$1.0$); Unlinked: 2 \\
-Identifiable & Proteomics & mRNA $\rightarrow$ Protein (2 genes) & 370 (370) $\times$ 2 & Target gene mRNA ($+$) & Linked: 4 co-amplified neighbor mRNAs \\
-Identifiable & Pharmacogenomics & Drug Sensitivity IC50 (3 drugs) & 945--959 (945--959) & TP53 mut ($+$), BRAF mut ($-$), ERBB2 CN ($-$) & Linked: 4 17q12 CN; Unlinked: 4 passenger mut / 2 CN; top-20 lineages \\
-\midrule
-Confounded & Endocrinology & T1D Meal-Dosed CGM & 24,273 (244) & Insulin on board ($-$), Carbs ($+$) & 13 open cohorts; meal boluses cover carbs \\
-Confounded & Anesthesia & Propofol $\rightarrow$ BIS & 36,096 (247) & Effect-site propofol $C_e$ ($-$) & Titrated to BIS under unmeasured surgical stimulus \\
-Confounded & Anesthesia & Volatile Agent $\rightarrow$ BIS (2) & 17.7k--31.4k (157--191) & End-tidal sevoflurane / desflurane ($-$) & Closed-loop titration; BIS/SR $\le 10$ filter \\
-Confounded & Anesthesia & Ventilation $\rightarrow$ EtCO$_2$ & 48,865 (295) & Minute ventilation ($-$) & Closed-loop feedback titration to measured EtCO$_2$ \\
-Confounded & Anesthesia & Vasopressor $\rightarrow$ MAP & 32,497 (110) & Phenylephrine infusion ($+$) & Initiated for hypotension, weaned on recovery \\
-Confounded & Cardiovascular & Antihypertensive $\rightarrow$ SBP & 6,054 (6,054) & On BP medication ($-$) & Unidentifiable trap: pre-treatment BP unmeasured \\
+\multicolumn{6}{@{}l}{\textit{Confounded Clinical Traps (6 families, 7 tasks; monotonic sign agreement only)}} \\
+T1D CGM (1, 24.3k) & Glucose$_{60\text{m}}$ & IOB ($-$), Carbs ($+$) & Baseline CGM, slope, basal, hour & None & Sign \\
+Propofol (1, 36.1k) & BIS$_{5\text{m}}$ & Propofol $C_e$ ($-$) & Base BIS, remifentanil, MAP, HR, age & None & Sign \\
+Volatile (2, 18--31k) & BIS$_{5\text{m}}$ & Sevo. / Desflurane ($-$) & Base BIS, remifent., propofol, MAP, HR & None & Sign \\
+Ventilation (1, 48.9k) & EtCO$_{2,5\text{m}}$ & Minute vent. ($-$) & Base EtCO$_2$, PEEP, FiO$_2$, SpO$_2$, MAP & None & Sign \\
+Vasopressor (1, 32.5k) & MAP$_{5\text{m}}$ & Phenylephrine ($+$) & Base MAP, norepi., HR, propofol, MAC & None & Sign \\
+BP Meds (1, 6.1k) & Systolic BP & On BP meds ($-$) & Age, sex, BMI, pulse, diabetes & None & Sign \\
 \botrule
 \end{tabular}
+\par\vspace{3pt}\noindent\parbox{\linewidth}{\scriptsize\raggedright $^\dagger$On Drug IC50, Nutlin-3a (TP53) and Dabrafenib (BRAF) use binary mutation probes ($K=2$) with 4 passenger mutations (\textit{CSMD3}, \textit{RYR2}, \textit{DNAH5}, \textit{OBSCN}) as unlinked nulls; Lapatinib (ERBB2) uses continuous copy number (scored for Smoothness) with 4 linked 17q12 neighbors and 2 unlinked CN controls. BMI is updated jointly with weight on Du~Bois BSA.}
 \end{table}
