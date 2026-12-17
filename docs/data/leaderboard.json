@@ -11,10 +11,10 @@
     "r2": 0.536,
     "r2_sd": 0.007,
     "sign": 0.996,
+    "sign_cf": 0.68,
     "smooth": 0.934,
     "sel": 0.949,
-    "eq_fid": 0.972,
-    "conf_trap": 0.112
+    "eq_fid": 0.972
   },
   {
     "id": "ccpfn",
@@ -28,10 +28,10 @@
     "r2": 0.547,
     "r2_sd": 0.005,
     "sign": 0.957,
+    "sign_cf": 0.657,
     "smooth": 0.978,
     "sel": 0.918,
-    "eq_fid": 0.945,
-    "conf_trap": 0.124
+    "eq_fid": 0.945
   },
   {
     "id": "tabpfn3_local",
@@ -45,10 +45,10 @@
     "r2": 0.555,
     "r2_sd": 0.009,
     "sign": 0.991,
+    "sign_cf": 0.661,
     "smooth": 0.895,
     "sel": 0.951,
-    "eq_fid": 0.97,
-    "conf_trap": 0.126
+    "eq_fid": 0.97
   },
   {
     "id": "tabpfn4_api",
@@ -62,10 +62,10 @@
     "r2": 0.581,
     "r2_sd": 0.003,
     "sign": 0.976,
+    "sign_cf": 0.703,
     "smooth": 0.897,
     "sel": 0.923,
-    "eq_fid": 0.988,
-    "conf_trap": 0.136
+    "eq_fid": 0.988
   },
   {
     "id": "tabicl",
@@ -79,10 +79,10 @@
     "r2": 0.54,
     "r2_sd": 0.001,
     "sign": 0.982,
+    "sign_cf": 0.684,
     "smooth": 0.852,
     "sel": 0.943,
-    "eq_fid": 0.961,
-    "conf_trap": 0.131
+    "eq_fid": 0.961
   },
   {
     "id": "kumo_tabular_api",
@@ -96,10 +96,10 @@
     "r2": 0.565,
     "r2_sd": 0.005,
     "sign": 0.983,
+    "sign_cf": 0.692,
     "smooth": 0.813,
     "sel": 0.95,
-    "eq_fid": 0.989,
-    "conf_trap": 0.128
+    "eq_fid": 0.989
   },
   {
     "id": "xgb_tuned",
@@ -113,10 +113,10 @@
     "r2": 0.559,
     "r2_sd": 0.003,
     "sign": 0.996,
+    "sign_cf": 0.632,
     "smooth": 0.937,
     "sel": 0.965,
-    "eq_fid": 0.833,
-    "conf_trap": 0.147
+    "eq_fid": 0.833
   },
   {
     "id": "tabm",
@@ -130,10 +130,10 @@
     "r2": 0.511,
     "r2_sd": 0.018,
     "sign": 0.978,
+    "sign_cf": 0.636,
     "smooth": 0.95,
     "sel": 0.917,
-    "eq_fid": 0.865,
-    "conf_trap": 0.123
+    "eq_fid": 0.865
   },
   {
     "id": "econml_dml",
@@ -147,10 +147,10 @@
     "r2": 0.421,
     "r2_sd": 0.047,
     "sign": 0.936,
+    "sign_cf": 0.548,
     "smooth": 0.995,
     "sel": 0.861,
-    "eq_fid": 0.604,
-    "conf_trap": 0.176
+    "eq_fid": 0.604
   },
   {
     "id": "xgb_mono",
@@ -164,10 +164,10 @@
     "r2": 0.557,
     "r2_sd": 0.005,
     "sign": 1.0,
+    "sign_cf": 0.718,
     "smooth": 1.0,
     "sel": 0.966,
-    "eq_fid": 0.829,
-    "conf_trap": 0.299
+    "eq_fid": 0.829
   },
   {
     "id": "dowhy_gcm",
@@ -181,9 +181,9 @@
     "r2": 0.546,
     "r2_sd": 0.005,
     "sign": 0.993,
+    "sign_cf": 0.649,
     "smooth": 0.955,
     "sel": 1.0,
-    "eq_fid": 0.787,
-    "conf_trap": 0.117
+    "eq_fid": 0.787
   }
 ]

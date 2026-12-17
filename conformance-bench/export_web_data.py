@@ -85,10 +85,10 @@ SHOWCASE_SPECS = [
         "task": "diabetes_glucose_h60",
         "probe": "iob",
         "bucket": "Confounded Trap",
-        "title": "T1D Closed-Loop: Insulin -> Glucose",
+        "title": "T1D Meal-Compensated: Insulin -> Glucose",
         "xLabel": "Insulin on Board (U)",
         "yLabel": "Delta Glucose 60m (mg/dL)",
-        "biology": "Exogenous insulin lowers blood glucose. Yet reactive bolusing during hyperglycemia causes every unconstrained model to invert physiology (+1.7 to +5.9 mg/dL). Only sign-constrained XGB-Mono recovers a downward trend (-3.8 mg/dL).",
+        "biology": "Exogenous insulin lowers blood glucose. Yet because patients take mealtime boluses to compensate for eaten carbohydrates (often unlogged or imperfectly recorded), every unconstrained model inverts physiology (+5.2 to +5.9 mg/dL). Only sign-constrained XGB-Mono recovers a downward trend (-3.8 mg/dL).",
         "corridor": {"type": "halfplane", "min": -14.0, "max": 0.0, "label": "Biological truth: insulin lowers glucose"},
         "yRange": [-14.0, 24.0],
     },
@@ -149,10 +149,10 @@ def main() -> None:
             "r2": _round(d["r2_all"], 3),
             "r2_sd": _round(d["r2_sd"], 3),
             "sign": _round(d["geo3_sign"], 3),
+            "sign_cf": _round(d["geo3_sign_conf"], 3),
             "smooth": _round(d["geo3_smooth"], 3),
             "sel": _round(d["geo3_sel"], 3),
             "eq_fid": _round(d["t1_fid"], 3),
-            "conf_trap": _round(d["t4b_trap_sign"], 3),
         })
 
     # Seed-0 curves for 6 flagship showcase tasks
@@ -228,7 +228,7 @@ def main() -> None:
             "family": fam,
             "domain": tinfo["domain"],
             "bucket": bucket,
-            "in_pcs": fam in CLEAN_11_FAMILIES,
+            "in_pcs": True,
             "n_rows": int(tinfo["n_rows"]),
             "n_groups": int(tinfo["n_groups"]),
             "probes": causal_probes,

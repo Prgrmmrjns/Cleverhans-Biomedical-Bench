@@ -46,7 +46,7 @@
         <div class="kpi-grid">
           <div class="kpi"><div class="kpi-val">36 Tasks</div><div class="kpi-lbl">29 Identifiable + 7 Confounded Traps (18 families)</div></div>
           <div class="kpi"><div class="kpi-val">11 Models</div><div class="kpi-lbl">6 FMs · 3 Group-CV Controls · 2 Structural Bounds</div></div>
-          <div class="kpi"><div class="kpi-val">0–100 PCS</div><div class="kpi-lbl">Geometric 3-axis plausibility: Sign · Smooth · Sel</div></div>
+          <div class="kpi"><div class="kpi-val">0–100 PCS</div><div class="kpi-lbl">Unified 18-family plausibility: Sign · Smooth · Sel · Fid</div></div>
           <div class="kpi"><div class="kpi-val">0 DUA</div><div class="kpi-lbl">100% open-access real patient &amp; molecular data</div></div>
         </div>
       </div>
@@ -87,11 +87,11 @@
               <span>Scatter Y-Axis</span>
               <select id="scatter-y">
                 <option value="pcs" selected>Unified PCS (0–100)</option>
-                <option value="sign">Sign Agreement</option>
+                <option value="sign">Sign (Id.)</option>
+                <option value="sign_cf">Sign (Cf.)</option>
                 <option value="smooth">Smoothness</option>
                 <option value="sel">Unlinked Selectivity</option>
                 <option value="eq_fid">Exact-Law Fidelity</option>
-                <option value="conf_trap">Conf. Trap Sign</option>
               </select>
             </label>
             <button class="pill" id="dl-csv">CSV</button>
@@ -138,17 +138,17 @@
                     <th>Type</th>
                     <th data-key="pcs" class="sorted">PCS (±SD) ↑</th>
                     <th data-key="r2">R² (±SD) ↑</th>
-                    <th data-key="sign">Sign ↑</th>
+                    <th data-key="sign">Sign (Id.) ↑</th>
+                    <th data-key="sign_cf">Sign (Cf.) ↑</th>
                     <th data-key="smooth">Smooth ↑</th>
                     <th data-key="sel">Unl. Sel. ↑</th>
                     <th data-key="eq_fid">Eq. Fid. ↑</th>
-                    <th data-key="conf_trap">Conf. Trap</th>
                   </tr>
                 </thead>
                 <tbody id="lb-body"></tbody>
               </table>
             </div>
-            <p class="table-note">*Structural bounds supplied with ground-truth signs or causal DAG at fit time. Bold marks the best model per column (excluding LinearDML on smoothness, which is 1.000 by linear specification).</p>
+            <p class="table-note">*Structural bounds supplied with ground-truth signs or causal DAG at fit time. Bold marks the best model per column. Sign (Id.) averages over the 12 identifiable families; Sign (Cf.) averages over the 6 confounded clinical trap families.</p>
           </div>
         </div>
       </div>
@@ -274,7 +274,7 @@
             <pre>git clone https://github.com/Prgrmmrjns/Cleverhans-Biomedical-Bench.git
 cd Cleverhans-Biomedical-Bench
 uv venv --python 3.12 && source .venv/bin/activate
-uv pip install numpy scipy pandas scikit-learn xgboost lightgbm catboost dowhy econml</pre>
+uv pip install numpy scipy pandas scikit-learn xgboost lightgbm dowhy econml</pre>
           </div>
           <div class="code-card">
             <div class="code-head"><span>2 · Verify Metrics &amp; Run Any Model</span><button class="copy-btn">Copy</button></div>
@@ -320,7 +320,6 @@ FACTORIES["my_model"] = _my_model
   <footer>
     <div class="container">
       <p><strong>Clever Hans Biomedical Bench</strong> · Joint Research Center for Computational Biomedicine, RWTH Aachen University · MIT License</p>
-      <p class="footer-grant">Computations were performed with computing resources granted by RWTH Aachen University under project <code>rwth1951</code>.</p>
     </div>
   </footer>
 

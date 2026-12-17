@@ -1,6 +1,6 @@
 # conformance-bench (Clever Hans Biomedical Bench)
 
-Benchmark code, dataset downloaders, evaluation harness, and figure/table generation for **Clever Hans Biomedical Bench**: *evaluating physiological conformance of tabular foundation models across 35 biomedical tasks and 17 task families stratified into 4 causal identifiability tiers*.
+Benchmark code, dataset downloaders, evaluation harness, and figure/table generation for **Clever Hans Biomedical Bench**: *auditing spurious correlations and physiological conformance in tabular foundation models across 36 biomedical tasks and 18 task families organized into Identifiable Tasks and Confounded Clinical Traps*.
 
 All benchmark tasks rely exclusively on **open-access** biomedical data (no DUA/credentialed MIMIC-IV or OhioT1DM cohorts). Raw third-party datasets, cached split rows (`results/paper_v1/_task_cache/`), and large binary ICE `.npz` arrays (`results/paper_v1/ice/`) are excluded from git; only lightweight per-seed aggregate metric JSONs (`results/paper_v1/seed{0,1,2}/`) and task inventory metadata are tracked.
 
@@ -15,7 +15,7 @@ For `fetch_geuvadis_genotypes.py`, `uv` fetches `pysam` on demand without pollut
 ## Layout
 
 ```text
-tasks/paper_tasks.py           Unified 35-task, 17-family, 4-tier benchmark suite
+tasks/paper_tasks.py           Unified 36-task, 18-family benchmark suite (Identifiable & Confounded)
 tasks/bench.py                 Dataset-specific task constructors and probe definitions
 tasks/nhanes.py, vitaldb.py,   Underlying domain loaders (with T1D MetaboNet IOB/COB
   eicu.py, t1d.py                kernel alignment)
@@ -46,7 +46,7 @@ No raw third-party datasets are redistributed in this repository. Download each 
 | 4 | **ActES Cycle Ergometer** — T2 protocol | `../data/cycloergometer/` (`test_measure.csv`, `subject-info.csv`) | PhysioNet open download: https://doi.org/10.13026/2qs3-kh43 | ODC-By v1.0 |
 | 5 | **CGMacros** — T3 nutrition | `../data/cgmacros/CGMacros/` (`bio.csv`, `CGMacros-*/`) | PhysioNet open download: https://doi.org/10.13026/3z8q-x658 (unpack tables to `../data/cgmacros/CGMacros`) | PhysioNet open (project-page terms) |
 | 6 | **VitalDB** — T4 intraoperative | `../data/vitaldb_cache/` & `../data/vitaldb_meta/` | Run `python prefetch_vitaldb.py --set registered` and `python prefetch_vitaldb.py --set benchmark` | Open, CC BY-NC-SA |
-| 7 | **MetaboNet (open cohorts)** — T4 T1D | `--metabonet <dir>` (default `~/Documents/MEAL-JEPA/datasets/metabonet_full`) | Register/login at https://metabo-net.org/ (https://doi.org/10.1177/19322968261441637); `METABONET_OPEN` loader automatically excludes DUA cohorts such as `OhioT1DM` | Open research cohorts via MetaboNet portal |
+| 7 | **MetaboNet (open cohorts)** — Confounded T1D | `--metabonet <dir>` (`../data/metabonet/`) | Register/login at https://metabo-net.org/ (https://doi.org/10.1177/19322968261441637); `METABONET_OPEN` loader automatically excludes DUA cohorts such as `OhioT1DM` | Open research cohorts via MetaboNet portal |
 | 8 | **DepMap 24Q4 Public** — T3 amplicon & GDSC2 cell lines | `../data/depmap/` | Run `python fetch_omics.py --out ../data --only depmap` (fetches Figshare DOI `10.25452/figshare.plus.27993248.v1` with MD5 check) | CC BY 4.0 |
 | 9 | **CCLE Proteomics & GDSC2 rel. 8.5** — T3 mRNA→protein & drug IC50 | `../data/depmap/` (`protein_quant_current_normalized.csv.gz`, `GDSC2_fitted_dose_response_27Oct23.xlsx`) | Automatically fetched alongside DepMap by `python fetch_omics.py --out ../data --only depmap` | CCLE proteomics: **do not redistribute**; GDSC2: **academic, non-commercial terms** |
 | 10 | **GEUVADIS + 1000 Genomes Phase 3** — T2 *cis*-eQTL | `../data/geuvadis/` | Run `python fetch_omics.py --out ../data --only geuvadis` then `uv run --no-project --python 3.12 --with pysam --with pandas --with pyarrow python fetch_geuvadis_genotypes.py --out ../data/geuvadis` | Open (ArrayExpress `E-GEUV-1` & 1000 Genomes) |

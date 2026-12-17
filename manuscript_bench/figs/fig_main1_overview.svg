@@ -45,7 +45,7 @@
 <rect x="456.0" y="16.0" width="370.0" height="488.0" rx="14" fill="#F5F7FA" stroke="#D6DCE5" stroke-width="1.1"/>
 <text x="474.0" y="46.0" font-size="18.0" font-weight="800" fill="#1B2433" text-anchor="start">B</text>
 <text x="495.0" y="45.0" font-size="15.0" font-weight="700" fill="#1B2433" text-anchor="start">Patient-Level ICE Checks</text>
-<text x="474.0" y="64.0" font-size="11.5" font-weight="400" fill="#5B6577" text-anchor="start">11-point quantile sweep per held-out patient</text>
+<text x="474.0" y="64.0" font-size="11.5" font-weight="400" fill="#5B6577" text-anchor="start">9-point quantile sweep per held-out patient</text>
 <rect x="472.0" y="82.0" width="338.0" height="92.0" rx="10" fill="#FFFFFF" stroke="#D3DDEE" stroke-width="1.0"/>
 <circle cx="500.0" cy="128.0" r="15.0" fill="#2B5CA8" stroke="none" stroke-width="1.2"/>
 <g transform="translate(492.25 120.25) scale(0.6458)" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h6v6"/> <path d="m22 7-8.5 8.5-5-5L2 17"/></g>

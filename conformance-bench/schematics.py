@@ -443,7 +443,7 @@ def fig_relations() -> str:
     # ---- Panel B: Patient-level ICE checks ----
     bx, by, bw, bh = 456, 16, 370, 488
     col_box(bx, by, bw, bh, "B", "Patient-Level ICE Checks",
-            "11-point quantile sweep per held-out patient")
+            "9-point quantile sweep per held-out patient")
 
     checks = [
         ("trending-up", "Sign Agreement (Sign)",

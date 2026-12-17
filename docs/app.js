@@ -7,7 +7,7 @@ const FIGURES = {
   },
   fig2: {
     src: "assets/fig_main1_overview.png",
-    cap: "Figure 2 — Benchmark structure and unified PCS derivation: three representative tasks across 18 families (A), four patient-level ICE checks (B), and per-family geometric-mean aggregation into the 0–100 PCS (C)."
+    cap: "Figure 2 — Benchmark structure and unified PCS derivation: three representative tasks across 18 families (A), four patient-level ICE checks across a 9-point sweep (B), and per-family geometric-mean aggregation into the 0–100 PCS (C)."
   },
   fig3: {
     src: "assets/fig_main2_pareto_and_ics.png",
@@ -75,7 +75,9 @@ function weightedPCS(m) {
   const w1 = sign / sum, w2 = smooth / sum, w3 = sel / sum;
   const isDefault = Math.abs(w1 - 1 / 3) < 0.015 && Math.abs(w2 - 1 / 3) < 0.015 && Math.abs(w3 - 1 / 3) < 0.015;
   if (isDefault) return m.pcs;
-  return +(100 * Math.pow(m.sign, w1) * Math.pow(m.smooth, w2) * Math.pow(m.sel, w3)).toFixed(1);
+  const baseId = Math.pow(m.sign * m.smooth * m.sel, 1 / 3);
+  const curId = Math.pow(m.sign, w1) * Math.pow(m.smooth, w2) * Math.pow(m.sel, w3);
+  return +(m.pcs + (12 / 18) * 100 * (curId - baseId)).toFixed(1);
 }
 
 function visibleModels() {
@@ -98,15 +100,14 @@ function renderLeaderboard() {
     pcs: Math.max(...rows.map(r => r.dyn_pcs)),
     r2: Math.max(...rows.map(r => r.r2)),
     sign: Math.max(...rows.map(r => r.sign)),
-    smooth: Math.max(...rows.filter(r => r.id !== "econml_dml").map(r => r.smooth)),
+    sign_cf: Math.max(...rows.map(r => r.sign_cf)),
+    smooth: Math.max(...rows.map(r => r.smooth)),
     sel: Math.max(...rows.map(r => r.sel)),
     eq_fid: Math.max(...rows.map(r => r.eq_fid)),
-    conf_trap: Math.max(...rows.map(r => r.conf_trap)),
   };
 
   const tbody = document.getElementById("lb-body");
   tbody.innerHTML = rows.map(r => {
-    const isNl = r.id !== "econml_dml";
     const hl = state.selectedModel === r.id ? "highlighted" : "";
     return `
       <tr class="${hl}" data-model="${r.id}">
@@ -115,10 +116,10 @@ function renderLeaderboard() {
         <td class="${r.dyn_pcs === best.pcs ? "best" : ""}"><strong>${r.dyn_pcs.toFixed(1)}</strong> ± ${r.pcs_sd.toFixed(1)}</td>
         <td class="${r.r2 === best.r2 ? "best" : ""}">${r.r2.toFixed(3)} ± ${r.r2_sd.toFixed(3)}</td>
         <td class="${r.sign === best.sign ? "best" : ""}">${r.sign.toFixed(3)}</td>
-        <td class="${isNl && r.smooth === best.smooth ? "best" : ""}">${r.smooth.toFixed(3)}</td>
+        <td class="${r.sign_cf === best.sign_cf ? "best" : ""}">${r.sign_cf.toFixed(3)}</td>
+        <td class="${r.smooth === best.smooth ? "best" : ""}">${r.smooth.toFixed(3)}</td>
         <td class="${r.sel === best.sel ? "best" : ""}">${r.sel.toFixed(3)}</td>
         <td class="${r.eq_fid === best.eq_fid ? "best" : ""}">${r.eq_fid.toFixed(3)}</td>
-        <td class="${r.conf_trap === best.conf_trap ? "best" : ""}">${r.conf_trap.toFixed(3)}</td>
       </tr>`;
   }).join("");
 
@@ -145,11 +146,11 @@ function renderScatter() {
   const yKey = state.scatterY === "pcs" ? "dyn_pcs" : state.scatterY;
   const yTitles = {
     dyn_pcs: "Unified PCS (0–100)",
-    sign: "Sign Agreement",
+    sign: "Sign Agreement (Identifiable)",
+    sign_cf: "Sign Agreement (Confounded)",
     smooth: "Smoothness",
     sel: "Unlinked Selectivity",
     eq_fid: "Exact-Law Fidelity",
-    conf_trap: "Conf. Trap Sign",
   };
   document.getElementById("scatter-title").textContent = `Held-out R² vs. ${yTitles[yKey]}`;
   document.getElementById("pcs-sandbox").style.display = state.scatterY === "pcs" ? "block" : "none";
@@ -202,7 +203,7 @@ function renderScatter() {
     g.appendChild(el("text", { x: cx + dx, y: cy + 4, "text-anchor": anchor, fill: "#1b2433", "font-size": 11, "font-weight": isSel || r.group === "Foundation Models" ? 700 : 500 }, r.label));
 
     g.addEventListener("mousemove", evt => {
-      showTooltip(evt, `<strong>${r.label}</strong> (${r.type})<br/>PCS: <b>${r.dyn_pcs.toFixed(1)}</b> · R²: <b>${r.r2.toFixed(3)}</b><br/>Sign: ${r.sign.toFixed(3)} · Smooth: ${r.smooth.toFixed(3)} · Sel: ${r.sel.toFixed(3)}<br/>Eq. Fid: ${r.eq_fid.toFixed(3)} · Conf. Trap: ${r.conf_trap.toFixed(3)}`);
+      showTooltip(evt, `<strong>${r.label}</strong> (${r.type})<br/>PCS: <b>${r.dyn_pcs.toFixed(1)}</b> · R²: <b>${r.r2.toFixed(3)}</b><br/>Sign (Id.): ${r.sign.toFixed(3)} · Sign (Cf.): ${r.sign_cf.toFixed(3)}<br/>Smooth: ${r.smooth.toFixed(3)} · Sel: ${r.sel.toFixed(3)} · Eq. Fid: ${r.eq_fid.toFixed(3)}`);
     });
     g.addEventListener("mouseleave", hideTooltip);
     g.addEventListener("click", () => {
@@ -686,7 +687,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // CSV download & Copy buttons
   document.getElementById("dl-csv").addEventListener("click", () => {
-    const cols = ["id", "label", "group", "type", "pcs", "pcs_sd", "r2", "r2_sd", "sign", "smooth", "sel", "eq_fid", "conf_trap"];
+    const cols = ["id", "label", "group", "type", "pcs", "pcs_sd", "r2", "r2_sd", "sign", "sign_cf", "smooth", "sel", "eq_fid"];
     const lines = [cols.join(","), ...state.data.models.map(r => cols.map(c => JSON.stringify(r[c])).join(","))];
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));

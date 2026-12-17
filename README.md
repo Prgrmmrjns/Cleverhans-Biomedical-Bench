@@ -32,7 +32,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/fig_main2_pareto_and_ics.png" alt="Accuracy vs Physiological Conformance Score (PCS) and Real-Data PCS" width="100%" />
+  <img src="docs/assets/fig_main2_pareto_and_ics.png" alt="Accuracy vs Unified 18-Family Physiological Conformance Score (PCS)" width="100%" />
 </p>
 
 ---
@@ -58,7 +58,7 @@
 | *XGB-Mono (signs)* | *Constrained GBDT* | ***88.9 ± 3.2*** | *0.557 ± 0.005* | ***1.000*** | ***0.718*** | ***1.000*** | *0.966* | *0.829* |
 | *DoWhy GCM (DAG)* | *Causal DAG* | *85.2 ± 2.1* | *0.546 ± 0.005* | *0.993* | *0.649* | *0.955* | ***1.000*** | *0.787* |
 
-<sub>*‡ Fitted per target exposure column. Bold marks the best model per column. While FMs lead held-out $R^2$ (`TabPFN-4` `0.581`, Holm $p \le 0.035$) and exact clinical equations (`Eq. Fid.` `0.945`–`0.989`), every unconstrained model hits a hard ceiling on unified 18-family PCS (`78.0`–`85.8`), and only monotonicity-constrained `XGB-Mono` reaches `88.9` without losing accuracy.*</sub>
+<sub>*‡ Fitted per target exposure column. Bold marks the best model per column. While FMs lead held-out $R^2$ (`TabPFN-4` `0.581`, Holm $p < 0.001$) and exact clinical equations (`Eq. Fid.` `0.945`–`0.989`), every unconstrained model hits a hard ceiling on unified 18-family PCS (`78.0`–`85.8`), and only monotonicity-constrained `XGB-Mono` reaches `88.9` without losing accuracy.*</sub>
 
 ---
 
@@ -77,12 +77,12 @@
 git clone https://github.com/Prgrmmrjns/Cleverhans-Biomedical-Bench.git
 cd Cleverhans-Biomedical-Bench
 uv venv --python 3.12 && source .venv/bin/activate
-uv pip install numpy scipy pandas scikit-learn xgboost lightgbm catboost dowhy econml
+uv pip install numpy scipy pandas scikit-learn xgboost lightgbm dowhy econml
 
 cd conformance-bench
 python -m unittest test_paper_metrics.py -v
 python run_paper_benchmark.py --prepare-cache --seeds 0 1 2 --out results/paper_v1
-python run_paper_benchmark.py --model catboost_tuned --seeds 0 1 2 --out results/paper_v1
+python run_paper_benchmark.py --model xgb_tuned --seeds 0 1 2 --out results/paper_v1
 python analyze_paper.py
 ```
 
