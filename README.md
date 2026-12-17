@@ -32,7 +32,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/fig_main2_pareto_and_ics.png" alt="Accuracy vs Unified 18-Family Physiological Conformance Score (PCS)" width="72%" />
+  <img src="docs/assets/fig_main2_pareto_and_ics.png" alt="Accuracy vs Unified 18-Family Physiological Conformance Score (PCS)" width="100%" />
 </p>
 
 ---

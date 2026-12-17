@@ -3569,52 +3569,52 @@ def plot_fig_main1_overview() -> None:
 
 
 def plot_fig_main2_pareto(summary: dict[str, Any], ics_map: dict[str, Any]) -> None:
-    fig, ax1 = plt.subplots(figsize=(7.6, 5.3))
+    fig, ax1 = plt.subplots(figsize=(10.5, 4.8))
     ORACLE = {"xgb_mono", "dowhy_gcm"}
 
     offsets = {
-        "tabpfn4_api": (8, 5),
-        "kumo_tabular_api": (9, -4),
-        "ccpfn": (-12, -8),
-        "tabdpt": (-12, 8),
-        "tabicl": (-10, -4),
-        "tabpfn3_local": (-12, -14),
-        "tabm": (-9, 0),
+        "tabpfn4_api": (9, 5),
+        "kumo_tabular_api": (10, -4),
+        "ccpfn": (-13, -7),
+        "tabdpt": (-13, 8),
+        "tabicl": (-11, -4),
+        "tabpfn3_local": (-13, -13),
+        "tabm": (-10, 0),
         "catboost_tuned": (12, -10),
-        "xgb_tuned": (12, -14),
-        "xgb_mono": (9, 4),
-        "dowhy_gcm": (14, 12),
-        "econml_dml": (8, 4),
+        "xgb_tuned": (13, -13),
+        "xgb_mono": (10, 4),
+        "dowhy_gcm": (15, 11),
+        "econml_dml": (9, 4),
     }
 
     for m in PAPER_MODELS_12:
         d = ics_map[m]
         is_fm = m in FM_MODELS
         is_or = m in ORACLE
-        ms = 140 if is_fm else (118 if is_or else 100)
+        ms = 155 if is_fm else (130 if is_or else 110)
         ec = "#111111" if (is_fm or is_or) else "#334155"
-        lw = 1.2 if is_fm else 0.9
+        lw = 1.25 if is_fm else 0.95
         ax1.scatter(d["r2_all"], d["geo3_pcs"], s=ms, color=MODEL_COLORS[m], marker=MODEL_MARKERS[m],
                     edgecolor=ec, lw=lw, zorder=6 if is_fm else 5)
         dx, dy = offsets.get(m, (6, 4))
         ha = "right" if dx < 0 else "left"
         lbl = PAPER_LABELS[m] + ("*" if is_or else "")
-        use_arrow = abs(dx) >= 10 or abs(dy) >= 10
+        use_arrow = abs(dx) >= 11 or abs(dy) >= 11
         ax1.annotate(
             lbl, (d["r2_all"], d["geo3_pcs"]), xytext=(dx, dy), textcoords="offset points",
-            fontsize=8.3, fontweight="bold" if is_fm else "normal",
+            fontsize=9.2, fontweight="bold" if is_fm else "normal",
             color="#0F172A" if is_fm else "#334155", ha=ha, va="center", zorder=7,
-            arrowprops=dict(arrowstyle="-", color="#94A3B8", lw=0.65) if use_arrow else None,
+            arrowprops=dict(arrowstyle="-", color="#94A3B8", lw=0.7) if use_arrow else None,
         )
 
     ax1.set_xlim(0.405, 0.615)
     ax1.set_ylim(75.5, 92.0)
-    ax1.set_xlabel("Held-out Predictive Accuracy (18-Family Mean $R^2$, $\\uparrow$)", fontsize=9.6)
-    ax1.set_ylabel("Unified Physiological Conformance Score (0–100, $\\uparrow$)", fontsize=9.6)
-    ax1.set_title("Accuracy vs. Unified PCS Across 11 Models", fontsize=10.6, fontweight="bold", pad=10)
+    ax1.set_xlabel("Held-out Predictive Accuracy (18-Family Mean $R^2$, $\\uparrow$)", fontsize=10.2)
+    ax1.set_ylabel("Unified Physiological Conformance Score (0–100, $\\uparrow$)", fontsize=10.2)
+    ax1.set_title("Accuracy vs. Unified PCS Across 11 Models", fontsize=11.4, fontweight="bold", pad=10)
     ax1.grid(True, alpha=0.22, lw=0.6)
-    ax1.text(0.02, 0.03, "*Structural bounds supplied with ground-truth causal signs or DAG",
-             transform=ax1.transAxes, fontsize=7.4, color="#475569")
+    ax1.text(0.015, 0.035, "*Structural bounds supplied with ground-truth causal signs or DAG",
+             transform=ax1.transAxes, fontsize=8.2, color="#475569")
 
     save_fig(fig, "fig_main2_pareto_and_ics")
 
