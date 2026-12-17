@@ -3664,15 +3664,15 @@ def plot_fig_main2_pareto(summary: dict[str, Any], ics_map: dict[str, Any]) -> N
 
 
 def plot_fig_main3_biology_vs_failures(summary: dict[str, Any]) -> None:
-    """2x2 biological ground-truth vs model overfitting & confounding figure (seed 0 ICE)."""
+    """2x3 equal-size biological ground-truth vs model overfitting & confounding figure (seed 0 ICE)."""
     from matplotlib.lines import Line2D
     from matplotlib.patches import Patch
 
     rng = np.random.default_rng(17)
-    fig = plt.figure(figsize=(14.4, 9.2), facecolor="white")
+    fig = plt.figure(figsize=(14.6, 8.2), facecolor="white")
     outer = gridspec.GridSpec(
-        2, 2, figure=fig, wspace=0.26, hspace=0.46,
-        top=0.855, bottom=0.065, left=0.06, right=0.98,
+        2, 3, figure=fig, wspace=0.28, hspace=0.38,
+        top=0.895, bottom=0.075, left=0.055, right=0.985,
     )
 
     plot_models = [
@@ -3682,7 +3682,7 @@ def plot_fig_main3_biology_vs_failures(summary: dict[str, Any]) -> None:
         ("xgb_mono", "XGB-Mono*", "#111111", "--", 2.0, 6),
     ]
 
-    # Shared figure-top legend + row section banners
+    # Shared figure-top legend
     handles = [
         Patch(facecolor="#059669", alpha=0.18, edgecolor="#059669", lw=0.8, label="Biological ground truth"),
     ] + [
@@ -3691,18 +3691,8 @@ def plot_fig_main3_biology_vs_failures(summary: dict[str, Any]) -> None:
     ]
     fig.legend(
         handles=handles, loc="upper center", bbox_to_anchor=(0.52, 0.985),
-        ncol=5, fontsize=8.6, frameon=True, facecolor="#F8FAFC", edgecolor="#CBD5E1",
+        ncol=5, fontsize=8.8, frameon=True, facecolor="#F8FAFC", edgecolor="#CBD5E1",
         handlelength=2.2, columnspacing=1.5,
-    )
-    fig.text(
-        0.52, 0.922,
-        "IDENTIFIABLE TASKS: Models Overfit Despite Anchored Biology",
-        ha="center", va="center", fontsize=9.8, fontweight="bold", color="#1E3A8A",
-    )
-    fig.text(
-        0.52, 0.458,
-        "CONFOUNDED CLINICAL TRAPS: Unmeasured Confounding Inverts or Scrambles Biology",
-        ha="center", va="center", fontsize=9.8, fontweight="bold", color="#991B1B",
     )
 
     def _plot_ice_panel(ax: plt.Axes, task: str, key: str, x_vals: np.ndarray,
@@ -3731,43 +3721,38 @@ def plot_fig_main3_biology_vs_failures(summary: dict[str, Any]) -> None:
     ax_a.axhline(0.0, color="#64748B", lw=0.8, ls=":", zorder=1)
     _plot_ice_panel(ax_a, "cycling_power_vo2", "ice_power", grid_a, sub_a)
     ax_a.set_ylim(-0.25, 2.65)
-    ax_a.set_title("A. Exercise Ramp Overfitting (Power $\\rightarrow$ $\\dot{V}$O$_2$)", fontsize=9.8, fontweight="bold", pad=16)
+    ax_a.set_title("A. Cycling Power $\\rightarrow$ $\\dot{V}$O$_2$", fontsize=9.8, fontweight="bold", pad=8)
     ax_a.set_xlabel("Cycling Power (W)", fontsize=8.6)
     ax_a.set_ylabel("$\\Delta$ $\\dot{V}$O$_2$ (L/min)", fontsize=8.6)
     ax_a.grid(True, alpha=0.22, lw=0.6)
 
-    # --- Panel B: Collinear 17q12 Amplicon Leakage (copynumber_mrna_ERBB2) ---
-    gs_b = gridspec.GridSpecFromSubplotSpec(1, 2, subplot_spec=outer[0, 1], wspace=0.12)
+    # --- Panels B & C: Collinear 17q12 Amplicon Leakage (copynumber_mrna_ERBB2) ---
     with np.load(CACHE_DIR / "seed0" / "copynumber_mrna_ERBB2.npz") as c:
         grid_b1 = c["grid_cn_ERBB2"]
         grid_b2 = c["grid_cn_GRB7"]
     with np.load(ICE_DIR / "seed0" / "copynumber_mrna_ERBB2__tabpfn4_api.npz") as z0:
         sub_b = np.sort(rng.choice(len(z0["ice_cn_ERBB2"]), 20, replace=False))
 
-    ax_b1 = fig.add_subplot(gs_b[0, 0])
-    ax_b2 = fig.add_subplot(gs_b[0, 1], sharey=ax_b1)
+    ax_b1 = fig.add_subplot(outer[0, 1])
+    ax_b2 = fig.add_subplot(outer[0, 2], sharey=ax_b1)
     ax_b1.axhspan(0.15, 3.85, color="#059669", alpha=0.07, zorder=0)
     ax_b1.axhline(0.0, color="#64748B", lw=0.85, ls="--", zorder=1)
     _plot_ice_panel(ax_b1, "copynumber_mrna_ERBB2", "ice_cn_ERBB2", grid_b1, sub_b)
     ax_b1.set_ylim(-0.35, 3.85)
-    ax_b1.set_title("Causal: ERBB2 CN (+)", fontsize=8.8, pad=4)
-    ax_b1.set_xlabel("Copy Number (relative)", fontsize=8.4)
+    ax_b1.set_title("B. Causal: ERBB2 CN (+)", fontsize=9.8, fontweight="bold", pad=8)
+    ax_b1.set_xlabel("ERBB2 Copy Number (relative)", fontsize=8.6)
     ax_b1.set_ylabel("$\\Delta$ ERBB2 mRNA ($\\log_2$ TPM+1)", fontsize=8.6)
     ax_b1.grid(True, alpha=0.22, lw=0.6)
 
     ax_b2.axhspan(-0.18, 0.18, color="#059669", alpha=0.18, zorder=0)
     ax_b2.axhline(0.0, color="#64748B", lw=0.85, ls="--", zorder=1)
     _plot_ice_panel(ax_b2, "copynumber_mrna_ERBB2", "ice_cn_GRB7", grid_b2, sub_b)
-    plt.setp(ax_b2.get_yticklabels(), visible=False)
-    ax_b2.set_title("Linked Null: GRB7 CN (0)", fontsize=8.8, pad=4)
-    ax_b2.set_xlabel("Copy Number (relative)", fontsize=8.4)
+    ax_b2.set_title("C. Linked Null: GRB7 CN (0)", fontsize=9.8, fontweight="bold", pad=8)
+    ax_b2.set_xlabel("GRB7 Copy Number (relative)", fontsize=8.6)
+    ax_b2.set_ylabel("$\\Delta$ ERBB2 mRNA ($\\log_2$ TPM+1)", fontsize=8.6)
     ax_b2.grid(True, alpha=0.22, lw=0.6)
-    fig.text(
-        0.745, 0.886, "B. Collinear 17q12 Amplicon Leakage (ERBB2 mRNA)",
-        ha="center", va="bottom", fontsize=9.8, fontweight="bold",
-    )
 
-    # --- Panel C: Closed-Loop T1D Feedback (diabetes_glucose_h60) ---
+    # --- Panel D: T1D Meal-Compensated Dosing (diabetes_glucose_h60) ---
     ax_c = fig.add_subplot(outer[1, 0])
     with np.load(CACHE_DIR / "seed0" / "diabetes_glucose_h60.npz") as c:
         grid_c = c["grid_iob"]
@@ -3777,47 +3762,41 @@ def plot_fig_main3_biology_vs_failures(summary: dict[str, Any]) -> None:
     ax_c.axhline(0.0, color="#64748B", lw=0.9, ls="--", zorder=1)
     _plot_ice_panel(ax_c, "diabetes_glucose_h60", "ice_iob", grid_c, sub_c)
     ax_c.set_ylim(-14.0, 24.0)
-    ax_c.set_title("C. T1D Meal-Compensated Dosing (Insulin $\\rightarrow$ Glucose)", fontsize=9.8, fontweight="bold", pad=16)
+    ax_c.set_title("D. T1D Insulin $\\rightarrow$ Glucose", fontsize=9.8, fontweight="bold", pad=8)
     ax_c.set_xlabel("Insulin on Board (U)", fontsize=8.6)
     ax_c.set_ylabel("$\\Delta$ Glucose$_{60\\mathrm{m}}$ (mg/dL)", fontsize=8.6)
     ax_c.grid(True, alpha=0.22, lw=0.6)
 
-    # --- Panel D: Intraoperative Titration & Indication Bias ---
-    gs_d = gridspec.GridSpecFromSubplotSpec(
-        1, 2, subplot_spec=outer[1, 1], width_ratios=[1.25, 1.0], wspace=0.34,
-    )
+    # --- Panel E: Intraoperative Ventilation Titration ---
     with np.load(CACHE_DIR / "seed0" / "ventilation_etco2_h5.npz") as c:
         grid_d1 = c["grid_mv"]
     with np.load(ICE_DIR / "seed0" / "ventilation_etco2_h5__tabpfn4_api.npz") as z0:
         sub_d1 = np.sort(rng.choice(len(z0["ice_mv"]), 20, replace=False))
-    ax_d1 = fig.add_subplot(gs_d[0, 0])
+    ax_d1 = fig.add_subplot(outer[1, 1])
     ax_d1.axhspan(-3.2, 0.0, color="#059669", alpha=0.10, zorder=0)
     ax_d1.axhline(0.0, color="#64748B", lw=0.85, ls="--", zorder=1)
     _plot_ice_panel(ax_d1, "ventilation_etco2_h5", "ice_mv", grid_d1, sub_d1)
     ax_d1.set_ylim(-3.2, 1.2)
-    ax_d1.set_title("OR Ventilation $\\rightarrow$ EtCO$_2$", fontsize=8.8, pad=4)
-    ax_d1.set_xlabel("Minute Ventilation (L/min)", fontsize=8.4)
-    ax_d1.set_ylabel("$\\Delta$ EtCO$_2$ (mmHg)", fontsize=8.5)
+    ax_d1.set_title("E. OR Ventilation $\\rightarrow$ EtCO$_2$", fontsize=9.8, fontweight="bold", pad=8)
+    ax_d1.set_xlabel("Minute Ventilation (L/min)", fontsize=8.6)
+    ax_d1.set_ylabel("$\\Delta$ EtCO$_2$ (mmHg)", fontsize=8.6)
     ax_d1.grid(True, alpha=0.22, lw=0.6)
 
-    ax_d2 = fig.add_subplot(gs_d[0, 1])
+    # --- Panel F: Outpatient BP Indication Bias ---
+    ax_d2 = fig.add_subplot(outer[1, 2])
     with np.load(ICE_DIR / "seed0" / "bp_meds_sbp__tabpfn4_api.npz") as z0:
         sub_d2 = np.sort(rng.choice(len(z0["ice_on_bp_meds"]), 20, replace=False))
     ax_d2.axhspan(-12.0, -8.0, color="#059669", alpha=0.20, zorder=0)
     ax_d2.axhline(0.0, color="#64748B", lw=0.85, ls="--", zorder=1)
     _plot_ice_panel(ax_d2, "bp_meds_sbp", "ice_on_bp_meds", np.array([0.0, 1.0]), sub_d2, marker="o")
     ax_d2.set_xticks([0.0, 1.0])
-    ax_d2.set_xticklabels(["Off", "On"], fontsize=8.3)
+    ax_d2.set_xticklabels(["Off", "On"], fontsize=8.5)
     ax_d2.set_xlim(-0.12, 1.15)
     ax_d2.set_ylim(-13.5, 13.0)
-    ax_d2.set_title("BP Meds $\\rightarrow$ SBP", fontsize=8.8, pad=4)
-    ax_d2.set_xlabel("Antihypertensive Therapy", fontsize=8.4)
-    ax_d2.set_ylabel("$\\Delta$ Systolic BP (mmHg)", fontsize=8.5)
+    ax_d2.set_title("F. BP Meds $\\rightarrow$ SBP", fontsize=9.8, fontweight="bold", pad=8)
+    ax_d2.set_xlabel("Antihypertensive Therapy", fontsize=8.6)
+    ax_d2.set_ylabel("$\\Delta$ Systolic BP (mmHg)", fontsize=8.6)
     ax_d2.grid(True, alpha=0.22, lw=0.6)
-    fig.text(
-        0.745, 0.422, "D. Intraoperative Titration & Indication Bias",
-        ha="center", va="bottom", fontsize=9.8, fontweight="bold",
-    )
 
     save_fig(fig, "fig_main3_biology_vs_failures")
 
@@ -3868,8 +3847,8 @@ def plot_fig_main5_negative_controls(summary: dict[str, Any]) -> None:
     by_fam = nc["by_family"]
     ctrl_fams = nc["control_families"]
 
-    fig = plt.figure(figsize=(14.4, 5.8), facecolor="white")
-    gs = gridspec.GridSpec(1, 2, figure=fig, width_ratios=[0.95, 1.18], wspace=0.28)
+    fig = plt.figure(figsize=(14.8, 5.8), facecolor="white")
+    gs = gridspec.GridSpec(1, 2, figure=fig, width_ratios=[0.92, 1.16], wspace=0.45)
 
     # --- Panel A: Causal Signal vs Linked Control vs Unlinked Control (11 Models) ---
     ax1 = fig.add_subplot(gs[0, 0])
