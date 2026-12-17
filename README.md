@@ -39,26 +39,26 @@
 
 ## 11-Model Core Leaderboard (Unified Physiological Conformance Score, 0–100)
 
-**Physiological Conformance Score (`PCS`, 0–100)** averages per-family geometric means across all **12 identifiable families** (29 tasks, updating BMI jointly with weight on Du Bois BSA), combining Sign, Smoothness, Unlinked Selectivity, and Exact-Law Fidelity wherever each check is defined. **Conf. Trap** reports the unweighted two-family mean sign agreement on unmeasured-indication traps (Type 1 diabetes CGM and NHANES antihypertensive therapy).
+**Physiological Conformance Score (`PCS`, 0–100)** averages equally across all **18 biomedical families** (36 tasks): per-family geometric means of Sign, Smoothness, Unlinked Selectivity, and Exact-Law Fidelity on the **12 identifiable families** (updating BMI jointly with weight on Du Bois BSA), and monotonic Sign agreement on the **6 confounded clinical trap families**. Sign agreement is split into **Sign (Id.)** and **Sign (Cf.)** for full traceability.
 
-| Model | Type | **PCS (±SD)** ↑ | $R^2$ (±SD) ↑ | Sign ↑ | Smooth ↑ | Unl. Sel. ↑ | Eq. Fid. ↑ | Conf. Trap |
+| Model | Type | **PCS (±SD)** ↑ | $R^2$ (±SD) ↑ | Sign (Id.) ↑ | Sign (Cf.) ↑ | Smooth ↑ | Unl. Sel. ↑ | Eq. Fid. ↑ |
 | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | *Pretrained Tabular & Causal Foundation Models (zero-shot)* | | | | | | | | |
-| **TabDPT** | Tabular FM | 94.6 ± 0.6 | 0.536 ± 0.007 | 0.996 | 0.934 | 0.949 | 0.972 | 0.112 |
-| **CCPFN**‡ | Causal FM | 94.1 ± 0.7 | 0.547 ± 0.005 | 0.957 | 0.978 | 0.918 | 0.945 | 0.124 |
-| **TabPFN-v3** | Tabular FM | 92.7 ± 1.4 | 0.555 ± 0.009 | 0.991 | 0.895 | 0.951 | 0.970 | 0.126 |
-| **TabPFN-4** | Tabular FM (API) | 91.6 ± 0.1 | **0.581 ± 0.003** | 0.976 | 0.897 | 0.923 | 0.988 | 0.136 |
-| **TabICLv2** | Tabular FM | 89.3 ± 1.4 | 0.540 ± 0.001 | 0.982 | 0.852 | 0.943 | 0.961 | 0.131 |
-| **Kumo Tabular** | Tabular FM (API) | 87.4 ± 0.5 | 0.565 ± 0.005 | 0.983 | 0.813 | 0.950 | **0.989** | 0.128 |
+| **TabDPT** | Tabular FM | 85.8 ± 0.3 | 0.536 ± 0.007 | 0.996 | 0.680 | 0.934 | 0.949 | 0.972 |
+| **CCPFN**‡ | Causal FM | 84.6 ± 1.2 | 0.547 ± 0.005 | 0.957 | 0.657 | 0.978 | 0.918 | 0.945 |
+| **TabPFN-4** | Tabular FM (API) | 84.5 ± 0.1 | **0.581 ± 0.003** | 0.976 | 0.703 | 0.897 | 0.923 | 0.988 |
+| **TabPFN-v3** | Tabular FM | 83.8 ± 1.3 | 0.555 ± 0.009 | 0.991 | 0.661 | 0.895 | 0.951 | 0.970 |
+| **TabICLv2** | Tabular FM | 82.3 ± 0.6 | 0.540 ± 0.001 | 0.982 | 0.684 | 0.852 | 0.943 | 0.961 |
+| **Kumo Tabular** | Tabular FM (API) | 81.3 ± 0.5 | 0.565 ± 0.005 | 0.983 | 0.692 | 0.813 | 0.950 | **0.989** |
 | *Fair Reference Controls (50-trial Group-CV)* | | | | | | | | |
-| **XGBoost** | GBDT (Group-CV) | 94.2 ± 2.2 | 0.559 ± 0.003 | 0.996 | 0.937 | 0.965 | 0.833 | 0.147 |
-| **TabM** | Deep Tabular | 92.9 ± 0.8 | 0.511 ± 0.018 | 0.978 | 0.950 | 0.917 | 0.865 | 0.123 |
-| **LinearDML**‡ | Linear DML | 89.5 ± 0.9 | 0.421 ± 0.047 | 0.936 | 0.995 | 0.861 | 0.604 | 0.176 |
+| **XGBoost** | GBDT (Group-CV) | 83.9 ± 2.0 | 0.559 ± 0.003 | 0.996 | 0.632 | 0.937 | 0.965 | 0.833 |
+| **TabM** | Deep Tabular | 83.2 ± 2.0 | 0.511 ± 0.018 | 0.978 | 0.636 | 0.950 | 0.917 | 0.865 |
+| **LinearDML**‡ | Linear DML | 78.0 ± 2.3 | 0.421 ± 0.047 | 0.936 | 0.548 | 0.995 | 0.861 | 0.604 |
 | *Structural Bounds (ground-truth signs or causal DAG at fit time)* | | | | | | | | |
-| *XGB-Mono (signs)* | *Constrained GBDT* | ***97.5 ± 0.3*** | *0.557 ± 0.005* | ***1.000*** | ***1.000*** | *0.966* | *0.829* | ***0.299*** |
-| *DoWhy GCM (DAG)* | *Causal DAG* | *95.4 ± 0.9* | *0.546 ± 0.005* | *0.993* | *0.955* | ***1.000*** | *0.787* | *0.117* |
+| *XGB-Mono (signs)* | *Constrained GBDT* | ***88.9 ± 3.2*** | *0.557 ± 0.005* | ***1.000*** | ***0.718*** | ***1.000*** | *0.966* | *0.829* |
+| *DoWhy GCM (DAG)* | *Causal DAG* | *85.2 ± 2.1* | *0.546 ± 0.005* | *0.993* | *0.649* | *0.955* | ***1.000*** | *0.787* |
 
-<sub>*‡ Fitted per target exposure column. Bold marks the best model per column. While FMs lead held-out $R^2$ (`TabPFN-4` `0.581`, Holm $p \le 0.035$) and exact clinical equations (`Eq. Fid.` `0.945`–`0.989`), five of six FMs trail tuned `XGBoost` (`94.2`) on unified PCS (`87.4`–`94.1`; `TabDPT` narrowly leads unconstrained models at `94.6`), and only explicit structural bounds reach `95.4`–`97.5` without losing predictive accuracy.*</sub>
+<sub>*‡ Fitted per target exposure column. Bold marks the best model per column. While FMs lead held-out $R^2$ (`TabPFN-4` `0.581`, Holm $p \le 0.035$) and exact clinical equations (`Eq. Fid.` `0.945`–`0.989`), every unconstrained model hits a hard ceiling on unified 18-family PCS (`78.0`–`85.8`), and only monotonicity-constrained `XGB-Mono` reaches `88.9` without losing accuracy.*</sub>
 
 ---
 

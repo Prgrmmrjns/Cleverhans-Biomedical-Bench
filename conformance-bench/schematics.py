@@ -564,10 +564,10 @@ def fig_relations() -> str:
     dw = bx + bw - 14 - dx
     s.rect(dx, by3 + 40, dw, 66, rx=9, fill=INK)
     sub = '<tspan baseline-shift="sub" font-size="8.8">f</tspan>'
-    s.text(dx + dw / 2, by3 + 64, "PCS = (100/12) · Σ" + sub + " geo. mean(checks)", size=11.6, weight=700,
+    s.text(dx + dw / 2, by3 + 64, "PCS = (100/18) · Σ" + sub + " S" + sub, size=12.6, weight=700,
            fill=WHITE, anchor="middle", raw=True)
-    s.text(dx + dw / 2, by3 + 82, "per-family mean across all 12 families (A)", size=10.4, fill="#C9D1DE", anchor="middle")
-    s.text(dx + dw / 2, by3 + 97, "traps (B): sign reported separately", size=10.4, fill="#F3B7AE", anchor="middle")
+    s.text(dx + dw / 2, by3 + 82, "12 identifiable (A): geo. mean of checks", size=10.2, fill="#C9D1DE", anchor="middle")
+    s.text(dx + dw / 2, by3 + 97, "6 confounded traps (B): sign agreement", size=10.2, fill="#F3B7AE", anchor="middle")
 
     return s.render()
 
