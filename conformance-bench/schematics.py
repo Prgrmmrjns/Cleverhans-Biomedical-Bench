@@ -548,7 +548,7 @@ def fig_relations() -> str:
         ("trending-up", "Correct direction", "→ Sign agreement", "patients moving the right way"),
         ("chart-spline", "Monotone shape", "→ Smoothness", "no zig-zag above 0.02 SD"),
         ("filter", "Null controls flat", "→ Selectivity", "|causal| / (|causal| + |null|)"),
-        ("calculator", "Exact formula", "→ Fidelity", "curve error vs. law (separate)"),
+        ("calculator", "Exact formula", "→ Fidelity", "curve error vs. exact law"),
     ]
     bxw, bgap = 212, 10
     for k, (ic, title, metric, desc) in enumerate(boxes):
@@ -563,11 +563,11 @@ def fig_relations() -> str:
     dx = bx + 14 + 4 * (bxw + bgap)
     dw = bx + bw - 14 - dx
     s.rect(dx, by3 + 40, dw, 66, rx=9, fill=INK)
-    sup = '<tspan baseline-shift="super" font-size="8.8">1/3</tspan>'
-    s.text(dx + dw / 2, by3 + 64, "PCS = 100 · (Sign · Smooth · Sel)" + sup, size=13.0, weight=700,
+    sub = '<tspan baseline-shift="sub" font-size="8.8">f</tspan>'
+    s.text(dx + dw / 2, by3 + 64, "PCS = (100/12) · Σ" + sub + " geo. mean(checks)", size=11.6, weight=700,
            fill=WHITE, anchor="middle", raw=True)
-    s.text(dx + dw / 2, by3 + 82, "mean over all 12 identifiable families (A)", size=10.6, fill="#C9D1DE", anchor="middle")
-    s.text(dx + dw / 2, by3 + 97, "traps (B): sign reported separately", size=10.6, fill="#F3B7AE", anchor="middle")
+    s.text(dx + dw / 2, by3 + 82, "per-family mean across all 12 families (A)", size=10.4, fill="#C9D1DE", anchor="middle")
+    s.text(dx + dw / 2, by3 + 97, "traps (B): sign reported separately", size=10.4, fill="#F3B7AE", anchor="middle")
 
     return s.render()
 

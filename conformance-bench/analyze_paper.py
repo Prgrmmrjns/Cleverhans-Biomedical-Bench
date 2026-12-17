@@ -2995,6 +2995,7 @@ def compute_ics_metrics(summary: dict[str, Any]) -> tuple[dict[str, dict[str, fl
                 smooth_val = (1.0 - float(np.mean(osc_rates))) if osc_rates else np.nan
                 if tname == "dubois_bsa" and m in bsa_ab:
                     smooth_val = 1.0 - float(bsa_ab[m]["joint_recomputed_mv"])
+                fid_val = max(0.0, 1.0 - t1_sd_joint) if pd.notna(t1_sd_joint) else np.nan
                 recs.append(dict(
                     seed=seed, task=tname, tier=tier, family=fam, model=m,
                     r2=float(md["r2"]),
@@ -3004,6 +3005,7 @@ def compute_ics_metrics(summary: dict[str, Any]) -> tuple[dict[str, dict[str, fl
                     sel_unl=sel_unl,
                     t1_sd=t1_sd_val,
                     t1_sd_joint=t1_sd_joint,
+                    fid_joint=fid_val,
                 ))
     df = pd.DataFrame(recs)
 
@@ -3057,12 +3059,18 @@ def compute_ics_metrics(summary: dict[str, Any]) -> tuple[dict[str, dict[str, fl
         sel_col: str = "sel_unl",
         drop_fam: str | None = None,
     ) -> dict[str, float]:
+        """Option B: Per-family geometric mean of all defined axes (Sign, Smooth, Sel, and Fid where exact formula exists),
+        averaged equally across all 12 identifiable families."""
         fset = [f for f in IDENT_CLEAN_FAMS if f != drop_fam]
         sub = fam_df[fam_df["family"].isin(fset)]
         s_m = float(sub["sign"].mean())
         sm_m = float(sub["smooth_shape"].dropna().mean())
         sel_m = float(sub[sel_col].dropna().mean())
-        score = 100.0 * ((max(s_m, 1e-9) * max(sm_m, 1e-9) * max(sel_m, 1e-9)) ** (1.0 / 3.0))
+        fam_scores = []
+        for _, row in sub.iterrows():
+            vals = [v for v in (row["sign"], row["smooth_shape"], row[sel_col], row["fid_joint"]) if pd.notna(v)]
+            fam_scores.append(float(np.prod(np.maximum(vals, 1e-9)) ** (1.0 / len(vals))))
+        score = 100.0 * float(np.mean(fam_scores))
         return dict(score=score, sign=s_m, smooth=sm_m, sel=sel_m)
 
     boot_clean_ci = summary.get("bootstrap_95ci", {}).get("clean_ics_95ci", {})
@@ -3244,7 +3252,7 @@ def write_main_leaderboard_table(summary: dict[str, Any]) -> tuple[dict[str, dic
     lines = [
         r"\begin{table}[t]",
         r"\centering",
-        r"\caption{Unified benchmark results across 18 biomedical task families (36 tasks, 3 patient-disjoint splits) for 11 models: six foundation models, three tuned reference models, and two structural bounds (per-task results appear in Supplementary Tables~\ref{tab:tasks}--\ref{tab:supp_all_tasks_conf}). \textbf{Physiological Conformance Score (PCS, 0--100)} is the unified geometric mean $100\cdot(\overline{\mathrm{Sign}}\cdot\overline{\mathrm{Smooth}}\cdot\overline{\mathrm{Sel}})^{1/3}$ across all 12 identifiable families (updating BMI jointly with weight on Du~Bois BSA). \textbf{Eq.\ Fid.} shows accuracy on the four exact clinical equations separately, and \textbf{Conf.\ Trap} shows the two-family mean sign agreement on the unmeasured-indication traps (Type~1 diabetes CGM and NHANES blood-pressure therapy).}",
+        r"\caption{Unified benchmark results across 18 biomedical task families (36 tasks, 3 patient-disjoint splits) for 11 models: six foundation models, three tuned reference models, and two structural bounds (per-task results appear in Supplementary Tables~\ref{tab:tasks}--\ref{tab:supp_all_tasks_conf}). \textbf{Physiological Conformance Score (PCS, 0--100)} averages per-family geometric means across all 12 identifiable families, combining Sign, Smoothness, Unlinked Selectivity, and Exact-Law Fidelity wherever each check is defined (with joint BMI updates on Du~Bois BSA). \textbf{Conf.\ Trap} shows the two-family mean sign agreement on the unmeasured-indication traps (Type~1 diabetes CGM and NHANES blood-pressure therapy).}",
         r"\label{tab:main_leaderboard}",
         r"\scriptsize",
         r"\setlength{\tabcolsep}{4.6pt}",
@@ -3283,7 +3291,7 @@ def write_main_leaderboard_table(summary: dict[str, Any]) -> tuple[dict[str, dic
     lines.extend([
         r"\botrule",
         r"\end{tabular}",
-        r"\par\vspace{3pt}\noindent\parbox{\linewidth}{\scriptsize\raggedright $^\ddagger$Fitted per designated exposure column. Bold marks the best model per column (excluding LinearDML on smoothness, which is $1.000$ by linear specification). Conf.\ Trap reports the unweighted two-family mean across Type~1 diabetes CGM and antihypertensive therapy (shown rounded to two decimals in Fig.~\ref{fig:pareto_ics}C), whereas Fig.~\ref{fig:biology_anatomy}C--D disaggregates Type~1 diabetes CGM and antihypertensive therapy separately.}",
+        r"\par\vspace{3pt}\noindent\parbox{\linewidth}{\scriptsize\raggedright $^\ddagger$Fitted per target exposure column. Bold marks the best model per column. Conf.\ Trap shows the two-family mean across Type~1 diabetes CGM and blood-pressure therapy (shown rounded to two decimals in Fig.~\ref{fig:pareto_ics}C), while Fig.~\ref{fig:biology_anatomy}C--D shows Type~1 diabetes CGM and blood-pressure therapy separately.}",
         r"\end{table}",
     ])
     (TABLES_DIR / "table_main_leaderboard.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -3598,7 +3606,7 @@ def plot_fig_main2_pareto(summary: dict[str, Any], ics_map: dict[str, Any]) -> N
         )
 
     ax1.set_xlim(0.405, 0.615)
-    ax1.set_ylim(88.5, 100.0)
+    ax1.set_ylim(85.5, 99.5)
     ax1.set_xlabel("Held-out Predictive Accuracy (18-Family Mean $R^2$, $\\uparrow$)", fontsize=9.2)
     ax1.set_ylabel("Physiological Conformance Score (0–100, $\\uparrow$)", fontsize=9.2)
     ax1.set_title("A. Accuracy vs. Unified PCS Across 11 Models", fontsize=10.1, pad=8)
@@ -3640,7 +3648,7 @@ def plot_fig_main2_pareto(summary: dict[str, Any], ics_map: dict[str, Any]) -> N
     for yi, m, v, sdv in zip(y, order, pcs_vals, pcs_sds):
         ax2.text(v + sdv + 0.45, yi, f"{v:.1f}", va="center", ha="left", fontsize=7.5,
                  fontweight="bold" if m in FM_MODELS else "normal", color="#0F172A")
-    ax2.set_xlim(84, 103.5)
+    ax2.set_xlim(82, 102.5)
     ax2.set_ylim(-0.7, cur - 0.3)
     ax2.set_yticks(y)
     ax2.set_yticklabels([PAPER_LABELS[m] + ("*" if m in ORACLE else "") for m in order], fontsize=8.0)

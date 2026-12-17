@@ -1,6 +1,6 @@
 \begin{table}[t]
 \centering
-\caption{Unified benchmark results across 18 biomedical task families (36 tasks, 3 patient-disjoint splits) for 11 models: six foundation models, three tuned reference models, and two structural bounds (per-task results appear in Supplementary Tables~\ref{tab:tasks}--\ref{tab:supp_all_tasks_conf}). \textbf{Physiological Conformance Score (PCS, 0--100)} is the unified geometric mean $100\cdot(\overline{\mathrm{Sign}}\cdot\overline{\mathrm{Smooth}}\cdot\overline{\mathrm{Sel}})^{1/3}$ across all 12 identifiable families (updating BMI jointly with weight on Du~Bois BSA). \textbf{Eq.\ Fid.} shows accuracy on the four exact clinical equations separately, and \textbf{Conf.\ Trap} shows the two-family mean sign agreement on the unmeasured-indication traps (Type~1 diabetes CGM and NHANES blood-pressure therapy).}
+\caption{Unified benchmark results across 18 biomedical task families (36 tasks, 3 patient-disjoint splits) for 11 models: six foundation models, three tuned reference models, and two structural bounds (per-task results appear in Supplementary Tables~\ref{tab:tasks}--\ref{tab:supp_all_tasks_conf}). \textbf{Physiological Conformance Score (PCS, 0--100)} averages per-family geometric means across all 12 identifiable families, combining Sign, Smoothness, Unlinked Selectivity, and Exact-Law Fidelity wherever each check is defined (with joint BMI updates on Du~Bois BSA). \textbf{Conf.\ Trap} shows the two-family mean sign agreement on the unmeasured-indication traps (Type~1 diabetes CGM and NHANES blood-pressure therapy).}
 \label{tab:main_leaderboard}
 \scriptsize
 \setlength{\tabcolsep}{4.6pt}
@@ -9,21 +9,21 @@
 Model & Type & \textbf{PCS} ($\pm$SD) & $R^2$ ($\pm$SD) & Sign & Smooth & Unl.\ Sel. & Eq.\ Fid. & Conf.\ Trap \\
 \midrule
 \multicolumn{9}{@{}l}{\textit{Pretrained Tabular \& Causal Foundation Models (zero-shot)}} \\
-TabDPT & Tabular FM & 95.9$\,\pm\,$0.5 & 0.536$\,\pm\,$0.007 & 0.996 & 0.934 & 0.949 & 0.972 & 0.112 \\
-CCPFN$^\ddagger$ & Causal FM & 95.0$\,\pm\,$0.4 & 0.547$\,\pm\,$0.005 & 0.957 & 0.978 & 0.918 & 0.945 & 0.124 \\
-TabPFN-v3 & Tabular FM & 94.5$\,\pm\,$1.1 & 0.555$\,\pm\,$0.009 & 0.991 & 0.895 & 0.951 & 0.970 & 0.126 \\
-TabPFN-4 & Tabular FM (API) & 93.1$\,\pm\,$0.3 & \textbf{0.581}$\,\pm\,$0.003 & 0.976 & 0.897 & 0.923 & 0.988 & 0.136 \\
-TabICLv2 & Tabular FM & 92.4$\,\pm\,$1.2 & 0.540$\,\pm\,$0.001 & 0.982 & 0.852 & 0.943 & 0.961 & 0.131 \\
-Kumo Tabular & Tabular FM (API) & 91.2$\,\pm\,$1.0 & 0.565$\,\pm\,$0.005 & 0.983 & 0.813 & 0.950 & \textbf{0.989} & 0.128 \\
+TabDPT & Tabular FM & 94.6$\,\pm\,$0.6 & 0.536$\,\pm\,$0.007 & 0.996 & 0.934 & 0.949 & 0.972 & 0.112 \\
+CCPFN$^\ddagger$ & Causal FM & 94.1$\,\pm\,$0.7 & 0.547$\,\pm\,$0.005 & 0.957 & 0.978 & 0.918 & 0.945 & 0.124 \\
+TabPFN-v3 & Tabular FM & 92.7$\,\pm\,$1.4 & 0.555$\,\pm\,$0.009 & 0.991 & 0.895 & 0.951 & 0.970 & 0.126 \\
+TabPFN-4 & Tabular FM (API) & 91.6$\,\pm\,$0.1 & \textbf{0.581}$\,\pm\,$0.003 & 0.976 & 0.897 & 0.923 & 0.988 & 0.136 \\
+TabICLv2 & Tabular FM & 89.3$\,\pm\,$1.4 & 0.540$\,\pm\,$0.001 & 0.982 & 0.852 & 0.943 & 0.961 & 0.131 \\
+Kumo Tabular & Tabular FM (API) & 87.4$\,\pm\,$0.5 & 0.565$\,\pm\,$0.005 & 0.983 & 0.813 & 0.950 & \textbf{0.989} & 0.128 \\
 \midrule
 \multicolumn{9}{@{}l}{\textit{Fair Reference Controls (50-trial Group-CV)}} \\
-XGBoost & GBDT (Group-CV) & 96.5$\,\pm\,$1.5 & 0.559$\,\pm\,$0.003 & 0.996 & 0.937 & 0.965 & 0.833 & 0.147 \\
-TabM & Deep Tabular & 94.8$\,\pm\,$0.5 & 0.511$\,\pm\,$0.018 & 0.978 & 0.950 & 0.917 & 0.865 & 0.123 \\
-LinearDML$^\ddagger$ & Linear DML & 92.9$\,\pm\,$0.7 & 0.421$\,\pm\,$0.047 & 0.936 & 0.995 & 0.861 & 0.604 & 0.176 \\
+XGBoost & GBDT (Group-CV) & 94.2$\,\pm\,$2.2 & 0.559$\,\pm\,$0.003 & 0.996 & 0.937 & 0.965 & 0.833 & 0.147 \\
+TabM & Deep Tabular & 92.9$\,\pm\,$0.8 & 0.511$\,\pm\,$0.018 & 0.978 & 0.950 & 0.917 & 0.865 & 0.123 \\
+LinearDML$^\ddagger$ & Linear DML & 89.5$\,\pm\,$0.9 & 0.421$\,\pm\,$0.047 & 0.936 & 0.995 & 0.861 & 0.604 & 0.176 \\
 \midrule
 \multicolumn{9}{@{}l}{\textit{Structural bounds (ground-truth signs or causal DAG supplied at fit time)}} \\
-XGB-Mono (signs) & Constrained GBDT & \textbf{98.8}$\,\pm\,$0.2 & 0.557$\,\pm\,$0.005 & \textbf{1.000} & \textbf{1.000} & 0.966 & 0.829 & \textbf{0.299} \\
-DoWhy GCM (DAG) & Causal DAG & 98.2$\,\pm\,$0.5 & 0.546$\,\pm\,$0.005 & 0.993 & 0.955 & \textbf{1.000} & 0.787 & 0.117 \\
+XGB-Mono (signs) & Constrained GBDT & \textbf{97.5}$\,\pm\,$0.3 & 0.557$\,\pm\,$0.005 & \textbf{1.000} & \textbf{1.000} & 0.966 & 0.829 & \textbf{0.299} \\
+DoWhy GCM (DAG) & Causal DAG & 95.4$\,\pm\,$0.9 & 0.546$\,\pm\,$0.005 & 0.993 & 0.955 & \textbf{1.000} & 0.787 & 0.117 \\
 \botrule
 \end{tabular}
 \par\vspace{3pt}\noindent\parbox{\linewidth}{\scriptsize\raggedright $^\ddagger$Fitted per target exposure column. Bold marks the best model per column. Conf.\ Trap shows the two-family mean across Type~1 diabetes CGM and blood-pressure therapy (shown rounded to two decimals in Fig.~\ref{fig:pareto_ics}C), while Fig.~\ref{fig:biology_anatomy}C--D shows Type~1 diabetes CGM and blood-pressure therapy separately.}
