@@ -24,10 +24,6 @@ const FIGURES = {
   fig6: {
     src: "assets/fig_main5_negative_controls.png",
     cap: "Figure 6 — Negative-control leakage and selectivity index heatmap across all 11 models and 25 control-equipped tasks (10 families)."
-  },
-  figA1: {
-    src: "assets/fig_main6_causal_stress.png",
-    cap: "Appendix Figure A1 — Causal structure between input variables: Du Bois BSA coupled-covariate clamping vs. joint BMI update (Panel A) and DepMap EGFR biological mediation (Panel B)."
   }
 };
 

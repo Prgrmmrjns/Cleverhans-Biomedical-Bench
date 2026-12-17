@@ -416,7 +416,7 @@ def fig_relations() -> str:
     s.rect(bx, by, bw, bh, rx=14, fill=TRUE_TT, stroke="#C9D7EE", sw=1)
     s.badge("check", bx + 24, by + 24, 11.5, fill=TRUE, size=13.5, sw=2.6)
     s.text(bx + 44, by + 29, "Identifiable tasks", size=15, weight=700, fill=TRUE_D)
-    s.text(bx + 186, by + 29, "29 tasks · 12 families · biological direction fixed by design (full list in Table B1)", size=12.2, fill=MUTE)
+    s.text(bx + 186, by + 29, "29 tasks · 12 families · biological direction fixed by design (full list in Table A1)", size=12.2, fill=MUTE)
 
     ident_cards = [
         dict(icon="calculator", title="Clinical formulas", sub="4 tasks · NHANES",

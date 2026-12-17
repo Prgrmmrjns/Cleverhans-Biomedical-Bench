@@ -66,7 +66,7 @@
 
 | Group | Scope | Families / Tasks | What It Audits |
 | :--- | :--- | :--- | :--- |
-| **Identifiable Tasks** | Exact clinical equations, randomized/protocolized trials, genetic anchors, and controlled observational panels | 12 families / 29 tasks (`NHANES` CKD-EPI, FIB-4, ALBI, Du Bois BSA; `FDA ECG-RDVQ` ITT & PK/PD; PhysioNet exercise ramps; `GEUVADIS` *cis*-eQTL; `CGMacros`; `DepMap`/`CCLE`; `GDSC2`) | Patient-level sign agreement, shape smoothness, paired negative-control selectivity (collinear & orthogonal), exact-law fidelity, PDP masking, joint-BMI counterfactuals, and biological mediation |
+| **Identifiable Tasks** | Exact clinical equations, randomized/protocolized trials, genetic anchors, and controlled observational panels | 12 families / 29 tasks (`NHANES` CKD-EPI, FIB-4, ALBI, Du Bois BSA; `FDA ECG-RDVQ` ITT & PK/PD; PhysioNet exercise ramps; `GEUVADIS` *cis*-eQTL; `CGMacros`; `DepMap`/`CCLE`; `GDSC2`) | Patient-level sign agreement, shape smoothness, paired negative-control selectivity (collinear & orthogonal), exact-law fidelity, and PDP masking |
 | **Confounded Clinical Traps** | Closed-loop clinical titration and unmeasured confounding by indication | 6 families / 7 tasks (`VitalDB` propofol/sevoflurane/desflurane/ventilation/phenylephrine; `MetaboNet` T1D CGM across 13 open cohorts; `NHANES` antihypertensive therapy) | Exposes slope compression, curve oscillation, and sign inversion when reactive treatment decisions depend on unmeasured disease severity |
 
 ---

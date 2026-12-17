@@ -19,7 +19,7 @@
 <circle cx="60.0" cy="66.0" r="11.5" fill="#2B5CA8" stroke="none" stroke-width="1.2"/>
 <g transform="translate(53.25 59.25) scale(0.5625)" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></g>
 <text x="80.0" y="71.0" font-size="15" font-weight="700" fill="#1D3F78" text-anchor="start">Identifiable tasks</text>
-<text x="222.0" y="71.0" font-size="12.2" font-weight="400" fill="#5B6577" text-anchor="start">29 tasks · 12 families · biological direction fixed by design (full list in Table B1)</text>
+<text x="222.0" y="71.0" font-size="12.2" font-weight="400" fill="#5B6577" text-anchor="start">29 tasks · 12 families · biological direction fixed by design (full list in Table A1)</text>
 <rect x="50.0" y="88.0" width="281.0" height="212.0" rx="11" fill="#FFFFFF" stroke="#D3DDEE" stroke-width="1"/>
 <circle cx="76.0" cy="114.0" r="15" fill="#2B5CA8" stroke="none" stroke-width="1.2"/>
 <g transform="translate(68.00 106.00) scale(0.6667)" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/> <line x1="8" x2="16" y1="6" y2="6"/> <line x1="16" x2="16" y1="14" y2="18"/> <path d="M16 10h.01"/> <path d="M12 10h.01"/> <path d="M8 10h.01"/> <path d="M12 14h.01"/> <path d="M8 14h.01"/> <path d="M12 18h.01"/> <path d="M8 18h.01"/></g>
