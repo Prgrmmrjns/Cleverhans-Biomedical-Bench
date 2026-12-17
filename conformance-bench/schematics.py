@@ -566,7 +566,7 @@ def fig_relations() -> str:
     sup = '<tspan baseline-shift="super" font-size="8.8">1/3</tspan>'
     s.text(dx + dw / 2, by3 + 64, "PCS = 100 · (Sign · Smooth · Sel)" + sup, size=13.0, weight=700,
            fill=WHITE, anchor="middle", raw=True)
-    s.text(dx + dw / 2, by3 + 82, "mean over 11 identifiable families (A)", size=10.6, fill="#C9D1DE", anchor="middle")
+    s.text(dx + dw / 2, by3 + 82, "mean over all 12 identifiable families (A)", size=10.6, fill="#C9D1DE", anchor="middle")
     s.text(dx + dw / 2, by3 + 97, "traps (B): sign reported separately", size=10.6, fill="#F3B7AE", anchor="middle")
 
     return s.render()

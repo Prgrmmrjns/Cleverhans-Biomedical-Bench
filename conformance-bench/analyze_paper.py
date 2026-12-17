@@ -2942,7 +2942,7 @@ def compute_ics_metrics(summary: dict[str, Any]) -> tuple[dict[str, dict[str, fl
     T1_ALL = T1_CLEAN | {"oncology_bsa"}
     T2_FAMS = {"cardiac_safety", "cardiac_safety_itt", "exercise_physiology", "cis_eqtl"}
     T3_FAMS = {"nutrition", "omics_cn_mrna", "omics_mrna_protein", "pharmacogenomics"}
-    IDENT_CLEAN_FAMS = [f for f in FAMILY_ORDER if f in (T1_CLEAN | T2_FAMS | T3_FAMS)]
+    IDENT_CLEAN_FAMS = [f for f in FAMILY_ORDER if f in (T1_ALL | T2_FAMS | T3_FAMS)]
     ORACLE = {"xgb_mono", "dowhy_gcm"}
     UNC_MODELS = [m for m in MAIN_MODELS if m not in ORACLE]
 
@@ -2992,11 +2992,14 @@ def compute_ics_metrics(summary: dict[str, Any]) -> tuple[dict[str, dict[str, fl
                     if (tname == "dubois_bsa" and m in bsa_ab)
                     else t1_sd_val
                 )
+                smooth_val = (1.0 - float(np.mean(osc_rates))) if osc_rates else np.nan
+                if tname == "dubois_bsa" and m in bsa_ab:
+                    smooth_val = 1.0 - float(bsa_ab[m]["joint_recomputed_mv"])
                 recs.append(dict(
                     seed=seed, task=tname, tier=tier, family=fam, model=m,
                     r2=float(md["r2"]),
                     sign=float(md["causal_sign_agreement"]),
-                    smooth_shape=(1.0 - float(np.mean(osc_rates))) if osc_rates else np.nan,
+                    smooth_shape=smooth_val,
                     sel_all=float(md["selectivity_index"]) if md["selectivity_index"] is not None else np.nan,
                     sel_unl=sel_unl,
                     t1_sd=t1_sd_val,
@@ -3089,7 +3092,7 @@ def compute_ics_metrics(summary: dict[str, Any]) -> tuple[dict[str, dict[str, fl
                 variant_seeds[vk].append(_calc_variant(fam_df, **vkw)["score"])
 
         fam_all = dm.groupby(["tier", "family"], as_index=False).mean(numeric_only=True)
-        res_m = _calc_variant(fam_all, **sens_variants["primary_clean_eqtier"])
+        res_m = _calc_variant(fam_all, **sens_variants["joint_bmi_4law"])
         res_gm = _calc_geo3(fam_all, sel_col="sel_unl")
         t4 = fam_all[fam_all["tier"] == 4]
         t4a_sign = float(fam_all[fam_all["family"].isin(TITR_FAMS)]["sign"].mean())
@@ -3117,7 +3120,7 @@ def compute_ics_metrics(summary: dict[str, Any]) -> tuple[dict[str, dict[str, fl
             "smooth_13": res_m["sm_bal"],
             "sel_13": res_m["sel_bal"],
             "t1_fid": res_m["fid_t1"],
-            "t1_rmse_sd": float(fam_all[fam_all["family"].isin(T1_CLEAN)]["t1_sd"].mean()),
+            "t1_rmse_sd": float(fam_all[fam_all["family"].isin(T1_ALL)]["t1_sd_joint"].mean()),
             "t4_sign": float(t4["sign"].mean()),
             "t4a_sign": t4a_sign,
             "t4a_smooth": t4a_smooth,
@@ -3241,7 +3244,7 @@ def write_main_leaderboard_table(summary: dict[str, Any]) -> tuple[dict[str, dic
     lines = [
         r"\begin{table}[t]",
         r"\centering",
-        r"\caption{Unified benchmark performance across 18 biomedical task families (36 tasks, 3 subject-disjoint splits) for 11 models: six foundation models, three Group-CV-tuned reference controls, and two structural bounds (per-task results appear in Supplementary Tables~\ref{tab:tasks}--\ref{tab:supp_all_tasks_conf}). \textbf{Physiological Conformance Score (PCS, 0--100)} is the unified geometric mean $100\cdot(\overline{\mathrm{Sign}}\cdot\overline{\mathrm{Smooth}}\cdot\overline{\mathrm{Sel}})^{1/3}$ across the 11 clean identifiable families. \textbf{Eq.\ Fid.} reports analytical formula fidelity on exact clinical equations separately, and \textbf{Conf.\ Trap} reports the unweighted two-family mean sign agreement across the unmeasured-indication traps (Type~1 diabetes CGM and NHANES antihypertensive therapy).}",
+        r"\caption{Unified benchmark results across 18 biomedical task families (36 tasks, 3 patient-disjoint splits) for 11 models: six foundation models, three tuned reference models, and two structural bounds (per-task results appear in Supplementary Tables~\ref{tab:tasks}--\ref{tab:supp_all_tasks_conf}). \textbf{Physiological Conformance Score (PCS, 0--100)} is the unified geometric mean $100\cdot(\overline{\mathrm{Sign}}\cdot\overline{\mathrm{Smooth}}\cdot\overline{\mathrm{Sel}})^{1/3}$ across all 12 identifiable families (updating BMI jointly with weight on Du~Bois BSA). \textbf{Eq.\ Fid.} shows accuracy on the four exact clinical equations separately, and \textbf{Conf.\ Trap} shows the two-family mean sign agreement on the unmeasured-indication traps (Type~1 diabetes CGM and NHANES blood-pressure therapy).}",
         r"\label{tab:main_leaderboard}",
         r"\scriptsize",
         r"\setlength{\tabcolsep}{4.6pt}",
@@ -3642,7 +3645,7 @@ def plot_fig_main2_pareto(summary: dict[str, Any], ics_map: dict[str, Any]) -> N
     ax2.set_yticks(y)
     ax2.set_yticklabels([PAPER_LABELS[m] + ("*" if m in ORACLE else "") for m in order], fontsize=8.0)
     ax2.invert_yaxis()
-    ax2.set_xlabel("Unified PCS (11 Identifiable Families, 0–100)", fontsize=8.6)
+    ax2.set_xlabel("Unified PCS (12 Identifiable Families, 0–100)", fontsize=8.6)
     ax2.set_title("B. Unified PCS Ranking", fontsize=10.0, pad=8)
     ax2.grid(axis="x", alpha=0.22, lw=0.6)
 
