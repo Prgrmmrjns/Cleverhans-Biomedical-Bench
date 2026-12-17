@@ -11,7 +11,7 @@ const FIGURES = {
   },
   fig3: {
     src: "assets/fig_main2_pareto_and_ics.png",
-    cap: "Figure 3 — Held-out R² vs. Unified Physiological Conformance Score (PCS, 0–100) across all 11 models, alongside confounded-trap sign collapse."
+    cap: "Figure 3 — Held-out predictive accuracy (R²) vs. Unified Physiological Conformance Score (PCS, 0–100) across all 11 models."
   },
   fig4: {
     src: "assets/fig_main3_biology_vs_failures.png",

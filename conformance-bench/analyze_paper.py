@@ -3569,26 +3569,21 @@ def plot_fig_main1_overview() -> None:
 
 
 def plot_fig_main2_pareto(summary: dict[str, Any], ics_map: dict[str, Any]) -> None:
-    fig = plt.figure(figsize=(14.6, 6.2))
-    gs = gridspec.GridSpec(1, 2, figure=fig, width_ratios=[1.12, 1.0], wspace=0.28)
-
-    # --- Panel A: Accuracy (R2) vs Unified Physiological Conformance Score (12 Models) ---
-    ax1 = fig.add_subplot(gs[0, 0])
+    fig, ax1 = plt.subplots(figsize=(7.6, 5.3))
     ORACLE = {"xgb_mono", "dowhy_gcm"}
-    CTRLS = {"catboost_tuned", "xgb_tuned", "tabm", "econml_dml"}
 
     offsets = {
         "tabpfn4_api": (8, 5),
-        "kumo_tabular_api": (8, -6),
+        "kumo_tabular_api": (9, -4),
         "ccpfn": (-12, -8),
         "tabdpt": (-12, 8),
         "tabicl": (-10, -4),
-        "tabpfn3_local": (-10, -16),
-        "tabm": (-8, 0),
+        "tabpfn3_local": (-12, -14),
+        "tabm": (-9, 0),
         "catboost_tuned": (12, -10),
-        "xgb_tuned": (12, -16),
+        "xgb_tuned": (12, -14),
         "xgb_mono": (9, 4),
-        "dowhy_gcm": (14, 14),
+        "dowhy_gcm": (14, 12),
         "econml_dml": (8, 4),
     }
 
@@ -3596,7 +3591,7 @@ def plot_fig_main2_pareto(summary: dict[str, Any], ics_map: dict[str, Any]) -> N
         d = ics_map[m]
         is_fm = m in FM_MODELS
         is_or = m in ORACLE
-        ms = 135 if is_fm else (112 if is_or else 95)
+        ms = 140 if is_fm else (118 if is_or else 100)
         ec = "#111111" if (is_fm or is_or) else "#334155"
         lw = 1.2 if is_fm else 0.9
         ax1.scatter(d["r2_all"], d["geo3_pcs"], s=ms, color=MODEL_COLORS[m], marker=MODEL_MARKERS[m],
@@ -3607,58 +3602,19 @@ def plot_fig_main2_pareto(summary: dict[str, Any], ics_map: dict[str, Any]) -> N
         use_arrow = abs(dx) >= 10 or abs(dy) >= 10
         ax1.annotate(
             lbl, (d["r2_all"], d["geo3_pcs"]), xytext=(dx, dy), textcoords="offset points",
-            fontsize=7.8, fontweight="bold" if is_fm else "normal",
+            fontsize=8.3, fontweight="bold" if is_fm else "normal",
             color="#0F172A" if is_fm else "#334155", ha=ha, va="center", zorder=7,
             arrowprops=dict(arrowstyle="-", color="#94A3B8", lw=0.65) if use_arrow else None,
         )
 
     ax1.set_xlim(0.405, 0.615)
-    ax1.set_ylim(75.5, 92.5)
-    ax1.set_xlabel("Held-out Predictive Accuracy (18-Family Mean $R^2$, $\\uparrow$)", fontsize=9.2)
-    ax1.set_ylabel("Unified Physiological Conformance Score (0–100, $\\uparrow$)", fontsize=9.2)
-    ax1.set_title("A. Accuracy vs. Unified PCS Across 11 Models", fontsize=10.1, fontweight="bold", pad=8)
+    ax1.set_ylim(75.5, 92.0)
+    ax1.set_xlabel("Held-out Predictive Accuracy (18-Family Mean $R^2$, $\\uparrow$)", fontsize=9.6)
+    ax1.set_ylabel("Unified Physiological Conformance Score (0–100, $\\uparrow$)", fontsize=9.6)
+    ax1.set_title("Accuracy vs. Unified PCS Across 11 Models", fontsize=10.6, fontweight="bold", pad=10)
     ax1.grid(True, alpha=0.22, lw=0.6)
     ax1.text(0.02, 0.03, "*Structural bounds supplied with ground-truth causal signs or DAG",
-             transform=ax1.transAxes, fontsize=7.0, color="#475569")
-
-    # --- Panel B: Unified 18-Family PCS Ranking (11 Models) ---
-    ax2 = fig.add_subplot(gs[0, 1])
-
-    g_fm = sorted(list(FM_MODELS), key=lambda m: ics_map[m]["geo3_pcs"], reverse=True)
-    g_ct = ["xgb_tuned", "tabm", "econml_dml"]
-    g_or = ["xgb_mono", "dowhy_gcm"]
-    order = g_fm + g_ct + g_or
-
-    y_coords, dividers = [], []
-    cur = 0.0
-    for g_idx, grp in enumerate([g_fm, g_ct, g_or]):
-        for _ in grp:
-            y_coords.append(cur)
-            cur += 1.0
-        if g_idx < 2:
-            dividers.append(cur - 0.22)
-            cur += 0.55
-    y = np.array(y_coords)
-
-    pcs_vals = [ics_map[m]["geo3_pcs"] for m in order]
-    pcs_sds = [ics_map[m]["geo3_pcs_sd"] for m in order]
-
-    bar_cols = [MODEL_COLORS[m] if m in FM_MODELS else ("#94A3B8" if m in ORACLE else "#CBD5E1") for m in order]
-    ax2.barh(y, pcs_vals, xerr=pcs_sds, height=0.68, color=bar_cols, edgecolor="#334155", lw=0.6,
-             error_kw=dict(ecolor="#1E293B", elinewidth=0.9, capsize=1.9))
-    for dy in dividers:
-        ax2.axhline(dy, color="#94A3B8", lw=0.85, ls="--")
-    for yi, m, v, sdv in zip(y, order, pcs_vals, pcs_sds):
-        ax2.text(v + sdv + 0.5, yi, f"{v:.1f}", va="center", ha="left", fontsize=8.0,
-                 fontweight="bold" if m in FM_MODELS else "normal", color="#0F172A")
-    ax2.set_xlim(70, 96.5)
-    ax2.set_ylim(-0.7, cur - 0.3)
-    ax2.set_yticks(y)
-    ax2.set_yticklabels([PAPER_LABELS[m] + ("*" if m in ORACLE else "") for m in order], fontsize=8.4)
-    ax2.invert_yaxis()
-    ax2.set_xlabel("Unified PCS (All 18 Families, 0–100, $\\uparrow$)", fontsize=9.0)
-    ax2.set_title("B. Unified PCS Ranking", fontsize=10.1, fontweight="bold", pad=8)
-    ax2.grid(axis="x", alpha=0.22, lw=0.6)
+             transform=ax1.transAxes, fontsize=7.4, color="#475569")
 
     save_fig(fig, "fig_main2_pareto_and_ics")
 

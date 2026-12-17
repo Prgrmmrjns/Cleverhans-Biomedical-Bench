@@ -139,8 +139,8 @@ All 11 models finished every patient-disjoint split across all 36 tasks without 
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\textwidth]{figs/fig_main2_pareto_and_ics.pdf}
-\caption{Accuracy versus unified 18-family Physiological Conformance Score across 11 models (3-seed means). Panel~A plots held-out $R^2$ against unified PCS across all 18 biomedical families. Panel~B ranks unified PCS with 3-seed standard deviations by model group.}\label{fig:pareto_ics}
+\includegraphics[width=0.72\textwidth]{figs/fig_main2_pareto_and_ics.pdf}
+\caption{Held-out predictive accuracy ($R^2$) versus unified 18-family Physiological Conformance Score (PCS, 0--100) across all 11 models (3-seed means).}\label{fig:pareto_ics}
 \end{figure}
 
 Splitting PCS into its components in Table~\ref{tab:main_leaderboard} traces exactly where points are lost. On the 12 identifiable families, models achieved high directional sign agreement (0.936--1.000), yet high-$R^2$ FMs still lost ground to jagged curves (smoothness down to 0.813 on Kumo Tabular) and leakage onto unrelated negative controls (selectivity 0.918--0.951 vs.\ 0.965 for XGBoost and 1.000 for DoWhy GCM). On the 6 confounded clinical trap families, sign agreement dropped sharply to 0.548--0.703 across all unconstrained models (and 0.112--0.176 on the two pure unmeasured-indication traps, Type~1 diabetes CGM and NHANES blood-pressure therapy), pulling every unconstrained model below 86 points overall. Notably, DoWhy GCM eliminated negative-control leakage by pruning non-parent features (selectivity 1.000), yet reached only 85.2 PCS (confounded sign 0.649) because conditioning on an observed causal graph cannot adjust for unrecorded confounders. Only XGB-Mono's directional sign prior broke past this ceiling to 88.9 (identifiable sign 1.000, smoothness 1.000, confounded sign 0.718).
