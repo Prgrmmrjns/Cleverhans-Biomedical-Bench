@@ -7,7 +7,7 @@ const FIGURES = {
   },
   fig2: {
     src: "assets/fig_main1_overview.png",
-    cap: "Figure 2 — Causal relations and expected physiological conformance: four identifiable evidence anchors (29 tasks, 12 families), three confounded clinical trap mechanisms (7 tasks, 6 families), and how they map onto Sign, Smoothness, Selectivity, and PCS."
+    cap: "Figure 2 — Benchmark structure and unified PCS derivation: three representative tasks across 18 families (A), four patient-level ICE checks (B), and per-family geometric-mean aggregation into the 0–100 PCS (C)."
   },
   fig3: {
     src: "assets/fig_main2_pareto_and_ics.png",

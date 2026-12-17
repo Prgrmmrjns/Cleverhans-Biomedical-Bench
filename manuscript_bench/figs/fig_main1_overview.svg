@@ -1,237 +1,94 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 704" width="1240" height="704" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 520" width="1240" height="520" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
 <defs><marker id="aTrue" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse"><path d="M1 1.2 L9 5 L1 8.8 z" fill="#2B5CA8"/></marker><marker id="aSpur" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse"><path d="M1 1.2 L9 5 L1 8.8 z" fill="#D4483B"/></marker><marker id="aHid" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse"><path d="M1 1.2 L9 5 L1 8.8 z" fill="#D9971C"/></marker><marker id="aInk" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse"><path d="M1 1.2 L9 5 L1 8.8 z" fill="#1B2433"/></marker><marker id="aMute" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="5.6" markerHeight="5.6" orient="auto-start-reverse"><path d="M1 1.2 L9 5 L1 8.8 z" fill="#98A2B3"/></marker></defs>
-<rect width="1240" height="704" fill="#FFFFFF"/>
-<line x1="160.0" y1="20.0" x2="192.0" y2="20.0" stroke="#2B5CA8" stroke-width="2.6" stroke-linecap="round" marker-end="url(#aTrue)"/>
-<circle cx="174.0" cy="20.0" r="10.5" fill="#FFFFFF" stroke="#2B5CA8" stroke-width="1.6"/>
-<text x="174.0" y="24.4" font-size="12.5" font-weight="700" fill="#1D3F78" text-anchor="middle">+</text>
-<text x="204.0" y="24.5" font-size="12.5" font-weight="500" fill="#1D3F78" text-anchor="start">known causal direction</text>
-<circle cx="383.0" cy="20.0" r="8.0" fill="#FFFFFF" stroke="#98A2B3" stroke-width="1.3" stroke-dasharray="2.5 2"/>
-<text x="383.0" y="23.6" font-size="9.5" font-weight="700" fill="#5B6577" text-anchor="middle">0</text>
-<text x="398.0" y="24.5" font-size="12.5" font-weight="500" fill="#5B6577" text-anchor="start">negative control (null effect)</text>
-<rect x="615.0" y="11.5" width="22.0" height="17.0" rx="8.5" fill="#FCF2DC" stroke="#D9971C" stroke-width="1.3" stroke-dasharray="3 2.4"/>
-<text x="645.0" y="24.5" font-size="12.5" font-weight="500" fill="#8F5F07" text-anchor="start">unmeasured driver</text>
-<line x1="785.0" y1="20.0" x2="813.0" y2="20.0" stroke="#2B5CA8" stroke-width="2.6" stroke-linecap="round"/>
-<text x="821.0" y="24.5" font-size="12.5" font-weight="500" fill="#1D3F78" text-anchor="start">expected</text>
-<line x1="899.0" y1="20.0" x2="927.0" y2="20.0" stroke="#D4483B" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 3"/>
-<text x="935.0" y="24.5" font-size="12.5" font-weight="500" fill="#A1322A" text-anchor="start">raw association</text>
-<text x="14.0" y="68.0" font-size="18" font-weight="700" fill="#1B2433" text-anchor="start">A</text>
-<rect x="36.0" y="42.0" width="1190.0" height="272.0" rx="14" fill="#F2F6FC" stroke="#C9D7EE" stroke-width="1"/>
-<circle cx="60.0" cy="66.0" r="11.5" fill="#2B5CA8" stroke="none" stroke-width="1.2"/>
-<g transform="translate(53.25 59.25) scale(0.5625)" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></g>
-<text x="80.0" y="71.0" font-size="15" font-weight="700" fill="#1D3F78" text-anchor="start">Identifiable tasks</text>
-<text x="222.0" y="71.0" font-size="12.2" font-weight="400" fill="#5B6577" text-anchor="start">29 tasks · 12 families · biological direction fixed by design (full list in Table A1)</text>
-<rect x="50.0" y="88.0" width="281.0" height="212.0" rx="11" fill="#FFFFFF" stroke="#D3DDEE" stroke-width="1"/>
-<circle cx="76.0" cy="114.0" r="15" fill="#2B5CA8" stroke="none" stroke-width="1.2"/>
-<g transform="translate(68.00 106.00) scale(0.6667)" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/> <line x1="8" x2="16" y1="6" y2="6"/> <line x1="16" x2="16" y1="14" y2="18"/> <path d="M16 10h.01"/> <path d="M12 10h.01"/> <path d="M8 10h.01"/> <path d="M12 14h.01"/> <path d="M8 14h.01"/> <path d="M12 18h.01"/> <path d="M8 18h.01"/></g>
-<text x="100.0" y="111.0" font-size="13.2" font-weight="700" fill="#1B2433" text-anchor="start">Clinical formulas</text>
-<text x="100.0" y="127.0" font-size="11.0" font-weight="400" fill="#5B6577" text-anchor="start">4 tasks · NHANES</text>
-<rect x="64.0" y="143.0" width="79.2" height="22.0" rx="11.0" fill="#E7EEF9" stroke="#2B5CA8" stroke-width="1.4"/>
-<text x="103.6" y="158.0" font-size="11.0" font-weight="600" fill="#1D3F78" text-anchor="middle">creatinine</text>
-<line x1="146.2" y1="154.0" x2="186.2" y2="154.0" stroke="#2B5CA8" stroke-width="2.2" stroke-linecap="round" marker-end="url(#aTrue)"/>
-<circle cx="165.2" cy="154.0" r="10.5" fill="#FFFFFF" stroke="#2B5CA8" stroke-width="1.6"/>
-<text x="165.2" y="158.4" font-size="12.5" font-weight="700" fill="#1D3F78" text-anchor="middle">−</text>
-<rect x="189.2" y="143.0" width="50.3" height="22.0" rx="11.0" fill="#EEF1F5" stroke="#7A8496" stroke-width="1.4"/>
-<text x="214.4" y="158.0" font-size="11.0" font-weight="600" fill="#1B2433" text-anchor="middle">eGFR</text>
-<rect x="62.0" y="172.0" width="257.0" height="84.0" rx="8" fill="#F2F6FC" stroke="none" stroke-width="1.0"/>
-<line x1="72.0" y1="234.0" x2="309.0" y2="234.0" stroke="#1B2433" stroke-width="1.0" stroke-linecap="round"/>
-<line x1="72.0" y1="234.0" x2="72.0" y2="178.0" stroke="#1B2433" stroke-width="1.0" stroke-linecap="round"/>
-<path d="M82.0 189.2 L91.0 192.9 L100.1 196.2 L109.1 199.1 L118.2 201.7 L127.2 204.1 L136.2 206.1 L145.3 208.0 L154.3 209.6 L163.4 211.0 L172.4 212.3 L181.5 213.5 L190.5 214.5 L199.5 215.4 L208.6 216.2 L217.6 217.0 L226.7 217.6 L235.7 218.2 L244.8 218.7 L253.8 219.1 L262.8 219.5 L271.9 219.9 L280.9 220.2 L290.0 220.5 L299.0 220.8" fill="none" stroke="#2B5CA8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="307.0" y="191.0" font-size="10.8" font-weight="700" fill="#1D3F78" text-anchor="end">exact f*(x)</text>
-<text x="190.5" y="248.0" font-size="10.5" font-weight="400" fill="#5B6577" text-anchor="middle">creatinine</text>
-<text x="64.0" y="272.0" font-size="11.0" font-weight="600" fill="#1D3F78" text-anchor="start">CKD-EPI · FIB-4 · ALBI · BSA</text>
-<circle cx="71.0" cy="287.0" r="6.5" fill="#FFFFFF" stroke="#98A2B3" stroke-width="1.2" stroke-dasharray="2.2 1.8"/>
-<text x="71.0" y="290.2" font-size="8.6" font-weight="700" fill="#5B6577" text-anchor="middle">0</text>
-<text x="82.0" y="290.5" font-size="10.8" font-weight="400" fill="#5B6577" text-anchor="start">linked &amp; unlinked labs</text>
-<rect x="343.0" y="88.0" width="281.0" height="212.0" rx="11" fill="#FFFFFF" stroke="#D3DDEE" stroke-width="1"/>
-<circle cx="369.0" cy="114.0" r="15" fill="#2B5CA8" stroke="none" stroke-width="1.2"/>
-<g transform="translate(361.00 106.00) scale(0.6667)" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/> <path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></g>
-<text x="393.0" y="111.0" font-size="13.2" font-weight="700" fill="#1B2433" text-anchor="start">Trials &amp; exercise</text>
-<text x="393.0" y="127.0" font-size="11.0" font-weight="400" fill="#5B6577" text-anchor="start">5 tasks · ECG · PhysioNet</text>
-<rect x="357.0" y="143.0" width="95.8" height="22.0" rx="11.0" fill="#E7EEF9" stroke="#2B5CA8" stroke-width="1.4"/>
-<text x="404.9" y="158.0" font-size="11.0" font-weight="600" fill="#1D3F78" text-anchor="middle">drug / power</text>
-<line x1="455.8" y1="154.0" x2="495.8" y2="154.0" stroke="#2B5CA8" stroke-width="2.2" stroke-linecap="round" marker-end="url(#aTrue)"/>
-<circle cx="474.8" cy="154.0" r="10.5" fill="#FFFFFF" stroke="#2B5CA8" stroke-width="1.6"/>
-<text x="474.8" y="158.4" font-size="12.5" font-weight="700" fill="#1D3F78" text-anchor="middle">+</text>
-<rect x="498.8" y="143.0" width="75.3" height="22.0" rx="11.0" fill="#EEF1F5" stroke="#7A8496" stroke-width="1.4"/>
-<text x="536.4" y="158.0" font-size="11.0" font-weight="600" fill="#1B2433" text-anchor="middle">QTc · VO₂</text>
-<rect x="355.0" y="172.0" width="257.0" height="84.0" rx="8" fill="#F2F6FC" stroke="none" stroke-width="1.0"/>
-<line x1="365.0" y1="234.0" x2="602.0" y2="234.0" stroke="#1B2433" stroke-width="1.0" stroke-linecap="round"/>
-<line x1="365.0" y1="234.0" x2="365.0" y2="178.0" stroke="#1B2433" stroke-width="1.0" stroke-linecap="round"/>
-<path d="M375.0 221.2 L384.0 219.9 L393.1 218.7 L402.1 217.4 L411.2 216.1 L420.2 214.9 L429.2 213.6 L438.3 212.3 L447.3 211.1 L456.4 209.8 L465.4 208.5 L474.5 207.3 L483.5 206.0 L492.5 204.7 L501.6 203.5 L510.6 202.2 L519.7 200.9 L528.7 199.7 L537.8 198.4 L546.8 197.1 L555.8 195.9 L564.9 194.6 L573.9 193.3 L583.0 192.1 L592.0 190.8" fill="none" stroke="#2B5CA8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="600.0" y="226.0" font-size="10.8" font-weight="700" fill="#1D3F78" text-anchor="end">monotone</text>
-<text x="483.5" y="248.0" font-size="10.5" font-weight="400" fill="#5B6577" text-anchor="middle">dose or workload</text>
-<text x="357.0" y="272.0" font-size="11.0" font-weight="600" fill="#1D3F78" text-anchor="start">FDA QTc · treadmill · cycling</text>
-<circle cx="364.0" cy="287.0" r="6.5" fill="#FFFFFF" stroke="#98A2B3" stroke-width="1.2" stroke-dasharray="2.2 1.8"/>
-<text x="364.0" y="290.2" font-size="8.6" font-weight="700" fill="#5B6577" text-anchor="middle">0</text>
-<text x="375.0" y="290.5" font-size="10.8" font-weight="400" fill="#5B6577" text-anchor="start">verapamil (placebo-like)</text>
-<rect x="636.0" y="88.0" width="281.0" height="212.0" rx="11" fill="#FFFFFF" stroke="#D3DDEE" stroke-width="1"/>
-<circle cx="662.0" cy="114.0" r="15" fill="#2B5CA8" stroke="none" stroke-width="1.2"/>
-<g transform="translate(654.00 106.00) scale(0.6667)" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/> <path d="M8 3H3v5"/> <path d="M12 22v-8.3a4 4 0 0 0-1.172-2.872L3 3"/> <path d="m15 9 6-6"/></g>
-<text x="686.0" y="111.0" font-size="13.2" font-weight="700" fill="#1B2433" text-anchor="start">Mendelian genetics</text>
-<text x="686.0" y="127.0" font-size="11.0" font-weight="400" fill="#5B6577" text-anchor="start">8 tasks · GEUVADIS</text>
-<rect x="650.0" y="143.0" width="66.9" height="22.0" rx="11.0" fill="#E7EEF9" stroke="#2B5CA8" stroke-width="1.4"/>
-<text x="683.4" y="158.0" font-size="11.0" font-weight="600" fill="#1D3F78" text-anchor="middle">cis-SNP</text>
-<line x1="719.9" y1="154.0" x2="759.9" y2="154.0" stroke="#2B5CA8" stroke-width="2.2" stroke-linecap="round" marker-end="url(#aTrue)"/>
-<circle cx="738.9" cy="154.0" r="10.5" fill="#FFFFFF" stroke="#2B5CA8" stroke-width="1.6"/>
-<text x="738.9" y="158.4" font-size="12.5" font-weight="700" fill="#1D3F78" text-anchor="middle">±</text>
-<rect x="762.9" y="143.0" width="53.8" height="22.0" rx="11.0" fill="#EEF1F5" stroke="#7A8496" stroke-width="1.4"/>
-<text x="789.8" y="158.0" font-size="11.0" font-weight="600" fill="#1B2433" text-anchor="middle">mRNA</text>
-<rect x="648.0" y="172.0" width="257.0" height="84.0" rx="8" fill="#F2F6FC" stroke="none" stroke-width="1.0"/>
-<line x1="658.0" y1="234.0" x2="895.0" y2="234.0" stroke="#1B2433" stroke-width="1.0" stroke-linecap="round"/>
-<line x1="658.0" y1="234.0" x2="658.0" y2="178.0" stroke="#1B2433" stroke-width="1.0" stroke-linecap="round"/>
-<line x1="688.7" y1="217.2" x2="716.7" y2="217.2" stroke="#2B5CA8" stroke-width="2.8" stroke-linecap="round"/>
-<circle cx="695.7" cy="222.2" r="2.0" fill="#8FA7D2" stroke="none" stroke-width="1.0"/>
-<circle cx="700.7" cy="212.2" r="2.0" fill="#8FA7D2" stroke="none" stroke-width="1.0"/>
-<circle cx="706.7" cy="220.2" r="2.0" fill="#8FA7D2" stroke="none" stroke-width="1.0"/>
-<circle cx="710.7" cy="211.2" r="2.0" fill="#8FA7D2" stroke="none" stroke-width="1.0"/>
-<line x1="762.5" y1="206.0" x2="790.5" y2="206.0" stroke="#2B5CA8" stroke-width="2.8" stroke-linecap="round"/>
-<circle cx="769.5" cy="211.0" r="2.0" fill="#8FA7D2" stroke="none" stroke-width="1.0"/>
-<circle cx="774.5" cy="201.0" r="2.0" fill="#8FA7D2" stroke="none" stroke-width="1.0"/>
-<circle cx="780.5" cy="209.0" r="2.0" fill="#8FA7D2" stroke="none" stroke-width="1.0"/>
-<circle cx="784.5" cy="200.0" r="2.0" fill="#8FA7D2" stroke="none" stroke-width="1.0"/>
-<line x1="836.3" y1="194.8" x2="864.3" y2="194.8" stroke="#2B5CA8" stroke-width="2.8" stroke-linecap="round"/>
-<circle cx="843.3" cy="199.8" r="2.0" fill="#8FA7D2" stroke="none" stroke-width="1.0"/>
-<circle cx="848.3" cy="189.8" r="2.0" fill="#8FA7D2" stroke="none" stroke-width="1.0"/>
-<circle cx="854.3" cy="197.8" r="2.0" fill="#8FA7D2" stroke="none" stroke-width="1.0"/>
-<circle cx="858.3" cy="188.8" r="2.0" fill="#8FA7D2" stroke="none" stroke-width="1.0"/>
-<line x1="702.7" y1="217.2" x2="850.3" y2="194.8" stroke="#2B5CA8" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="3 3"/>
-<text x="664.0" y="191.0" font-size="10.8" font-weight="700" fill="#1D3F78" text-anchor="start">7 up, 1 down</text>
-<text x="776.5" y="248.0" font-size="10.5" font-weight="400" fill="#5B6577" text-anchor="middle">0 · 1 · 2 alleles</text>
-<text x="650.0" y="272.0" font-size="11.0" font-weight="600" fill="#1D3F78" text-anchor="start">8 germline cis-eQTL genes</text>
-<circle cx="657.0" cy="287.0" r="6.5" fill="#FFFFFF" stroke="#98A2B3" stroke-width="1.2" stroke-dasharray="2.2 1.8"/>
-<text x="657.0" y="290.2" font-size="8.6" font-weight="700" fill="#5B6577" text-anchor="middle">0</text>
-<text x="668.0" y="290.5" font-size="10.8" font-weight="400" fill="#5B6577" text-anchor="start">4 trans-SNPs per gene</text>
-<rect x="929.0" y="88.0" width="281.0" height="212.0" rx="11" fill="#FFFFFF" stroke="#D3DDEE" stroke-width="1"/>
-<circle cx="955.0" cy="114.0" r="15" fill="#2B5CA8" stroke="none" stroke-width="1.2"/>
-<g transform="translate(947.00 106.00) scale(0.6667)" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18h8"/> <path d="M3 22h18"/> <path d="M14 22a7 7 0 1 0 0-14h-1"/> <path d="M9 14h2"/> <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/> <path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/></g>
-<text x="979.0" y="111.0" font-size="13.2" font-weight="700" fill="#1B2433" text-anchor="start">Measured panels</text>
-<text x="979.0" y="127.0" font-size="11.0" font-weight="400" fill="#5B6577" text-anchor="start">12 tasks · Omics · Meals</text>
-<rect x="943.0" y="143.0" width="82.0" height="22.0" rx="11.0" fill="#E7EEF9" stroke="#2B5CA8" stroke-width="1.4"/>
-<text x="984.0" y="158.0" font-size="11.0" font-weight="600" fill="#1D3F78" text-anchor="middle">CN / carbs</text>
-<line x1="1028.0" y1="154.0" x2="1068.0" y2="154.0" stroke="#2B5CA8" stroke-width="2.2" stroke-linecap="round" marker-end="url(#aTrue)"/>
-<circle cx="1047.0" cy="154.0" r="10.5" fill="#FFFFFF" stroke="#2B5CA8" stroke-width="1.6"/>
-<text x="1047.0" y="158.4" font-size="12.5" font-weight="700" fill="#1D3F78" text-anchor="middle">+</text>
-<rect x="1071.0" y="143.0" width="80.9" height="22.0" rx="11.0" fill="#EEF1F5" stroke="#7A8496" stroke-width="1.4"/>
-<text x="1111.5" y="158.0" font-size="11.0" font-weight="600" fill="#1B2433" text-anchor="middle">mRNA · glu</text>
-<rect x="941.0" y="172.0" width="257.0" height="84.0" rx="8" fill="#F2F6FC" stroke="none" stroke-width="1.0"/>
-<line x1="951.0" y1="234.0" x2="1188.0" y2="234.0" stroke="#1B2433" stroke-width="1.0" stroke-linecap="round"/>
-<line x1="951.0" y1="234.0" x2="951.0" y2="178.0" stroke="#1B2433" stroke-width="1.0" stroke-linecap="round"/>
-<path d="M961.0 222.0 L970.0 218.0 L979.1 214.6 L988.1 211.5 L997.2 208.7 L1006.2 206.3 L1015.2 204.2 L1024.3 202.4 L1033.3 200.7 L1042.4 199.3 L1051.4 198.0 L1060.5 196.8 L1069.5 195.8 L1078.5 195.0 L1087.6 194.2 L1096.6 193.5 L1105.7 192.9 L1114.7 192.3 L1123.8 191.9 L1132.8 191.5 L1141.8 191.1 L1150.9 190.8 L1159.9 190.5 L1169.0 190.2 L1178.0 190.0" fill="none" stroke="#2B5CA8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1186.0" y="226.0" font-size="10.8" font-weight="700" fill="#1D3F78" text-anchor="end">monotone</text>
-<text x="1069.5" y="248.0" font-size="10.5" font-weight="400" fill="#5B6577" text-anchor="middle">copy no. or carbs</text>
-<text x="943.0" y="272.0" font-size="11.0" font-weight="600" fill="#1D3F78" text-anchor="start">CGMacros · DepMap · GDSC2</text>
-<circle cx="950.0" cy="287.0" r="6.5" fill="#FFFFFF" stroke="#98A2B3" stroke-width="1.2" stroke-dasharray="2.2 1.8"/>
-<text x="950.0" y="290.2" font-size="8.6" font-weight="700" fill="#5B6577" text-anchor="middle">0</text>
-<text x="961.0" y="290.5" font-size="10.8" font-weight="400" fill="#5B6577" text-anchor="start">neighbor genes · passengers</text>
-<text x="14.0" y="356.0" font-size="18" font-weight="700" fill="#1B2433" text-anchor="start">B</text>
-<rect x="36.0" y="330.0" width="1190.0" height="224.0" rx="14" fill="#FDF4F2" stroke="#F0C9C3" stroke-width="1"/>
-<circle cx="60.0" cy="354.0" r="11.5" fill="#D4483B" stroke="none" stroke-width="1.2"/>
-<g transform="translate(53.25 347.25) scale(0.5625)" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/> <path d="M12 9v4"/> <path d="M12 17h.01"/></g>
-<text x="80.0" y="359.0" font-size="15" font-weight="700" fill="#A1322A" text-anchor="start">Confounded clinical traps</text>
-<text x="276.0" y="359.0" font-size="12.2" font-weight="400" fill="#5B6577" text-anchor="start">7 tasks · 6 families · true effect known from trials/pharmacology, but clinical dosing biases records</text>
-<rect x="50.0" y="376.0" width="378.0" height="164.0" rx="11" fill="#FFFFFF" stroke="#F0D3CE" stroke-width="1"/>
-<circle cx="76.0" cy="401.0" r="14.5" fill="#D4483B" stroke="none" stroke-width="1.2"/>
-<g transform="translate(68.25 393.25) scale(0.6458)" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="m18 2 4 4"/> <path d="m17 7 3-3"/> <path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/> <path d="m9 11 4 4"/> <path d="m5 19-3 3"/> <path d="m14 4 6 6"/></g>
-<text x="98.0" y="398.0" font-size="13.2" font-weight="700" fill="#1B2433" text-anchor="start">Meal-compensated dosing</text>
-<text x="98.0" y="414.0" font-size="10.8" font-weight="400" fill="#5B6577" text-anchor="start">1 task · MetaboNet T1D (13 cohorts)</text>
-<rect x="64.0" y="479.0" width="89.6" height="22.0" rx="11.0" fill="#E7EEF9" stroke="#2B5CA8" stroke-width="1.4"/>
-<text x="108.8" y="493.9" font-size="10.8" font-weight="600" fill="#1D3F78" text-anchor="middle">insulin (IOB)</text>
-<line x1="156.6" y1="490.0" x2="196.6" y2="490.0" stroke="#2B5CA8" stroke-width="2.2" stroke-linecap="round" marker-end="url(#aTrue)"/>
-<circle cx="175.6" cy="490.0" r="10.5" fill="#FFFFFF" stroke="#2B5CA8" stroke-width="1.6"/>
-<text x="175.6" y="494.4" font-size="12.5" font-weight="700" fill="#1D3F78" text-anchor="middle">−</text>
-<rect x="199.6" y="479.0" width="61.9" height="22.0" rx="11.0" fill="#EEF1F5" stroke="#7A8496" stroke-width="1.4"/>
-<text x="230.6" y="493.9" font-size="10.8" font-weight="600" fill="#1B2433" text-anchor="middle">glucose</text>
-<rect x="123.5" y="437.5" width="80.4" height="21.0" rx="10.5" fill="#FCF2DC" stroke="#D9971C" stroke-width="1.4" stroke-dasharray="4 3"/>
-<text x="163.8" y="451.8" font-size="10.6" font-weight="600" fill="#8F5F07" text-anchor="middle">meal carbs</text>
-<line x1="137.5" y1="458.5" x2="110.6" y2="478.0" stroke="#D9971C" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="4 3" marker-end="url(#aHid)"/>
-<line x1="188.0" y1="458.5" x2="229.3" y2="478.0" stroke="#D9971C" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="4 3" marker-end="url(#aHid)"/>
-<rect x="299.0" y="425.0" width="118.0" height="90.0" rx="8" fill="#FFF8F6" stroke="none" stroke-width="1.0"/>
-<line x1="304.0" y1="496.0" x2="412.0" y2="496.0" stroke="#1B2433" stroke-width="1.0" stroke-linecap="round"/>
-<line x1="304.0" y1="496.0" x2="304.0" y2="430.0" stroke="#1B2433" stroke-width="1.0" stroke-linecap="round"/>
-<path d="M314.0 474.0 L317.7 473.0 L321.3 472.0 L325.0 471.0 L328.7 470.0 L332.3 469.0 L336.0 468.0 L339.7 467.0 L343.3 466.0 L347.0 465.0 L350.7 464.0 L354.3 463.0 L358.0 462.0 L361.7 461.0 L365.3 460.0 L369.0 459.0 L372.7 458.0 L376.3 457.0 L380.0 456.0 L383.7 455.0 L387.3 454.0 L391.0 453.0 L394.7 452.0 L398.3 451.0 L402.0 450.0" fill="none" stroke="#D4483B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
-<path d="M314.0 444.0 L317.7 445.6 L321.3 447.2 L325.0 448.8 L328.7 450.3 L332.3 451.9 L336.0 453.5 L339.7 455.1 L343.3 456.7 L347.0 458.2 L350.7 459.8 L354.3 461.4 L358.0 463.0 L361.7 464.6 L365.3 466.2 L369.0 467.8 L372.7 469.3 L376.3 470.9 L380.0 472.5 L383.7 474.1 L387.3 475.7 L391.0 477.2 L394.7 478.8 L398.3 480.4 L402.0 482.0" fill="none" stroke="#2B5CA8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="358.0" y="510.0" font-size="10.0" font-weight="400" fill="#5B6577" text-anchor="middle">insulin on board</text>
-<text x="64.0" y="526.0" font-size="11.0" font-weight="600" fill="#A1322A" text-anchor="start">boluses cover meals → raw slope flips upward</text>
-<rect x="442.0" y="376.0" width="378.0" height="164.0" rx="11" fill="#FFFFFF" stroke="#F0D3CE" stroke-width="1"/>
-<circle cx="468.0" cy="401.0" r="14.5" fill="#D4483B" stroke="none" stroke-width="1.2"/>
-<g transform="translate(460.25 393.25) scale(0.6458)" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M12.8 19.6A2 2 0 1 0 14 16H2"/> <path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/> <path d="M9.8 4.4A2 2 0 1 1 11 8H2"/></g>
-<text x="490.0" y="398.0" font-size="13.2" font-weight="700" fill="#1B2433" text-anchor="start">Intraoperative titration</text>
-<text x="490.0" y="414.0" font-size="10.8" font-weight="400" fill="#5B6577" text-anchor="start">5 tasks · VitalDB surgery</text>
-<rect x="456.0" y="479.0" width="88.0" height="22.0" rx="11.0" fill="#E7EEF9" stroke="#2B5CA8" stroke-width="1.4"/>
-<text x="500.0" y="493.9" font-size="10.8" font-weight="600" fill="#1D3F78" text-anchor="middle">drug / vent.</text>
-<line x1="547.0" y1="490.0" x2="587.0" y2="490.0" stroke="#2B5CA8" stroke-width="2.2" stroke-linecap="round" marker-end="url(#aTrue)"/>
-<circle cx="566.0" cy="490.0" r="12.0" fill="#FFFFFF" stroke="#2B5CA8" stroke-width="1.6"/>
-<text x="566.0" y="493.5" font-size="9.8" font-weight="700" fill="#1D3F78" text-anchor="middle">−/+</text>
-<rect x="590.0" y="479.0" width="89.8" height="22.0" rx="11.0" fill="#EEF1F5" stroke="#7A8496" stroke-width="1.4"/>
-<text x="634.9" y="493.9" font-size="10.8" font-weight="600" fill="#1B2433" text-anchor="middle">BIS · EtCO₂</text>
-<rect x="502.0" y="437.5" width="133.9" height="21.0" rx="10.5" fill="#FCF2DC" stroke="#D9971C" stroke-width="1.4" stroke-dasharray="4 3"/>
-<text x="568.9" y="451.8" font-size="10.6" font-weight="600" fill="#8F5F07" text-anchor="middle">surgical state / CO₂</text>
-<line x1="516.0" y1="458.5" x2="501.8" y2="478.0" stroke="#D9971C" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="4 3" marker-end="url(#aHid)"/>
-<line x1="619.9" y1="458.5" x2="633.1" y2="478.0" stroke="#D9971C" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="4 3" marker-end="url(#aHid)"/>
-<rect x="691.0" y="425.0" width="118.0" height="90.0" rx="8" fill="#FFF8F6" stroke="none" stroke-width="1.0"/>
-<line x1="696.0" y1="496.0" x2="804.0" y2="496.0" stroke="#1B2433" stroke-width="1.0" stroke-linecap="round"/>
-<line x1="696.0" y1="496.0" x2="696.0" y2="430.0" stroke="#1B2433" stroke-width="1.0" stroke-linecap="round"/>
-<path d="M706.0 461.0 L709.7 460.2 L713.3 459.5 L717.0 458.9 L720.7 458.6 L724.3 458.4 L728.0 458.5 L731.7 458.9 L735.3 459.5 L739.0 460.3 L742.7 461.2 L746.3 462.1 L750.0 463.1 L753.7 463.9 L757.3 464.6 L761.0 465.1 L764.7 465.3 L768.3 465.3 L772.0 465.1 L775.7 464.6 L779.3 464.0 L783.0 463.2 L786.7 462.4 L790.3 461.7 L794.0 461.0" fill="none" stroke="#D4483B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
-<path d="M706.0 444.0 L709.7 445.6 L713.3 447.2 L717.0 448.8 L720.7 450.3 L724.3 451.9 L728.0 453.5 L731.7 455.1 L735.3 456.7 L739.0 458.2 L742.7 459.8 L746.3 461.4 L750.0 463.0 L753.7 464.6 L757.3 466.2 L761.0 467.8 L764.7 469.3 L768.3 470.9 L772.0 472.5 L775.7 474.1 L779.3 475.7 L783.0 477.2 L786.7 478.8 L790.3 480.4 L794.0 482.0" fill="none" stroke="#2B5CA8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="750.0" y="510.0" font-size="10.0" font-weight="400" fill="#5B6577" text-anchor="middle">anesthetic or vent.</text>
-<text x="456.0" y="526.0" font-size="11.0" font-weight="600" fill="#A1322A" text-anchor="start">titrated in real time → raw slope flattened</text>
-<rect x="834.0" y="376.0" width="378.0" height="164.0" rx="11" fill="#FFFFFF" stroke="#F0D3CE" stroke-width="1"/>
-<circle cx="860.0" cy="401.0" r="14.5" fill="#D4483B" stroke="none" stroke-width="1.2"/>
-<g transform="translate(852.25 393.25) scale(0.6458)" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7"/> <path d="m8.5 8.5 7 7"/></g>
-<text x="882.0" y="398.0" font-size="13.2" font-weight="700" fill="#1B2433" text-anchor="start">Confounding by indication</text>
-<text x="882.0" y="414.0" font-size="10.8" font-weight="400" fill="#5B6577" text-anchor="start">1 task · NHANES outpatient</text>
-<rect x="848.0" y="479.0" width="64.6" height="22.0" rx="11.0" fill="#E7EEF9" stroke="#2B5CA8" stroke-width="1.4"/>
-<text x="880.3" y="493.9" font-size="10.8" font-weight="600" fill="#1D3F78" text-anchor="middle">BP drug</text>
-<line x1="915.6" y1="490.0" x2="955.6" y2="490.0" stroke="#2B5CA8" stroke-width="2.2" stroke-linecap="round" marker-end="url(#aTrue)"/>
-<circle cx="934.6" cy="490.0" r="10.5" fill="#FFFFFF" stroke="#2B5CA8" stroke-width="1.6"/>
-<text x="934.6" y="494.4" font-size="12.5" font-weight="700" fill="#1D3F78" text-anchor="middle">−</text>
-<rect x="958.6" y="479.0" width="84.3" height="22.0" rx="11.0" fill="#EEF1F5" stroke="#7A8496" stroke-width="1.4"/>
-<text x="1000.8" y="493.9" font-size="10.8" font-weight="600" fill="#1B2433" text-anchor="middle">systolic BP</text>
-<rect x="898.9" y="437.5" width="95.3" height="21.0" rx="10.5" fill="#FCF2DC" stroke="#D9971C" stroke-width="1.4" stroke-dasharray="4 3"/>
-<text x="946.5" y="451.8" font-size="10.6" font-weight="600" fill="#8F5F07" text-anchor="middle">untreated BP</text>
-<line x1="912.9" y1="458.5" x2="881.6" y2="478.0" stroke="#D9971C" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="4 3" marker-end="url(#aHid)"/>
-<line x1="978.1" y1="458.5" x2="999.1" y2="478.0" stroke="#D9971C" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="4 3" marker-end="url(#aHid)"/>
-<rect x="1083.0" y="425.0" width="118.0" height="90.0" rx="8" fill="#FFF8F6" stroke="none" stroke-width="1.0"/>
-<line x1="1088.0" y1="496.0" x2="1196.0" y2="496.0" stroke="#1B2433" stroke-width="1.0" stroke-linecap="round"/>
-<line x1="1088.0" y1="496.0" x2="1088.0" y2="430.0" stroke="#1B2433" stroke-width="1.0" stroke-linecap="round"/>
-<line x1="1113.8" y1="467.0" x2="1170.2" y2="449.0" stroke="#D4483B" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 3"/>
-<circle cx="1113.8" cy="467.0" r="4.8" fill="#FFFFFF" stroke="#D4483B" stroke-width="1.4"/>
-<circle cx="1170.2" cy="449.0" r="4.8" fill="#FFFFFF" stroke="#D4483B" stroke-width="1.4"/>
-<line x1="1113.8" y1="448.0" x2="1170.2" y2="477.0" stroke="#2B5CA8" stroke-width="2.5" stroke-linecap="round"/>
-<circle cx="1113.8" cy="448.0" r="4.8" fill="#2B5CA8" stroke="#2B5CA8" stroke-width="1.4"/>
-<circle cx="1170.2" cy="477.0" r="4.8" fill="#2B5CA8" stroke="#2B5CA8" stroke-width="1.4"/>
-<text x="1142.0" y="510.0" font-size="10.0" font-weight="400" fill="#5B6577" text-anchor="middle">off · on drug</text>
-<text x="848.0" y="526.0" font-size="11.0" font-weight="600" fill="#A1322A" text-anchor="start">prescribed for high BP → raw slope flips upward</text>
-<text x="14.0" y="596.0" font-size="18" font-weight="700" fill="#1B2433" text-anchor="start">C</text>
-<rect x="36.0" y="570.0" width="1190.0" height="118.0" rx="14" fill="#F5F7FA" stroke="#D6DCE5" stroke-width="1"/>
-<text x="56.0" y="597.0" font-size="14.5" font-weight="700" fill="#1B2433" text-anchor="start">From expected physiology to audit metrics</text>
-<text x="376.0" y="597.0" font-size="12.0" font-weight="400" fill="#5B6577" text-anchor="start">swept across an 11-point grid for every held-out patient (ICE curves)</text>
-<rect x="50.0" y="610.0" width="212.0" height="66.0" rx="9" fill="#FFFFFF" stroke="#D3DDEE" stroke-width="1"/>
-<circle cx="75.0" cy="643.0" r="13.5" fill="#2B5CA8" stroke="none" stroke-width="1.2"/>
-<g transform="translate(67.75 635.75) scale(0.6042)" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h6v6"/> <path d="m22 7-8.5 8.5-5-5L2 17"/></g>
-<text x="96.0" y="631.0" font-size="11.8" font-weight="700" fill="#1B2433" text-anchor="start">Correct direction</text>
-<text x="96.0" y="648.0" font-size="11.4" font-weight="700" fill="#1D3F78" text-anchor="start">→ Sign agreement</text>
-<text x="96.0" y="664.0" font-size="10.0" font-weight="400" fill="#5B6577" text-anchor="start">patients moving the right way</text>
-<rect x="272.0" y="610.0" width="212.0" height="66.0" rx="9" fill="#FFFFFF" stroke="#D3DDEE" stroke-width="1"/>
-<circle cx="297.0" cy="643.0" r="13.5" fill="#2B5CA8" stroke="none" stroke-width="1.2"/>
-<g transform="translate(289.75 635.75) scale(0.6042)" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/> <path d="M7 16c.5-2 1.5-7 4-7 2 0 2 3 4 3 2.5 0 4.5-5 5-7"/></g>
-<text x="318.0" y="631.0" font-size="11.8" font-weight="700" fill="#1B2433" text-anchor="start">Monotone shape</text>
-<text x="318.0" y="648.0" font-size="11.4" font-weight="700" fill="#1D3F78" text-anchor="start">→ Smoothness</text>
-<text x="318.0" y="664.0" font-size="10.0" font-weight="400" fill="#5B6577" text-anchor="start">no zig-zag above 0.02 SD</text>
-<rect x="494.0" y="610.0" width="212.0" height="66.0" rx="9" fill="#FFFFFF" stroke="#D3DDEE" stroke-width="1"/>
-<circle cx="519.0" cy="643.0" r="13.5" fill="#2B5CA8" stroke="none" stroke-width="1.2"/>
-<g transform="translate(511.75 635.75) scale(0.6042)" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"/></g>
-<text x="540.0" y="631.0" font-size="11.8" font-weight="700" fill="#1B2433" text-anchor="start">Null controls flat</text>
-<text x="540.0" y="648.0" font-size="11.4" font-weight="700" fill="#1D3F78" text-anchor="start">→ Selectivity</text>
-<text x="540.0" y="664.0" font-size="10.0" font-weight="400" fill="#5B6577" text-anchor="start">|causal| / (|causal| + |null|)</text>
-<rect x="716.0" y="610.0" width="212.0" height="66.0" rx="9" fill="#FFFFFF" stroke="#D3DDEE" stroke-width="1"/>
-<circle cx="741.0" cy="643.0" r="13.5" fill="#2B5CA8" stroke="none" stroke-width="1.2"/>
-<g transform="translate(733.75 635.75) scale(0.6042)" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/> <line x1="8" x2="16" y1="6" y2="6"/> <line x1="16" x2="16" y1="14" y2="18"/> <path d="M16 10h.01"/> <path d="M12 10h.01"/> <path d="M8 10h.01"/> <path d="M12 14h.01"/> <path d="M8 14h.01"/> <path d="M12 18h.01"/> <path d="M8 18h.01"/></g>
-<text x="762.0" y="631.0" font-size="11.8" font-weight="700" fill="#1B2433" text-anchor="start">Exact formula</text>
-<text x="762.0" y="648.0" font-size="11.4" font-weight="700" fill="#1D3F78" text-anchor="start">→ Fidelity</text>
-<text x="762.0" y="664.0" font-size="10.0" font-weight="400" fill="#5B6577" text-anchor="start">curve error vs. exact law</text>
-<rect x="938.0" y="610.0" width="274.0" height="66.0" rx="9" fill="#1B2433" stroke="none" stroke-width="1.0"/>
-<text x="1075.0" y="634.0" font-size="12.6" font-weight="700" fill="#FFFFFF" text-anchor="middle">PCS = (100/18) · Σ<tspan baseline-shift="sub" font-size="8.8">f</tspan> S<tspan baseline-shift="sub" font-size="8.8">f</tspan></text>
-<text x="1075.0" y="652.0" font-size="10.2" font-weight="400" fill="#C9D1DE" text-anchor="middle">12 identifiable (A): geo. mean of checks</text>
-<text x="1075.0" y="667.0" font-size="10.2" font-weight="400" fill="#F3B7AE" text-anchor="middle">6 confounded traps (B): sign agreement</text>
+<rect width="1240" height="520" fill="#FFFFFF"/>
+<rect x="16.0" y="16.0" width="420.0" height="488.0" rx="14" fill="#F5F7FA" stroke="#D6DCE5" stroke-width="1.1"/>
+<text x="34.0" y="46.0" font-size="18.0" font-weight="800" fill="#1B2433" text-anchor="start">A</text>
+<text x="55.0" y="45.0" font-size="15.0" font-weight="700" fill="#1B2433" text-anchor="start">Representative Tasks (18 Families)</text>
+<text x="34.0" y="64.0" font-size="11.5" font-weight="400" fill="#5B6577" text-anchor="start">Each task defines a causal probe, expected direction, and checks</text>
+<rect x="32.0" y="82.0" width="388.0" height="126.0" rx="10" fill="#FFFFFF" stroke="#D3DDEE" stroke-width="1.0"/>
+<rect x="46.0" y="94.0" width="144.4" height="20.0" rx="10" fill="#E8EEF7" stroke="#C6D6EE" stroke-width="0.9"/>
+<text x="118.2" y="107.4" font-size="9.6" font-weight="700" fill="#1D3F78" text-anchor="middle">EXACT FORMULA (4 FAM)</text>
+<text x="46.0" y="134.0" font-size="13.5" font-weight="700" fill="#1B2433" text-anchor="start">CKD-EPI eGFR (NHANES)</text>
+<text x="46.0" y="156.0" font-size="12.0" font-weight="600" fill="#1D3F78" text-anchor="start">Creatinine → eGFR (−)</text>
+<text x="46.0" y="180.0" font-size="11.0" font-weight="400" fill="#5B6577" text-anchor="start">Checked against exact clinical law</text>
+<rect x="310.0" y="98.0" width="94.0" height="94.0" rx="8" fill="#F8FAFD" stroke="#E2E8F0" stroke-width="0.9"/>
+<line x1="322.0" y1="178.0" x2="392.0" y2="178.0" stroke="#1B2433" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="322.0" y1="178.0" x2="322.0" y2="112.0" stroke="#1B2433" stroke-width="1.0" stroke-linecap="round"/>
+<path d="M332.0 124.0 L334.1 128.6 L336.2 132.7 L338.2 136.4 L340.3 139.7 L342.4 142.6 L344.5 145.1 L346.6 147.4 L348.7 149.5 L350.8 151.3 L352.8 152.9 L354.9 154.4 L357.0 155.6 L359.1 156.8 L361.2 157.8 L363.2 158.7 L365.3 159.5 L367.4 160.2 L369.5 160.9 L371.6 161.4 L373.7 161.9 L375.8 162.4 L377.8 162.8 L379.9 163.1 L382.0 163.4" fill="none" stroke="#2B5CA8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="388.0" cy="116.0" r="10.5" fill="#FFFFFF" stroke="#2B5CA8" stroke-width="1.6"/>
+<text x="388.0" y="120.4" font-size="12.5" font-weight="700" fill="#1D3F78" text-anchor="middle">−</text>
+<rect x="32.0" y="220.0" width="388.0" height="126.0" rx="10" fill="#FFFFFF" stroke="#D3DDEE" stroke-width="1.0"/>
+<rect x="46.0" y="232.0" width="184.1" height="20.0" rx="10" fill="#E8EEF7" stroke="#C6D6EE" stroke-width="0.9"/>
+<text x="138.1" y="245.4" font-size="9.6" font-weight="700" fill="#1D3F78" text-anchor="middle">IDENTIFIABLE COHORT (8 FAM)</text>
+<text x="46.0" y="272.0" font-size="13.5" font-weight="700" fill="#1B2433" text-anchor="start">17q12 ERBB2 (DepMap)</text>
+<text x="46.0" y="294.0" font-size="12.0" font-weight="600" fill="#1D3F78" text-anchor="start">DNA copies → mRNA (+)</text>
+<text x="46.0" y="318.0" font-size="11.0" font-weight="400" fill="#5B6577" text-anchor="start">Null control: neighbor GRB7 (0)</text>
+<rect x="310.0" y="236.0" width="94.0" height="94.0" rx="8" fill="#F8FAFD" stroke="#E2E8F0" stroke-width="0.9"/>
+<line x1="322.0" y1="316.0" x2="392.0" y2="316.0" stroke="#1B2433" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="322.0" y1="316.0" x2="322.0" y2="250.0" stroke="#1B2433" stroke-width="1.0" stroke-linecap="round"/>
+<path d="M332.0 302.0 L334.1 300.4 L336.2 298.8 L338.2 297.2 L340.3 295.7 L342.4 294.1 L344.5 292.5 L346.6 290.9 L348.7 289.3 L350.8 287.8 L352.8 286.2 L354.9 284.6 L357.0 283.0 L359.1 281.4 L361.2 279.8 L363.2 278.2 L365.3 276.7 L367.4 275.1 L369.5 273.5 L371.6 271.9 L373.7 270.3 L375.8 268.8 L377.8 267.2 L379.9 265.6 L382.0 264.0" fill="none" stroke="#2B5CA8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="388.0" cy="254.0" r="10.5" fill="#FFFFFF" stroke="#2B5CA8" stroke-width="1.6"/>
+<text x="388.0" y="258.4" font-size="12.5" font-weight="700" fill="#1D3F78" text-anchor="middle">+</text>
+<rect x="32.0" y="358.0" width="388.0" height="126.0" rx="10" fill="#FFFFFF" stroke="#D3DDEE" stroke-width="1.0"/>
+<rect x="46.0" y="370.0" width="170.3" height="20.0" rx="10" fill="#E8EEF7" stroke="#C6D6EE" stroke-width="0.9"/>
+<text x="131.1" y="383.4" font-size="9.6" font-weight="700" fill="#1D3F78" text-anchor="middle">CONFOUNDED COHORT (6 FAM)</text>
+<text x="46.0" y="410.0" font-size="13.5" font-weight="700" fill="#1B2433" text-anchor="start">T1D Insulin (MetaboNet)</text>
+<text x="46.0" y="432.0" font-size="12.0" font-weight="600" fill="#1D3F78" text-anchor="start">Insulin bolus → Glucose (−)</text>
+<text x="46.0" y="456.0" font-size="11.0" font-weight="400" fill="#5B6577" text-anchor="start">Unmeasured meals (sign check only)</text>
+<rect x="310.0" y="374.0" width="94.0" height="94.0" rx="8" fill="#F8FAFD" stroke="#E2E8F0" stroke-width="0.9"/>
+<line x1="322.0" y1="454.0" x2="392.0" y2="454.0" stroke="#1B2433" stroke-width="1.0" stroke-linecap="round"/>
+<line x1="322.0" y1="454.0" x2="322.0" y2="388.0" stroke="#1B2433" stroke-width="1.0" stroke-linecap="round"/>
+<path d="M332.0 402.0 L334.1 403.6 L336.2 405.2 L338.2 406.8 L340.3 408.3 L342.4 409.9 L344.5 411.5 L346.6 413.1 L348.7 414.7 L350.8 416.2 L352.8 417.8 L354.9 419.4 L357.0 421.0 L359.1 422.6 L361.2 424.2 L363.2 425.8 L365.3 427.3 L367.4 428.9 L369.5 430.5 L371.6 432.1 L373.7 433.7 L375.8 435.2 L377.8 436.8 L379.9 438.4 L382.0 440.0" fill="none" stroke="#2B5CA8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="388.0" cy="392.0" r="10.5" fill="#FFFFFF" stroke="#2B5CA8" stroke-width="1.6"/>
+<text x="388.0" y="396.4" font-size="12.5" font-weight="700" fill="#1D3F78" text-anchor="middle">−</text>
+<line x1="439.0" y1="260.0" x2="453.0" y2="260.0" stroke="#2B5CA8" stroke-width="2.2" stroke-linecap="round" marker-end="url(#aTrue)"/>
+<rect x="456.0" y="16.0" width="370.0" height="488.0" rx="14" fill="#F5F7FA" stroke="#D6DCE5" stroke-width="1.1"/>
+<text x="474.0" y="46.0" font-size="18.0" font-weight="800" fill="#1B2433" text-anchor="start">B</text>
+<text x="495.0" y="45.0" font-size="15.0" font-weight="700" fill="#1B2433" text-anchor="start">Patient-Level ICE Checks</text>
+<text x="474.0" y="64.0" font-size="11.5" font-weight="400" fill="#5B6577" text-anchor="start">11-point quantile sweep per held-out patient</text>
+<rect x="472.0" y="82.0" width="338.0" height="92.0" rx="10" fill="#FFFFFF" stroke="#D3DDEE" stroke-width="1.0"/>
+<circle cx="500.0" cy="128.0" r="15.0" fill="#2B5CA8" stroke="none" stroke-width="1.2"/>
+<g transform="translate(492.25 120.25) scale(0.6458)" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h6v6"/> <path d="m22 7-8.5 8.5-5-5L2 17"/></g>
+<text x="526.0" y="110.0" font-size="13.0" font-weight="700" fill="#1B2433" text-anchor="start">Sign Agreement (Sign)</text>
+<text x="526.0" y="131.0" font-size="11.4" font-weight="600" fill="#1D3F78" text-anchor="start">Net endpoint change matches truth</text>
+<text x="526.0" y="151.0" font-size="10.6" font-weight="400" fill="#5B6577" text-anchor="start">Applies to: all 18 families</text>
+<rect x="472.0" y="186.0" width="338.0" height="92.0" rx="10" fill="#FFFFFF" stroke="#D3DDEE" stroke-width="1.0"/>
+<circle cx="500.0" cy="232.0" r="15.0" fill="#2B5CA8" stroke="none" stroke-width="1.2"/>
+<g transform="translate(492.25 224.25) scale(0.6458)" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/> <path d="M7 16c.5-2 1.5-7 4-7 2 0 2 3 4 3 2.5 0 4.5-5 5-7"/></g>
+<text x="526.0" y="214.0" font-size="13.0" font-weight="700" fill="#1B2433" text-anchor="start">Smoothness (Smooth)</text>
+<text x="526.0" y="235.0" font-size="11.4" font-weight="600" fill="#1D3F78" text-anchor="start">No zig-zag steps &gt; 0.02 SD_Y</text>
+<text x="526.0" y="255.0" font-size="10.6" font-weight="400" fill="#5B6577" text-anchor="start">Applies to: 12 identifiable families</text>
+<rect x="472.0" y="290.0" width="338.0" height="92.0" rx="10" fill="#FFFFFF" stroke="#D3DDEE" stroke-width="1.0"/>
+<circle cx="500.0" cy="336.0" r="15.0" fill="#2B5CA8" stroke="none" stroke-width="1.2"/>
+<g transform="translate(492.25 328.25) scale(0.6458)" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"/></g>
+<text x="526.0" y="318.0" font-size="13.0" font-weight="700" fill="#1B2433" text-anchor="start">Selectivity (Sel)</text>
+<text x="526.0" y="339.0" font-size="11.4" font-weight="600" fill="#1D3F78" text-anchor="start">|causal| / (|causal| + |null|)</text>
+<text x="526.0" y="359.0" font-size="10.6" font-weight="400" fill="#5B6577" text-anchor="start">Applies to: 10 control families</text>
+<rect x="472.0" y="394.0" width="338.0" height="92.0" rx="10" fill="#FFFFFF" stroke="#D3DDEE" stroke-width="1.0"/>
+<circle cx="500.0" cy="440.0" r="15.0" fill="#2B5CA8" stroke="none" stroke-width="1.2"/>
+<g transform="translate(492.25 432.25) scale(0.6458)" fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/> <line x1="8" x2="16" y1="6" y2="6"/> <line x1="16" x2="16" y1="14" y2="18"/> <path d="M16 10h.01"/> <path d="M12 10h.01"/> <path d="M8 10h.01"/> <path d="M12 14h.01"/> <path d="M8 14h.01"/> <path d="M12 18h.01"/> <path d="M8 18h.01"/></g>
+<text x="526.0" y="422.0" font-size="13.0" font-weight="700" fill="#1B2433" text-anchor="start">Formula Fidelity (Fid)</text>
+<text x="526.0" y="443.0" font-size="11.4" font-weight="600" fill="#1D3F78" text-anchor="start">1 − RMSE(curve, law) / SD_Y</text>
+<text x="526.0" y="463.0" font-size="10.6" font-weight="400" fill="#5B6577" text-anchor="start">Applies to: 4 formula families</text>
+<line x1="829.0" y1="260.0" x2="843.0" y2="260.0" stroke="#2B5CA8" stroke-width="2.2" stroke-linecap="round" marker-end="url(#aTrue)"/>
+<rect x="846.0" y="16.0" width="378.0" height="488.0" rx="14" fill="#F5F7FA" stroke="#D6DCE5" stroke-width="1.1"/>
+<text x="864.0" y="46.0" font-size="18.0" font-weight="800" fill="#1B2433" text-anchor="start">C</text>
+<text x="885.0" y="45.0" font-size="15.0" font-weight="700" fill="#1B2433" text-anchor="start">Unified PCS Derivation</text>
+<text x="864.0" y="64.0" font-size="11.5" font-weight="400" fill="#5B6577" text-anchor="start">Geometric mean per family, equal mean across 18</text>
+<rect x="862.0" y="82.0" width="346.0" height="92.0" rx="10" fill="#FFFFFF" stroke="#D3DDEE" stroke-width="1.0"/>
+<text x="876.0" y="107.0" font-size="12.4" font-weight="700" fill="#1B2433" text-anchor="start">Exact Formulas (4 families)</text>
+<text x="876.0" y="133.0" font-size="13.2" font-weight="700" fill="#1D3F78" text-anchor="start">S<tspan baseline-shift="sub" font-size="9.5">f</tspan> = (Sign · Smooth · Sel · Fid)<tspan baseline-shift="super" font-size="9.5">1/4</tspan></text>
+<text x="876.0" y="156.0" font-size="10.8" font-weight="400" fill="#5B6577" text-anchor="start">Joint BMI + weight sweep on Du Bois BSA</text>
+<rect x="862.0" y="186.0" width="346.0" height="92.0" rx="10" fill="#FFFFFF" stroke="#D3DDEE" stroke-width="1.0"/>
+<text x="876.0" y="211.0" font-size="12.4" font-weight="700" fill="#1B2433" text-anchor="start">Identifiable Cohorts (8 families)</text>
+<text x="876.0" y="237.0" font-size="13.2" font-weight="700" fill="#1D3F78" text-anchor="start">S<tspan baseline-shift="sub" font-size="9.5">f</tspan> = (∏ m<tspan baseline-shift="sub" font-size="9.5">f,k</tspan>)<tspan baseline-shift="super" font-size="9.5">1/|M<tspan baseline-shift="sub" font-size="9.5">f</tspan>|</tspan></text>
+<text x="876.0" y="260.0" font-size="10.8" font-weight="400" fill="#5B6577" text-anchor="start">Geometric mean of applicable checks</text>
+<rect x="862.0" y="290.0" width="346.0" height="92.0" rx="10" fill="#FFFFFF" stroke="#D3DDEE" stroke-width="1.0"/>
+<text x="876.0" y="315.0" font-size="12.4" font-weight="700" fill="#1B2433" text-anchor="start">Confounded Cohorts (6 families)</text>
+<text x="876.0" y="341.0" font-size="13.2" font-weight="700" fill="#1D3F78" text-anchor="start">S<tspan baseline-shift="sub" font-size="9.5">f</tspan> = Sign<tspan baseline-shift="sub" font-size="9.5">f</tspan></text>
+<text x="876.0" y="364.0" font-size="10.8" font-weight="400" fill="#5B6577" text-anchor="start">Monotonic sign agreement only</text>
+<line x1="1035.0" y1="380.0" x2="1035.0" y2="406.0" stroke="#2B5CA8" stroke-width="2.2" stroke-linecap="round" marker-end="url(#aTrue)"/>
+<rect x="862.0" y="410.0" width="346.0" height="78.0" rx="12" fill="#1B2433" stroke="none" stroke-width="1.0"/>
+<text x="1035.0" y="444.0" font-size="15.0" font-weight="700" fill="#FFFFFF" text-anchor="middle">PCS = (100 / 18) · Σ<tspan baseline-shift="sub" font-size="9.5">f</tspan> S<tspan baseline-shift="sub" font-size="9.5">f</tspan></text>
+<text x="1035.0" y="468.0" font-size="11.0" font-weight="400" fill="#C9D1DE" text-anchor="middle">Equal-weighted mean across all 18 families (0–100)</text>
 </svg>
